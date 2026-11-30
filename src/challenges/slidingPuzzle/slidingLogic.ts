@@ -1,5 +1,3 @@
-import type { RandomSource } from '../../core/random.ts';
-
 /** 0 is the empty slot. Solved: 1 … n-1, then 0. */
 export type Tiles = number[];
 
@@ -33,23 +31,39 @@ export function moveTile(tiles: Tiles, size: number, index: number): Tiles {
   return next;
 }
 
-/** Shuffles by legal moves only, so the result is always solvable. */
-export function shuffledTiles(size: number, moves: number, random: RandomSource): Tiles {
-  let tiles = solvedTiles(size);
-  let previousEmpty = -1;
-  for (let step = 0; step < moves; step += 1) {
-    const empty = tiles.indexOf(0);
-    const options = neighbours(empty, size).filter((index) => index !== previousEmpty);
-    const choice = options[Math.floor(random() * options.length)] ?? options[0] ?? empty;
-    previousEmpty = empty;
-    tiles = moveTile(tiles, size, choice);
-  }
-  if (isSolvedTiles(tiles)) {
-    tiles = moveTile(tiles, size, tiles.length - 2);
-  }
-  return tiles;
-}
-
 export function isSolvedTiles(tiles: Tiles): boolean {
   return tiles.every((tile, index) => (index === tiles.length - 1 ? tile === 0 : tile === index + 1));
+}
+
+/**
+ * Fewest moves from `start` to the solved order (breadth-first search).
+ * Fine for the 3×3 puzzle (at most 181,440 positions); used to prove the level's move limit.
+ */
+export function optimalMoveCount(start: Tiles, size: number): number {
+  const goal = solvedTiles(size).join(',');
+  const startKey = start.join(',');
+  if (startKey === goal) {
+    return 0;
+  }
+  const distance = new Map<string, number>([[startKey, 0]]);
+  let frontier: Tiles[] = [start];
+  while (frontier.length > 0) {
+    const next: Tiles[] = [];
+    for (const tiles of frontier) {
+      const steps = (distance.get(tiles.join(',')) ?? 0) + 1;
+      for (const index of neighbours(tiles.indexOf(0), size)) {
+        const moved = moveTile(tiles, size, index);
+        const key = moved.join(',');
+        if (key === goal) {
+          return steps;
+        }
+        if (!distance.has(key)) {
+          distance.set(key, steps);
+          next.push(moved);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return Number.POSITIVE_INFINITY;
 }

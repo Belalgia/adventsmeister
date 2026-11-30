@@ -17,6 +17,7 @@ function fakeProgress(overrides: Partial<ProgressApi> = {}, door = emptyDoorProg
     solveKey: vi.fn(),
     solveChallenge: vi.fn(),
     failChallenge: vi.fn(),
+    saveCheckpoint: vi.fn(),
     saveFinaleNotes: vi.fn(),
     reset: vi.fn(),
     ...overrides,
@@ -62,12 +63,13 @@ describe('DoorTile', () => {
 
 const TEST_DOOR: DoorDefinition = {
   number: 1,
-  entryKey: { kind: 'text', title: 'Fibonacci', prompt: '1, 1, 2, 3, 5, 8, ?', acceptedAnswers: ['13'], inputMode: 'numeric' },
+  entryKey: { kind: 'text', prompt: '21, 34, 55, 89, ?', acceptedAnswers: ['144'], inputMode: 'numeric' },
   challengeId: 'memory',
-  reward: { kind: 'fragment', text: 'Z4: 1 1' },
+  reward: { kind: 'fragment', label: 'Z4', text: 'Z4: 1 1' },
 };
 
 const SESSION = { role: 'user' as const, payload: TEST_PAYLOAD };
+const CONTEXT = { recipientName: TEST_PAYLOAD.recipientName, padlockCode: TEST_PAYLOAD.padlockCode };
 
 describe('DoorScreen', () => {
   it('keeps the door closed on a wrong key and opens it on the right one', async () => {
@@ -81,7 +83,7 @@ describe('DoorScreen', () => {
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(progress.solveKey).not.toHaveBeenCalled();
 
-    fireEvent.change(input, { target: { value: '13' } });
+    fireEvent.change(input, { target: { value: '144' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aufschließen' }));
     await act(async () => {
       vi.advanceTimersByTime(2000);
@@ -91,15 +93,15 @@ describe('DoorScreen', () => {
   });
 
   it('shows only the kept result for a solved door', () => {
-    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null });
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 0 });
     render(<DoorScreen door={TEST_DOOR} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
     expect(screen.getByText('Z4: 1 1')).toBeInTheDocument();
     expect(screen.queryByLabelText('Dein Schlüssel')).not.toBeInTheDocument();
   });
 
   it('reveals the padlock code behind a solved door 24', () => {
-    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null });
-    const door: DoorDefinition = { ...TEST_DOOR, number: 24, challengeId: 'lockCode', reward: { kind: 'padlockCode' } };
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 0 });
+    const door: DoorDefinition = { ...TEST_DOOR, number: 24, challengeId: 'adventure', reward: { kind: 'padlockCode' } };
     render(<DoorScreen door={door} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
     expect(screen.getByText(TEST_PAYLOAD.padlockCode)).toBeInTheDocument();
   });
@@ -134,7 +136,7 @@ const RULED_CHALLENGE: ChallengeDefinition = {
 
 describe('ChallengeScreen', () => {
   it('asks to confirm the rule before the game starts', async () => {
-    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null });
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null, checkpoint: 0 });
     render(
       <ChallengeScreen
         doorNumber={2}
@@ -142,6 +144,7 @@ describe('ChallengeScreen', () => {
         role="user"
         progress={progress}
         reward={{ isPadlockCode: false, value: 'S7: 1 3 4' }}
+        context={CONTEXT}
         onBack={vi.fn()}
       />,
     );
@@ -153,7 +156,7 @@ describe('ChallengeScreen', () => {
   });
 
   it('records a failure once and shows the cooldown afterwards', async () => {
-    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null });
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null, checkpoint: 0 });
     const { rerender } = render(
       <ChallengeScreen
         doorNumber={2}
@@ -161,6 +164,7 @@ describe('ChallengeScreen', () => {
         role="user"
         progress={progress}
         reward={{ isPadlockCode: false, value: 'x' }}
+        context={CONTEXT}
         onBack={vi.fn()}
       />,
     );
@@ -169,7 +173,7 @@ describe('ChallengeScreen', () => {
     expect(progress.failChallenge).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Leider nicht')).toBeInTheDocument();
 
-    const cooling = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: Date.now() });
+    const cooling = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: Date.now(), checkpoint: 0 });
     rerender(
       <ChallengeScreen
         key="again"
@@ -178,6 +182,7 @@ describe('ChallengeScreen', () => {
         role="user"
         progress={cooling}
         reward={{ isPadlockCode: false, value: 'x' }}
+        context={CONTEXT}
         onBack={vi.fn()}
       />,
     );
@@ -208,6 +213,7 @@ describe('DoorScreen with real progress', () => {
       [
         'adventsmeister:progress:user',
         JSON.stringify({
+          // A save from the first version: proves the migration keeps the progress.
           schemaVersion: 1,
           doors: { 'door-19': { keySolved: true, challengeSolved: false, lastFailedAt: null } },
           finaleNotes: { cells: [], clues: {} },
@@ -215,7 +221,12 @@ describe('DoorScreen with real progress', () => {
       ],
     ]);
     const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) };
-    const door: DoorDefinition = { ...TEST_DOOR, number: 19, challengeId: 'circuit', reward: { kind: 'fragment', text: 'Z11: 11' } };
+    const door: DoorDefinition = {
+      ...TEST_DOOR,
+      number: 19,
+      challengeId: 'circuit',
+      reward: { kind: 'fragment', label: 'Z11', text: 'Z11: 11' },
+    };
 
     function Harness() {
       const progress = useProgress('user', storage);
@@ -223,11 +234,58 @@ describe('DoorScreen with real progress', () => {
     }
 
     render(<Harness />);
-    await userEvent.click(screen.getByRole('button', { name: 'Schalter A' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Schalter C' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Schalter D' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Verstanden, los geht’s' }));
+    for (const name of ['A', 'C', 'D', 'E']) {
+      await userEvent.click(screen.getByRole('button', { name: `Schalter ${name}` }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: /Strom einschalten/ }));
     expect(await screen.findByText('Geschafft!', {}, { timeout: 2000 })).toBeInTheDocument();
     expect(screen.getByText('Z11: 11')).toBeInTheDocument();
     expect(JSON.parse(data.get('adventsmeister:progress:user') ?? '{}').doors['door-19'].challengeSolved).toBe(true);
+  });
+});
+
+describe('door 24 adventure', () => {
+  const adventureProps = {
+    onSolved: vi.fn(),
+    onFailed: vi.fn(),
+    onCheckpoint: vi.fn(),
+    context: { recipientName: 'Anna', padlockCode: '4711' },
+  };
+
+  it('shows the digits of finished stations and continues at the next station', async () => {
+    const { AdventureChallenge } = await import('../challenges/adventure/AdventureChallenge.tsx');
+    render(<AdventureChallenge {...adventureProps} checkpoint={2} />);
+    expect(screen.getByLabelText('Gefundene Ziffern: 4 7 ? ?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Weiter zum Rentierstall' })).toBeInTheDocument();
+  });
+
+  it('starts the story and talks to the player by name', async () => {
+    const { AdventureChallenge } = await import('../challenges/adventure/AdventureChallenge.tsx');
+    render(<AdventureChallenge {...adventureProps} checkpoint={0} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Das Abenteuer beginnt' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(screen.getByText(/^Anna! Endlich!/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ich bin dabei!' }));
+    expect(screen.getByText(/Ich wusste es!/)).toBeInTheDocument();
+  });
+});
+
+describe('door 24 nonogram', () => {
+  it('shows earned clues by itself and leaves the others empty', async () => {
+    const { NonogramKey } = await import('./door/entryKeys/NonogramKey.tsx');
+    render(
+      <NonogramKey
+        entryKey={{ kind: 'nonogram', prompt: 'Das große Bild', rowCount: 12, columnCount: 11, acceptedAnswers: ['Schloss'] }}
+        earnedClues={new Map([['Z4', '1 1']])}
+        notes={{ cells: [] }}
+        onNotesChange={vi.fn()}
+        onCorrect={vi.fn()}
+        onWrong={vi.fn()}
+        locked={false}
+      />,
+    );
+    expect(screen.getByText('1 1')).toBeInTheDocument();
+    expect(screen.queryAllByRole('textbox')).toHaveLength(1);
   });
 });

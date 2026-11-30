@@ -7,20 +7,23 @@
  * - Unknown keys are dropped, missing doors get defaults, so content updates never wipe progress.
  */
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export interface DoorProgress {
   keySolved: boolean;
   challengeSolved: boolean;
   /** Epoch milliseconds of the last failed challenge attempt, null if none. */
   lastFailedAt: number | null;
+  /**
+   * Saved position inside a long challenge (e.g. the number of finished stations of the
+   * door 24 adventure). 0 for challenges without checkpoints. Since schema version 2.
+   */
+  checkpoint: number;
 }
 
 export interface FinaleNotes {
   /** Cell states of the door 24 nonogram scratch grid, row by row. */
   cells: number[];
-  /** Free-text notes next to each row and column label, keyed by label (e.g. "Z3"). */
-  clues: Record<string, string>;
 }
 
 export interface ProgressState {
@@ -34,13 +37,13 @@ export function doorId(doorNumber: number): string {
 }
 
 export function emptyDoorProgress(): DoorProgress {
-  return { keySolved: false, challengeSolved: false, lastFailedAt: null };
+  return { keySolved: false, challengeSolved: false, lastFailedAt: null, checkpoint: 0 };
 }
 
 export function emptyProgress(): ProgressState {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     doors: {},
-    finaleNotes: { cells: [], clues: {} },
+    finaleNotes: { cells: [] },
   };
 }

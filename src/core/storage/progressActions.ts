@@ -30,6 +30,10 @@ export function markChallengeSolved(state: ProgressState, id: string): ProgressS
   }));
 }
 
+export function saveCheckpoint(state: ProgressState, id: string, checkpoint: number): ProgressState {
+  return updateDoor(state, id, (door) => ({ ...door, checkpoint }));
+}
+
 export function markChallengeFailed(state: ProgressState, id: string, now: number): ProgressState {
   return updateDoor(state, id, (door) => ({ ...door, lastFailedAt: now }));
 }

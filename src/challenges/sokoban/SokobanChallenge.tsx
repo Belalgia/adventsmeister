@@ -4,25 +4,35 @@ import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
 import '../shared/challenge.css';
 import './sokoban.css';
-import { SOKOBAN_LEVEL } from './sokobanLevel.ts';
+import { SOKOBAN_LEVEL, SOKOBAN_MAX_STEPS } from './sokobanLevel.ts';
 import { directionTo, isSokobanSolved, key, move, parseLevel, type Direction, type SokobanState } from './sokobanLogic.ts';
 
-export function SokobanChallenge({ onSolved }: ChallengeProps) {
+export function SokobanChallenge({ onSolved, onFailed }: ChallengeProps) {
   const { level, state: start } = useMemo(() => parseLevel(SOKOBAN_LEVEL), []);
   const [history, setHistory] = useState<SokobanState[]>([start]);
+  /** Every step counts, also the ones taken back with "Rückgängig". */
+  const [steps, setSteps] = useState(0);
   const state = history[history.length - 1] ?? start;
+  const solved = isSokobanSolved(level, state);
+  const outOfSteps = !solved && steps >= SOKOBAN_MAX_STEPS;
 
   useEffect(() => {
-    if (isSokobanSolved(level, state)) {
+    if (solved) {
       onSolved();
+    } else if (outOfSteps) {
+      onFailed();
     }
-  }, [level, state, onSolved]);
+  }, [solved, outOfSteps, onSolved, onFailed]);
 
   function step(direction: Direction) {
+    if (solved || outOfSteps) {
+      return;
+    }
     const next = move(level, state, direction);
     if (next !== state) {
       playSound('tap');
       setHistory([...history, next]);
+      setSteps((count) => count + 1);
     }
   }
 
@@ -65,7 +75,9 @@ export function SokobanChallenge({ onSolved }: ChallengeProps) {
   return (
     <div className="challenge">
       <div className="challenge-status">
-        <span>Züge: {history.length - 1}</span>
+        <span>
+          Schritte: {steps} / {SOKOBAN_MAX_STEPS}
+        </span>
         <span>Tippe neben den Wichtel</span>
       </div>
       <div
@@ -85,9 +97,6 @@ export function SokobanChallenge({ onSolved }: ChallengeProps) {
       <div className="challenge-actions">
         <Button variant="secondary" onClick={() => setHistory(history.slice(0, -1))} disabled={history.length <= 1}>
           Rückgängig
-        </Button>
-        <Button variant="secondary" onClick={() => setHistory([start])}>
-          Neu starten
         </Button>
       </div>
     </div>

@@ -47,6 +47,47 @@ export function isValidSoFar(grid: TakuzuGrid, size: number): boolean {
   );
 }
 
+export interface FaultyLines {
+  rows: number[];
+  columns: number[];
+}
+
+function duplicateIndices(lines: readonly TakuzuCell[][]): Set<number> {
+  const firstIndexByKey = new Map<string, number>();
+  const duplicates = new Set<number>();
+  lines.forEach((line, index) => {
+    if (line.some((cell) => cell === null)) {
+      return;
+    }
+    const key = line.join('');
+    const first = firstIndexByKey.get(key);
+    if (first === undefined) {
+      firstIndexByKey.set(key, index);
+    } else {
+      duplicates.add(first);
+      duplicates.add(index);
+    }
+  });
+  return duplicates;
+}
+
+/**
+ * Rows and columns that already break a rule (too many of one symbol, three in a row,
+ * or a complete line that equals another one). Shown after tapping "Prüfen".
+ */
+export function faultyLines(grid: TakuzuGrid, size: number): FaultyLines {
+  const rows = Array.from({ length: size }, (_, index) => lineOf(grid, size, index, true));
+  const columns = Array.from({ length: size }, (_, index) => lineOf(grid, size, index, false));
+  const rowDuplicates = duplicateIndices(rows);
+  const columnDuplicates = duplicateIndices(columns);
+  return {
+    rows: rows.flatMap((line, index) => (!lineIsValidSoFar(line) || rowDuplicates.has(index) ? [index] : [])),
+    columns: columns.flatMap((line, index) =>
+      !lineIsValidSoFar(line) || columnDuplicates.has(index) ? [index] : [],
+    ),
+  };
+}
+
 export function isTakuzuSolved(grid: TakuzuGrid, size: number): boolean {
   return grid.every((cell) => cell !== null) && isValidSoFar(grid, size);
 }

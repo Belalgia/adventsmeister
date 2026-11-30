@@ -1,4 +1,11 @@
-import { getDoorProgress, markChallengeFailed, markChallengeSolved, markKeySolved, updateFinaleNotes } from './progressActions.ts';
+import {
+  getDoorProgress,
+  markChallengeFailed,
+  markChallengeSolved,
+  markKeySolved,
+  saveCheckpoint,
+  updateFinaleNotes,
+} from './progressActions.ts';
 import { migrateProgress } from './progressMigrations.ts';
 import { ProgressRepository, type KeyValueStorage } from './progressRepository.ts';
 import { CURRENT_SCHEMA_VERSION, doorId, emptyProgress } from './progressSchema.ts';
@@ -21,15 +28,36 @@ describe('progress actions', () => {
     expect(getDoorProgress(keyed, 'door-01').keySolved).toBe(true);
 
     const failed = markChallengeFailed(keyed, 'door-01', 42);
-    expect(getDoorProgress(failed, 'door-01')).toEqual({ keySolved: true, challengeSolved: false, lastFailedAt: 42 });
+    expect(getDoorProgress(failed, 'door-01')).toEqual({
+      keySolved: true,
+      challengeSolved: false,
+      lastFailedAt: 42,
+      checkpoint: 0,
+    });
 
     const solved = markChallengeSolved(failed, 'door-01');
-    expect(getDoorProgress(solved, 'door-01')).toEqual({ keySolved: true, challengeSolved: true, lastFailedAt: null });
+    expect(getDoorProgress(solved, 'door-01')).toEqual({
+      keySolved: true,
+      challengeSolved: true,
+      lastFailedAt: null,
+      checkpoint: 0,
+    });
   });
 
   it('stores finale notes', () => {
-    const notes = { cells: [1, 0, 2], clues: { Z1: '5' } };
+    const notes = { cells: [1, 0, 2] };
     expect(updateFinaleNotes(emptyProgress(), notes).finaleNotes).toEqual(notes);
+  });
+
+  it('stores a checkpoint without touching the other door fields', () => {
+    const keyed = markKeySolved(emptyProgress(), 'door-24');
+    const saved = saveCheckpoint(keyed, 'door-24', 3);
+    expect(getDoorProgress(saved, 'door-24')).toEqual({
+      keySolved: true,
+      challengeSolved: false,
+      lastFailedAt: null,
+      checkpoint: 3,
+    });
   });
 
   it('formats stable door ids', () => {
@@ -49,16 +77,37 @@ describe('progress migration and sanitising', () => {
     const migrated = migrateProgress({
       schemaVersion: CURRENT_SCHEMA_VERSION,
       doors: {
-        'door-01': { keySolved: true, challengeSolved: true, lastFailedAt: null },
-        'door-02': { keySolved: 'yes', challengeSolved: true, lastFailedAt: 'soon' },
+        'door-01': { keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 2 },
+        'door-02': { keySolved: 'yes', challengeSolved: true, lastFailedAt: 'soon', checkpoint: -1 },
         'not-a-door': { keySolved: true },
       },
-      finaleNotes: { cells: [1, 'x', 2], clues: { Z1: '5', Z2: 7 } },
+      finaleNotes: { cells: [1, 'x', 2] },
     });
-    expect(migrated.doors['door-01']).toEqual({ keySolved: true, challengeSolved: true, lastFailedAt: null });
-    expect(migrated.doors['door-02']).toEqual({ keySolved: false, challengeSolved: true, lastFailedAt: null });
+    expect(migrated.doors['door-01']).toEqual({ keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 2 });
+    expect(migrated.doors['door-02']).toEqual({ keySolved: false, challengeSolved: true, lastFailedAt: null, checkpoint: 0 });
     expect(migrated.doors['not-a-door']).toBeUndefined();
-    expect(migrated.finaleNotes).toEqual({ cells: [1, 2], clues: { Z1: '5' } });
+    expect(migrated.finaleNotes).toEqual({ cells: [1, 2] });
+  });
+
+  it('migrates a version 1 save without losing any progress', () => {
+    const versionOne = {
+      schemaVersion: 1,
+      doors: {
+        'door-01': { keySolved: true, challengeSolved: true, lastFailedAt: null },
+        'door-02': { keySolved: true, challengeSolved: false, lastFailedAt: 1700000000000 },
+      },
+      finaleNotes: { cells: [1, 2, 0], clues: { Z1: '5' } },
+    };
+    const migrated = migrateProgress(versionOne);
+    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.doors['door-01']).toEqual({ keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 0 });
+    expect(migrated.doors['door-02']).toEqual({
+      keySolved: true,
+      challengeSolved: false,
+      lastFailedAt: 1700000000000,
+      checkpoint: 0,
+    });
+    expect(migrated.finaleNotes).toEqual({ cells: [1, 2, 0] });
   });
 
   it('keeps known data written by a newer app version', () => {

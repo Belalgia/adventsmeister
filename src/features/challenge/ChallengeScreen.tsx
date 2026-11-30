@@ -2,7 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { CALENDAR_CONFIG } from '../../config/calendarConfig.ts';
 import { remainingCooldownMs } from '../../core/calendar/doorRules.ts';
 import type { AccessRole } from '../../core/crypto/secretVault.ts';
-import type { ChallengeDefinition } from '../../domain/types.ts';
+import type { ChallengeContext, ChallengeDefinition, ChallengeMusic } from '../../domain/types.ts';
+import { useMusic, type MusicTrack } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
 import { useNow } from '../../state/useNow.ts';
@@ -17,10 +18,18 @@ interface ChallengeScreenProps {
   role: AccessRole;
   progress: ProgressApi;
   reward: { isPadlockCode: boolean; value: string };
+  context: ChallengeContext;
   onBack: () => void;
 }
 
 type Phase = 'rules' | 'playing' | 'won' | 'failed';
+
+function musicTrack(music: ChallengeMusic | undefined): MusicTrack | null {
+  if (music === 'none') {
+    return null;
+  }
+  return music ?? 'challenge';
+}
 
 function formatDuration(ms: number): string {
   const totalSeconds = Math.ceil(ms / 1000);
@@ -33,7 +42,7 @@ function formatDuration(ms: number): string {
  * Hosts one challenge: shows the rule dialog when the challenge has a constraint,
  * guarantees that a result is reported only once per attempt, and handles the retry cooldown.
  */
-export function ChallengeScreen({ doorNumber, challenge, role, progress, reward, onBack }: ChallengeScreenProps) {
+export function ChallengeScreen({ doorNumber, challenge, role, progress, reward, context, onBack }: ChallengeScreenProps) {
   const now = useNow(1000);
   const [phase, setPhase] = useState<Phase>(challenge.rule ? 'rules' : 'playing');
   const [attempt, setAttempt] = useState(0);
@@ -41,6 +50,13 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
 
   const cooldownMs = remainingCooldownMs(progress.door(doorNumber), { now, role }, CALENDAR_CONFIG.retryCooldownMs);
   const coolingDown = cooldownMs > 0 && phase !== 'won';
+  const playing = !coolingDown && phase === 'playing';
+  useMusic(playing ? musicTrack(challenge.music) : 'calendar');
+
+  const handleCheckpoint = useCallback(
+    (checkpoint: number) => progress.saveCheckpoint(doorNumber, checkpoint),
+    [progress, doorNumber],
+  );
 
   const handleSolved = useCallback(() => {
     if (reported.current) return;
@@ -85,9 +101,16 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
         </section>
       ) : null}
 
-      {!coolingDown && phase === 'playing' ? (
+      {playing ? (
         <section className="challenge-screen__game">
-          <Component key={attempt} onSolved={handleSolved} onFailed={handleFailed} />
+          <Component
+            key={attempt}
+            onSolved={handleSolved}
+            onFailed={handleFailed}
+            checkpoint={progress.door(doorNumber).checkpoint}
+            onCheckpoint={handleCheckpoint}
+            context={context}
+          />
         </section>
       ) : null}
 

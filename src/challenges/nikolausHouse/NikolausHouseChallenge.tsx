@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
-import { Button } from '../../ui/Button.tsx';
 import '../shared/challenge.css';
 import './nikolausHouse.css';
 import {
@@ -22,17 +21,24 @@ function toSvg(index: number) {
   return { x: PADDING + point.x * SCALE, y: PADDING + point.y * SCALE };
 }
 
-export function NikolausHouseChallenge({ onSolved }: ChallengeProps) {
+export function NikolausHouseChallenge({ onSolved, onFailed }: ChallengeProps) {
   const [drawing, setDrawing] = useState(emptyDrawing);
   const [message, setMessage] = useState('Tippe einen Startpunkt an.');
+  const complete = isHouseComplete(drawing);
+  const stuck = !complete && isStuck(drawing);
 
   useEffect(() => {
-    if (isHouseComplete(drawing)) {
+    if (complete) {
       onSolved();
+    } else if (stuck) {
+      onFailed();
     }
-  }, [drawing, onSolved]);
+  }, [complete, stuck, onSolved, onFailed]);
 
   function handlePoint(index: number) {
+    if (complete || stuck) {
+      return;
+    }
     const result = drawTo(drawing, index);
     if (!result.ok) {
       setMessage('Diese Linie gibt es nicht oder sie ist schon gezeichnet.');
@@ -40,7 +46,7 @@ export function NikolausHouseChallenge({ onSolved }: ChallengeProps) {
     }
     playSound('tap');
     setDrawing(result.state);
-    setMessage(isStuck(result.state) ? 'Festgefahren! Fang neu an.' : '');
+    setMessage(isStuck(result.state) ? 'Festgefahren!' : '');
   }
 
   const current = drawing.path[drawing.path.length - 1];
@@ -93,17 +99,6 @@ export function NikolausHouseChallenge({ onSolved }: ChallengeProps) {
         })}
       </svg>
       <p className="challenge-message">{message}</p>
-      <div className="challenge-actions">
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setDrawing(emptyDrawing());
-            setMessage('Tippe einen Startpunkt an.');
-          }}
-        >
-          Neu anfangen
-        </Button>
-      </div>
     </div>
   );
 }

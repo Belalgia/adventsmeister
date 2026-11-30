@@ -7,6 +7,7 @@ import { CalendarScreen } from '../features/calendar/CalendarScreen.tsx';
 import { DoorScreen } from '../features/door/DoorScreen.tsx';
 import { useNow } from '../state/useNow.ts';
 import { useProgress } from '../state/useProgress.ts';
+import { MuteButton } from '../ui/MuteButton.tsx';
 
 type View = { name: 'calendar' } | { name: 'door'; number: number; origin: DOMRect | null };
 
@@ -24,25 +25,31 @@ export function CalendarApp({ session }: { session: UnlockedVault }) {
     const reachable = isDoorReachable(view.number, { now, year: CALENDAR_CONFIG.year, role: session.role });
     if (reachable) {
       return (
-        <DoorScreen
-          key={view.number}
-          door={getDoor(view.number)}
-          session={session}
-          progress={progress}
-          origin={view.origin}
-          onBack={() => setView({ name: 'calendar' })}
-        />
+        <>
+          <MuteButton />
+          <DoorScreen
+            key={view.number}
+            door={getDoor(view.number)}
+            session={session}
+            progress={progress}
+            origin={view.origin}
+            onBack={() => setView({ name: 'calendar' })}
+          />
+        </>
       );
     }
   }
 
   return (
-    <CalendarScreen
-      recipientName={session.payload.recipientName}
-      role={session.role}
-      now={now}
-      progress={progress}
-      onOpenDoor={(number, origin) => setView({ name: 'door', number, origin })}
-    />
+    <>
+      <MuteButton />
+      <CalendarScreen
+        recipientName={session.payload.recipientName}
+        role={session.role}
+        now={now}
+        progress={progress}
+        onOpenDoor={(number, origin) => setView({ name: 'door', number, origin })}
+      />
+    </>
   );
 }

@@ -3,8 +3,9 @@ import { matchesAnyAnswer } from '../core/answers/normalizeAnswer.ts';
 import { lampsFor, lampValue } from '../core/binary/binary.ts';
 import { cluesOf, countSolutions, gridFromPattern } from '../core/nonogram/nonogram.ts';
 import { DOOR_ORDER, doorColor } from './calendarLayout.ts';
-import { DOORS } from './doors.ts';
-import { FINALE_FRAGMENTS, FINALE_PATTERN } from './finale.ts';
+import { caesarShift } from '../core/cipher/caesar.ts';
+import { DOORS, earnedClues } from './doors.ts';
+import { FINALE_CLUES, FINALE_PATTERN } from './finale.ts';
 
 describe('door content', () => {
   it('has exactly the doors 1 to 24', () => {
@@ -19,10 +20,35 @@ describe('door content', () => {
   });
 
   it('hands out all 23 finale fragments exactly once, and the padlock code behind door 24', () => {
-    const fragments = DOORS.flatMap((door) => (door.reward.kind === 'fragment' ? [door.reward.text] : []));
-    expect(fragments).toHaveLength(23);
-    expect(new Set(fragments)).toEqual(new Set(FINALE_FRAGMENTS.values()));
+    const labels = DOORS.flatMap((door) => (door.reward.kind === 'fragment' ? [door.reward.label] : []));
+    expect(labels).toHaveLength(23);
+    expect(new Set(labels)).toEqual(new Set(FINALE_CLUES.keys()));
+    DOORS.forEach((door) => {
+      if (door.reward.kind === 'fragment') {
+        expect(door.reward.text).toBe(`${door.reward.label}: ${FINALE_CLUES.get(door.reward.label) ?? ''}`);
+      }
+    });
     expect(DOORS[23]?.reward).toEqual({ kind: 'padlockCode' });
+  });
+
+  it('fills in the clues of door 24 for solved doors only', () => {
+    expect(earnedClues(() => false).size).toBe(0);
+    expect(earnedClues(() => true).size).toBe(23);
+    const onlyDoorOne = earnedClues((number) => number === 1);
+    expect([...onlyDoorOne.keys()]).toEqual(['Z4']);
+    expect(onlyDoorOne.get('Z4')).toBe(FINALE_CLUES.get('Z4'));
+  });
+
+  it('keeps the validated entry keys', () => {
+    const prompts = DOORS.map((door) => door.entryKey.prompt);
+    expect(prompts[0]).toBe('21, 34, 55, 89, ?');
+    expect(prompts[15]).toBe('23, 29, 31, 37, ?');
+    expect(prompts[16]).toBe('Das Wort geht hier einen Schritt zu weit: AJNUTUFSO');
+    expect(caesarShift('ZIMTSTERN', 1)).toBe('AJNUTUFSO');
+  });
+
+  it('gives every challenge a rule: one attempt, then the cooldown', () => {
+    DOORS.forEach((door) => expect(getChallenge(door.challengeId).rule, door.challengeId).toBeTruthy());
   });
 
   it('accepts the intended answer of every entry key', () => {
@@ -49,7 +75,9 @@ describe('door content', () => {
       const key = DOORS[number - 1]?.entryKey;
       return key && (key.kind === 'text' || key.kind === 'nonogram') ? key.acceptedAnswers : [];
     };
-    expect(matchesAnyAnswer('13', answerOf(1))).toBe(true);
+    expect(matchesAnyAnswer('144', answerOf(1))).toBe(true);
+    expect(matchesAnyAnswer('41', answerOf(16))).toBe(true);
+    expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
     expect(matchesAnyAnswer('4', answerOf(4))).toBe(true);
     expect(matchesAnyAnswer('Leben', answerOf(6))).toBe(true);
     expect(matchesAnyAnswer('xxiv', answerOf(10))).toBe(true);

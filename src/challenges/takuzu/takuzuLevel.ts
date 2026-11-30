@@ -21,3 +21,6 @@ export const TAKUZU_SOLUTION: readonly string[] = [
   '001011',
   '110100',
 ];
+
+/** Time for one attempt: 3 minutes. */
+export const TAKUZU_TIME_LIMIT_MS = 3 * 60 * 1000;

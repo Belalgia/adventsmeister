@@ -41,3 +41,32 @@ export function cross(state: BridgeState, walkers: readonly number[], times: rea
 export function everyoneAcross(state: BridgeState): boolean {
   return state.sides.every((side) => side === 'goal');
 }
+
+/**
+ * Fastest possible total time for everybody to cross (Dijkstra over all states).
+ * Used by tests to prove that a level's limit is exactly reachable.
+ */
+export function fastestCrossing(times: readonly number[]): number {
+  const startState = createBridge(times.length);
+  const keyOf = (state: BridgeState) => `${state.sides.join(',')}|${state.lantern}`;
+  const best = new Map<string, number>([[keyOf(startState), 0]]);
+  const open: BridgeState[] = [startState];
+  while (open.length > 0) {
+    open.sort((a, b) => a.elapsed - b.elapsed);
+    const current = open.shift() as BridgeState;
+    if (everyoneAcross(current)) {
+      return current.elapsed;
+    }
+    const here = current.sides.flatMap((side, walker) => (side === current.lantern ? [walker] : []));
+    const groups = here.flatMap((first, index) => [[first], ...here.slice(index + 1).map((second) => [first, second])]);
+    for (const group of groups) {
+      const next = cross(current, group, times);
+      const key = keyOf(next);
+      if (next.elapsed < (best.get(key) ?? Number.POSITIVE_INFINITY)) {
+        best.set(key, next.elapsed);
+        open.push(next);
+      }
+    }
+  }
+  return Number.POSITIVE_INFINITY;
+}

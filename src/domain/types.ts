@@ -10,9 +10,11 @@ import type { ComponentType } from 'react';
  */
 
 interface EntryKeyBase {
-  /** Short label shown above the riddle, e.g. "Fibonacci". */
-  title: string;
-  /** The riddle itself, kept short and without story. */
+  /**
+   * The riddle itself, kept short and without story.
+   * There is deliberately no title: naming the topic ("Fibonacci", "Primzahlen") would give the
+   * solution away. Finding out what the riddle is about is part of the riddle.
+   */
   prompt: string;
 }
 
@@ -45,7 +47,8 @@ export interface NonogramEntryKey extends EntryKeyBase {
 export type EntryKeyDefinition = TextEntryKey | ChoiceEntryKey | LampsEntryKey | NonogramEntryKey;
 
 export type Reward =
-  | { kind: 'fragment'; text: string }
+  /** A clue of the door 24 nonogram: label "Z4" (row 4) or "S7" (column 7) and its text "Z4: 3 3". */
+  | { kind: 'fragment'; label: string; text: string }
   | { kind: 'padlockCode' };
 
 export interface DoorDefinition {
@@ -55,12 +58,31 @@ export interface DoorDefinition {
   reward: Reward;
 }
 
+/** Data a challenge may need from the unlocked session. Lives in memory only. */
+export interface ChallengeContext {
+  /** Name of the player, decrypted from the vault (never written into the code). */
+  recipientName: string;
+  /** Code of the real padlock, decrypted from the vault. */
+  padlockCode: string;
+}
+
 export interface ChallengeProps {
   /** Call once when the player has won. */
   onSolved: () => void;
   /** Call once when the attempt is lost (only challenges with a rule can fail). */
   onFailed: () => void;
+  /**
+   * Saved position inside a long challenge (0 = from the start). Short challenges ignore it.
+   * A failed attempt keeps the checkpoint, so the next attempt resumes there.
+   */
+  checkpoint: number;
+  /** Persists a new checkpoint immediately. */
+  onCheckpoint: (checkpoint: number) => void;
+  context: ChallengeContext;
 }
+
+/** Background music while a challenge is played. 'none' keeps silence (e.g. for listening games). */
+export type ChallengeMusic = 'challenge' | 'adventure' | 'none';
 
 export interface ChallengeDefinition {
   id: string;
@@ -73,5 +95,7 @@ export interface ChallengeDefinition {
    * and the challenge may call onFailed.
    */
   rule?: string;
+  /** Defaults to 'challenge'. */
+  music?: ChallengeMusic;
   Component: ComponentType<ChallengeProps>;
 }

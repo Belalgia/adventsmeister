@@ -1,0 +1,211 @@
+import { useEffect } from 'react';
+import { bell, getContext } from './audioEngine.ts';
+import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
+
+/**
+ * Background music, synthesized as a soft music box with the Web Audio API.
+ *
+ * Only melodies in the public domain are used (composers died long ago, melodies are traditional),
+ * and the sound is generated here, so there is no recording whose rights could matter:
+ * - "Stille Nacht" (Franz Xaver Gruber, 1818)
+ * - "Jingle Bells" (James Lord Pierpont, 1857)
+ * - "We Wish You a Merry Christmas" (traditional English carol)
+ *
+ * Exactly one track plays at a time. Screens request a track with `useMusic`; the mute switch
+ * stops and restarts it.
+ */
+
+export type MusicTrack = 'calendar' | 'challenge' | 'adventure';
+
+/** A note name like "G5" (or null for a rest) and its length in steps. */
+type Step = readonly [note: string | null, steps: number];
+
+interface Melody {
+  /** Seconds per step. */
+  stepSeconds: number;
+  /** Loudness of one note; music stays well below the sound effects. */
+  gain: number;
+  steps: readonly Step[];
+}
+
+const NOTE_OFFSETS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** "A4" → 440 Hz. Supports a sharp sign, e.g. "F#5". */
+export function noteFrequency(note: string): number {
+  const match = /^([A-G])(#?)(\d)$/.exec(note);
+  if (!match) {
+    throw new Error(`Invalid note "${note}".`);
+  }
+  const [, letter = 'C', sharp, octave = '4'] = match;
+  const offset = NOTE_OFFSETS[letter] ?? 0;
+  const midi = 12 * (Number(octave) + 1) + offset + (sharp ? 1 : 0);
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+/** 6/8, one step = one eighth note. */
+const SILENT_NIGHT: Melody = {
+  stepSeconds: 0.32,
+  gain: 0.045,
+  steps: [
+    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
+    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
+    ['D6', 4], ['D6', 2], ['B5', 6],
+    ['C6', 4], ['C6', 2], ['G5', 6],
+    ['A5', 4], ['A5', 2], ['C6', 3], ['B5', 1], ['A5', 2],
+    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
+    ['A5', 4], ['A5', 2], ['C6', 3], ['B5', 1], ['A5', 2],
+    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
+    ['D6', 4], ['D6', 2], ['F6', 3], ['D6', 1], ['B5', 2],
+    ['C6', 6], ['E6', 6],
+    ['C6', 2], ['G5', 2], ['E5', 2], ['G5', 3], ['F5', 1], ['D5', 2],
+    ['C5', 12],
+    [null, 12],
+  ],
+};
+
+/** Chorus, 4/4, one step = one eighth note. */
+const JINGLE_BELLS: Melody = {
+  stepSeconds: 0.17,
+  gain: 0.035,
+  steps: [
+    ['E5', 2], ['E5', 2], ['E5', 4],
+    ['E5', 2], ['E5', 2], ['E5', 4],
+    ['E5', 2], ['G5', 2], ['C5', 3], ['D5', 1],
+    ['E5', 8],
+    ['F5', 2], ['F5', 2], ['F5', 3], ['F5', 1],
+    ['F5', 2], ['E5', 2], ['E5', 2], ['E5', 1], ['E5', 1],
+    ['E5', 2], ['D5', 2], ['D5', 2], ['E5', 2],
+    ['D5', 4], ['G5', 4],
+    ['E5', 2], ['E5', 2], ['E5', 4],
+    ['E5', 2], ['E5', 2], ['E5', 4],
+    ['E5', 2], ['G5', 2], ['C5', 3], ['D5', 1],
+    ['E5', 8],
+    ['F5', 2], ['F5', 2], ['F5', 3], ['F5', 1],
+    ['F5', 2], ['E5', 2], ['E5', 2], ['E5', 1], ['E5', 1],
+    ['G5', 2], ['G5', 2], ['F5', 2], ['D5', 2],
+    ['C5', 8],
+    [null, 8],
+  ],
+};
+
+/** 3/4, one step = one eighth note. */
+const WE_WISH_YOU: Melody = {
+  stepSeconds: 0.2,
+  gain: 0.04,
+  steps: [
+    ['G5', 2],
+    ['C6', 2], ['C6', 1], ['D6', 1], ['C6', 1], ['B5', 1],
+    ['A5', 2], ['A5', 2], ['A5', 2],
+    ['D6', 2], ['D6', 1], ['E6', 1], ['D6', 1], ['C6', 1],
+    ['B5', 2], ['G5', 2], ['G5', 2],
+    ['E6', 2], ['E6', 1], ['F6', 1], ['E6', 1], ['D6', 1],
+    ['C6', 2], ['A5', 2], ['G5', 1], ['G5', 1],
+    ['A5', 2], ['D6', 2], ['B5', 2],
+    ['C6', 6],
+    [null, 8],
+  ],
+};
+
+const MELODIES: Record<MusicTrack, Melody> = {
+  calendar: SILENT_NIGHT,
+  challenge: JINGLE_BELLS,
+  adventure: WE_WISH_YOU,
+};
+
+const LOOKAHEAD_SECONDS = 0.8;
+const SCHEDULER_INTERVAL_MS = 200;
+const FADE_SECONDS = 0.4;
+
+interface Playback {
+  track: MusicTrack;
+  bus: GainNode;
+  timer: number;
+}
+
+let requested: MusicTrack | null = null;
+let playback: Playback | null = null;
+
+function stopPlayback(): void {
+  if (!playback) {
+    return;
+  }
+  const { bus, timer } = playback;
+  window.clearInterval(timer);
+  try {
+    const audio = bus.context;
+    bus.gain.setValueAtTime(bus.gain.value, audio.currentTime);
+    bus.gain.linearRampToValueAtTime(0, audio.currentTime + FADE_SECONDS);
+    window.setTimeout(() => bus.disconnect(), FADE_SECONDS * 1000 + 100);
+  } catch {
+    // Already gone.
+  }
+  playback = null;
+}
+
+function startPlayback(track: MusicTrack): void {
+  const audio = getContext();
+  if (!audio) {
+    return;
+  }
+  const melody = MELODIES[track];
+  const bus = audio.createGain();
+  bus.gain.value = 1;
+  bus.connect(audio.destination);
+
+  let stepIndex = 0;
+  let nextNoteTime = audio.currentTime + 0.3;
+
+  const schedule = () => {
+    while (nextNoteTime < audio.currentTime + LOOKAHEAD_SECONDS) {
+      const step = melody.steps[stepIndex];
+      if (!step) {
+        stepIndex = 0;
+        continue;
+      }
+      const [note, length] = step;
+      if (note !== null) {
+        bell(audio, noteFrequency(note), nextNoteTime - audio.currentTime, melody.gain, bus);
+      }
+      nextNoteTime += length * melody.stepSeconds;
+      stepIndex = (stepIndex + 1) % melody.steps.length;
+    }
+  };
+
+  schedule();
+  playback = { track, bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
+}
+
+/** Brings the actual playback in line with the requested track and the mute switch. */
+function reconcile(): void {
+  const wanted = isSoundEnabled() ? requested : null;
+  if (playback?.track === wanted) {
+    return;
+  }
+  stopPlayback();
+  if (wanted) {
+    try {
+      startPlayback(wanted);
+    } catch {
+      // Music is decoration. A failing audio stack must never break the game.
+    }
+  }
+}
+
+export function requestMusic(track: MusicTrack | null): void {
+  requested = track;
+  reconcile();
+}
+
+subscribeSoundSetting(reconcile);
+
+/**
+ * Plays `track` while the calling screen is shown (null = silence).
+ * `undefined` leaves the music alone, for a screen that hands the choice to a child screen.
+ */
+export function useMusic(track: MusicTrack | null | undefined): void {
+  useEffect(() => {
+    if (track !== undefined) {
+      requestMusic(track);
+    }
+  }, [track]);
+}

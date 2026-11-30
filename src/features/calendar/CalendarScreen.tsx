@@ -3,6 +3,7 @@ import { doorVisualState } from '../../core/calendar/doorRules.ts';
 import type { AccessRole } from '../../core/crypto/secretVault.ts';
 import { DOOR_ORDER } from '../../content/calendarLayout.ts';
 import { possessive } from '../../core/text/possessive.ts';
+import { useMusic } from '../../services/sound/musicService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
 import { StarIcon } from '../../ui/icons.tsx';
 import { NightScene } from '../scenery/NightScene.tsx';
@@ -19,6 +20,7 @@ interface CalendarScreenProps {
 
 export function CalendarScreen({ recipientName, role, now, progress, onOpenDoor }: CalendarScreenProps) {
   const context = { now, year: CALENDAR_CONFIG.year, role };
+  useMusic('calendar');
 
   return (
     <NightScene>

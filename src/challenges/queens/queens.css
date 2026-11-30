@@ -35,6 +35,6 @@
 
 .queens-cell__mark {
   font-size: 13px;
-  color: #2c2c2a;
+  color: inherit;
   opacity: 0.6;
 }

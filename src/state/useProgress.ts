@@ -6,6 +6,7 @@ import {
   markChallengeFailed,
   markChallengeSolved,
   markKeySolved,
+  saveCheckpoint,
   updateFinaleNotes,
 } from '../core/storage/progressActions.ts';
 import { ProgressRepository, type KeyValueStorage } from '../core/storage/progressRepository.ts';
@@ -17,6 +18,7 @@ export interface ProgressApi {
   solveKey: (doorNumber: number) => void;
   solveChallenge: (doorNumber: number) => void;
   failChallenge: (doorNumber: number) => void;
+  saveCheckpoint: (doorNumber: number, checkpoint: number) => void;
   saveFinaleNotes: (notes: FinaleNotes) => void;
   reset: () => void;
 }
@@ -43,8 +45,22 @@ export function useProgress(role: AccessRole, storage: KeyValueStorage = localSt
     (doorNumber: number) => setState((current) => markChallengeFailed(current, doorId(doorNumber), Date.now())),
     [],
   );
+  const saveDoorCheckpoint = useCallback(
+    (doorNumber: number, checkpoint: number) =>
+      setState((current) => saveCheckpoint(current, doorId(doorNumber), checkpoint)),
+    [],
+  );
   const saveFinaleNotes = useCallback((notes: FinaleNotes) => setState((current) => updateFinaleNotes(current, notes)), []);
   const reset = useCallback(() => setState(emptyProgress()), []);
 
-  return { state, door, solveKey, solveChallenge, failChallenge, saveFinaleNotes, reset };
+  return {
+    state,
+    door,
+    solveKey,
+    solveChallenge,
+    failChallenge,
+    saveCheckpoint: saveDoorCheckpoint,
+    saveFinaleNotes,
+    reset,
+  };
 }

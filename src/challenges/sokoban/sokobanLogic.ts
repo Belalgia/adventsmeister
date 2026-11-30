@@ -87,24 +87,32 @@ export function isSokobanSolved(level: SokobanLevel, state: SokobanState): boole
   return [...state.boxes].every((box) => level.targets.has(box));
 }
 
-/** Breadth-first search; used by tests to prove a level is solvable. */
-export function isSolvable(level: SokobanLevel, start: SokobanState, maxStates = 200_000): boolean {
+/**
+ * Fewest steps to solve the level (breadth-first search), or null if unsolvable within `maxStates`.
+ * Used by tests to prove a level is solvable and that its step limit is fair.
+ */
+export function shortestSolutionLength(level: SokobanLevel, start: SokobanState, maxStates = 200_000): number | null {
   const serialize = (state: SokobanState) => `${key(state.player)}|${[...state.boxes].sort().join(';')}`;
-  const seen = new Set([serialize(start)]);
+  const depth = new Map<string, number>([[serialize(start), 0]]);
   const queue: SokobanState[] = [start];
-  while (queue.length > 0 && seen.size < maxStates) {
+  while (queue.length > 0 && depth.size < maxStates) {
     const current = queue.shift() as SokobanState;
+    const currentDepth = depth.get(serialize(current)) ?? 0;
     if (isSokobanSolved(level, current)) {
-      return true;
+      return currentDepth;
     }
     for (const direction of Object.keys(DELTAS) as Direction[]) {
       const next = move(level, current, direction);
       const id = serialize(next);
-      if (!seen.has(id)) {
-        seen.add(id);
+      if (!depth.has(id)) {
+        depth.set(id, currentDepth + 1);
         queue.push(next);
       }
     }
   }
-  return false;
+  return null;
+}
+
+export function isSolvable(level: SokobanLevel, start: SokobanState, maxStates = 200_000): boolean {
+  return shortestSolutionLength(level, start, maxStates) !== null;
 }

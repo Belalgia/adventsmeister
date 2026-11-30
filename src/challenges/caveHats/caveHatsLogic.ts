@@ -1,8 +1,8 @@
-import type { RandomSource } from '../../core/random.ts';
+import { shuffle, type RandomSource } from '../../core/random.ts';
 
 /**
- * The cave puzzle: prisoners leave a dark cave one by one. Nobody knows the colour of their own hat,
- * but everyone sees the hats of those already standing in line. The line must end up grouped by colour.
+ * The cave puzzle: elves leave a dark cave one by one. Nobody knows the colour of their own cap,
+ * but everyone sees the caps of those already standing in line. The line must end up grouped by colour.
  *
  * The only safe strategy is to insert each newcomer exactly at the border between the colours
  * (or at an end while there is only one colour). This is insertion into a sorted list.
@@ -10,12 +10,22 @@ import type { RandomSource } from '../../core/random.ts';
 
 export type Hat = 'black' | 'white';
 
-export function createHats(count: number, random: RandomSource): Hat[] {
-  let hats: Hat[] = [];
-  do {
-    hats = Array.from({ length: count }, () => (random() < 0.5 ? 'black' : 'white'));
-  } while (!hats.includes('black') || !hats.includes('white'));
-  return hats;
+/**
+ * Creates `count` caps with between `minPerColor` and `count - minPerColor` of each colour,
+ * in random order. A fixed healthy mix makes every round equally hard: with 19 black and
+ * 1 white cap the trick would never show.
+ */
+export function createHats(count: number, minPerColor: number, random: RandomSource): Hat[] {
+  if (minPerColor * 2 > count) {
+    throw new Error('minPerColor is too large for the number of caps.');
+  }
+  const spread = count - 2 * minPerColor;
+  const blackCount = minPerColor + Math.floor(random() * (spread + 1));
+  const hats: Hat[] = [
+    ...Array<Hat>(blackCount).fill('black'),
+    ...Array<Hat>(count - blackCount).fill('white'),
+  ];
+  return shuffle(hats, random);
 }
 
 /** Gap positions (0 … line.length) where inserting an unknown hat keeps the line grouped. */

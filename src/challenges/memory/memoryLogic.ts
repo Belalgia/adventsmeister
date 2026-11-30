@@ -51,3 +51,9 @@ export function closeOpenCards(state: MemoryState): MemoryState {
 export function isMemoryComplete(state: MemoryState): boolean {
   return state.cards.every((card) => card.matched);
 }
+
+/** Number of turns in which two different motifs were turned over. */
+export function countMismatches(state: MemoryState): number {
+  const pairsFound = state.cards.filter((card) => card.matched).length / 2;
+  return state.moves - pairsFound;
+}

@@ -4,13 +4,15 @@ import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import '../shared/challenge.css';
 import './memory.css';
-import { closeOpenCards, createMemoryGame, flipCard, isMemoryComplete } from './memoryLogic.ts';
+import { MEMORY_MAX_MISMATCHES, MEMORY_MOTIFS } from './memoryLevel.ts';
+import { closeOpenCards, countMismatches, createMemoryGame, flipCard, isMemoryComplete } from './memoryLogic.ts';
 
-const MOTIFS = ['🎄', '⭐', '🔔', '🎁', '⛄', '🕯️'];
 const MISMATCH_DELAY_MS = 900;
 
-export function MemoryChallenge({ onSolved }: ChallengeProps) {
-  const [state, setState] = useState(() => createMemoryGame(MOTIFS, createRandom(seedFromClock())));
+export function MemoryChallenge({ onSolved, onFailed }: ChallengeProps) {
+  const [state, setState] = useState(() => createMemoryGame(MEMORY_MOTIFS, createRandom(seedFromClock())));
+  const mismatches = countMismatches(state);
+  const failed = mismatches > MEMORY_MAX_MISMATCHES;
 
   useEffect(() => {
     if (state.open.length !== 2) {
@@ -23,10 +25,15 @@ export function MemoryChallenge({ onSolved }: ChallengeProps) {
   useEffect(() => {
     if (isMemoryComplete(state)) {
       onSolved();
+    } else if (failed) {
+      onFailed();
     }
-  }, [state, onSolved]);
+  }, [state, failed, onSolved, onFailed]);
 
   function handleFlip(index: number) {
+    if (failed) {
+      return;
+    }
     playSound('tap');
     setState((current) => flipCard(current, index));
   }
@@ -34,8 +41,12 @@ export function MemoryChallenge({ onSolved }: ChallengeProps) {
   return (
     <div className="challenge">
       <div className="challenge-status">
-        <span>Züge: {state.moves}</span>
-        <span>Paare: {state.cards.filter((card) => card.matched).length / 2} / {MOTIFS.length}</span>
+        <span>
+          Fehlgriffe: {Math.min(mismatches, MEMORY_MAX_MISMATCHES)} / {MEMORY_MAX_MISMATCHES}
+        </span>
+        <span>
+          Paare: {state.cards.filter((card) => card.matched).length / 2} / {MEMORY_MOTIFS.length}
+        </span>
       </div>
       <div className="memory-grid challenge-board">
         {state.cards.map((card, index) => {

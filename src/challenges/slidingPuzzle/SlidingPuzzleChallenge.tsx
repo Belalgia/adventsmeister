@@ -1,26 +1,27 @@
 import { useEffect, useState } from 'react';
-import { createRandom, seedFromClock } from '../../core/random.ts';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import '../shared/challenge.css';
 import './slidingPuzzle.css';
-import { canMove, isSolvedTiles, moveTile, shuffledTiles } from './slidingLogic.ts';
+import { SLIDING_MAX_MOVES, SLIDING_SIZE as SIZE, SLIDING_START } from './slidingLevel.ts';
+import { canMove, isSolvedTiles, moveTile } from './slidingLogic.ts';
 
-const SIZE = 3;
-const SHUFFLE_MOVES = 40;
-
-export function SlidingPuzzleChallenge({ onSolved }: ChallengeProps) {
-  const [tiles, setTiles] = useState(() => shuffledTiles(SIZE, SHUFFLE_MOVES, createRandom(seedFromClock())));
+export function SlidingPuzzleChallenge({ onSolved, onFailed }: ChallengeProps) {
+  const [tiles, setTiles] = useState(SLIDING_START);
   const [moves, setMoves] = useState(0);
+  const solved = isSolvedTiles(tiles);
+  const outOfMoves = !solved && moves >= SLIDING_MAX_MOVES;
 
   useEffect(() => {
-    if (isSolvedTiles(tiles)) {
+    if (solved) {
       onSolved();
+    } else if (outOfMoves) {
+      onFailed();
     }
-  }, [tiles, onSolved]);
+  }, [solved, outOfMoves, onSolved, onFailed]);
 
   function handleTap(index: number) {
-    if (!canMove(tiles, SIZE, index)) {
+    if (solved || outOfMoves || !canMove(tiles, SIZE, index)) {
       return;
     }
     playSound('tap');
@@ -31,7 +32,9 @@ export function SlidingPuzzleChallenge({ onSolved }: ChallengeProps) {
   return (
     <div className="challenge">
       <div className="challenge-status">
-        <span>Züge: {moves}</span>
+        <span>
+          Züge: {moves} / {SLIDING_MAX_MOVES}
+        </span>
         <span>Ziel: 1 bis 8 der Reihe nach</span>
       </div>
       <div className="sliding-grid challenge-board">

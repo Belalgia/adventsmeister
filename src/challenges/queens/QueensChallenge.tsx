@@ -2,20 +2,22 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
-import { CrownIcon } from '../../ui/icons.tsx';
+import { SantaHatIcon } from '../../ui/icons.tsx';
+import { Countdown } from '../shared/Countdown.tsx';
+import { useCountdown } from '../shared/useCountdown.ts';
 import '../shared/challenge.css';
 import './queens.css';
-import { QUEENS_COLORS, QUEENS_LEVEL } from './queensLevel.ts';
+import { QUEENS_COLORS, QUEENS_LEVEL, QUEENS_TIME_LIMIT_MS } from './queensLevel.ts';
 import { checkQueens, crownsOf, doubleTap, singleTap, swipeMark, type QueensCell } from './queensLogic.ts';
 
 const DOUBLE_TAP_MS = 300;
 const { size, regions } = QUEENS_LEVEL;
 
 const FAILURE_TEXT = {
-  count: 'Es fehlen noch Kronen.',
-  line: 'Eine Zeile oder Spalte hat mehr als eine Krone.',
-  region: 'Ein Farbfeld hat mehr als eine Krone.',
-  touch: 'Zwei Kronen berühren sich.',
+  count: 'Es fehlen noch Mützen.',
+  line: 'Eine Zeile oder Spalte hat mehr als eine Mütze.',
+  region: 'Ein Farbfeld hat mehr als eine Mütze.',
+  touch: 'Zwei Mützen berühren sich.',
 } as const;
 
 interface TapMemory {
@@ -31,10 +33,12 @@ interface DragState {
   moved: boolean;
 }
 
-export function QueensChallenge({ onSolved }: ChallengeProps) {
+export function QueensChallenge({ onSolved, onFailed }: ChallengeProps) {
   const [cells, setCells] = useState<QueensCell[]>(() => Array<QueensCell>(size * size).fill('empty'));
   const [message, setMessage] = useState('');
   const [solved, setSolved] = useState(false);
+  const remainingMs = useCountdown(QUEENS_TIME_LIMIT_MS, onFailed, !solved);
+  const locked = solved || remainingMs === 0;
   const lastTap = useRef<TapMemory | null>(null);
   const drag = useRef<DragState>({ active: false, startIndex: -1, lastIndex: -1, moved: false });
 
@@ -70,7 +74,7 @@ export function QueensChallenge({ onSolved }: ChallengeProps) {
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (solved) return;
+    if (locked) return;
     const index = cellIndexAt(event.clientX, event.clientY);
     if (index < 0) return;
     drag.current = { active: true, startIndex: index, lastIndex: index, moved: false };
@@ -114,9 +118,9 @@ export function QueensChallenge({ onSolved }: ChallengeProps) {
     <div className="challenge">
       <div className="challenge-status">
         <span>
-          Kronen: {crownCount} / {size}
+          Mützen: {crownCount} / {size}
         </span>
-        <span>Tipp: X · Doppeltipp: Krone</span>
+        <Countdown remainingMs={remainingMs} />
       </div>
       <div
         className="queens-grid"
@@ -132,18 +136,19 @@ export function QueensChallenge({ onSolved }: ChallengeProps) {
           const row = Math.floor(index / size);
           const column = index % size;
           const region = regions[row]?.[column] ?? 0;
+          const color = QUEENS_COLORS[region];
           return (
             <div
               key={index}
               className="queens-cell"
               data-queens-index={index}
-              style={{ background: QUEENS_COLORS[region] }}
+              style={{ background: color?.fill, color: color?.ink }}
               role="gridcell"
-              aria-label={`Zeile ${row + 1}, Spalte ${column + 1}: ${cell === 'crown' ? 'Krone' : cell === 'mark' ? 'X' : 'leer'}`}
+              aria-label={`Zeile ${row + 1}, Spalte ${column + 1}: ${cell === 'crown' ? 'Mütze' : cell === 'mark' ? 'X' : 'leer'}`}
             >
               {cell === 'crown' ? (
                 <span className="queens-cell__content">
-                  <CrownIcon size={22} color="#2c2c2a" />
+                  <SantaHatIcon size={30} />
                 </span>
               ) : null}
               {cell === 'mark' ? <span className="queens-cell__content queens-cell__mark">✕</span> : null}
@@ -155,10 +160,10 @@ export function QueensChallenge({ onSolved }: ChallengeProps) {
         {message}
       </p>
       <div className="challenge-actions">
-        <Button variant="secondary" onClick={() => setCells(cells.map(() => 'empty'))} disabled={solved}>
+        <Button variant="secondary" onClick={() => setCells(cells.map(() => 'empty'))} disabled={locked}>
           Leeren
         </Button>
-        <Button onClick={check} disabled={solved}>
+        <Button onClick={check} disabled={locked}>
           Prüfen
         </Button>
       </div>

@@ -11,14 +11,21 @@ interface EntryKeyPanelProps extends EntryKeyCallbacks {
   entryKey: EntryKeyDefinition;
   finaleNotes: FinaleNotes;
   onFinaleNotesChange: (notes: FinaleNotes) => void;
+  /** Nonogram clues earned so far (door 24 only). */
+  earnedClues: ReadonlyMap<string, string>;
 }
 
 /** Riddle plaque plus the matching input, chosen by the kind of entry key. */
-export function EntryKeyPanel({ entryKey, finaleNotes, onFinaleNotesChange, ...callbacks }: EntryKeyPanelProps) {
+export function EntryKeyPanel({
+  entryKey,
+  finaleNotes,
+  onFinaleNotesChange,
+  earnedClues,
+  ...callbacks
+}: EntryKeyPanelProps) {
   return (
     <div className="entry-key">
       <div className="entry-key__plaque">
-        <span className="entry-key__title">{entryKey.title}</span>
         <span className={`entry-key__prompt serif ${entryKey.prompt.length > 40 ? 'entry-key__prompt--long' : ''}`}>
           {entryKey.prompt}
         </span>
@@ -27,7 +34,13 @@ export function EntryKeyPanel({ entryKey, finaleNotes, onFinaleNotesChange, ...c
       {entryKey.kind === 'choice' ? <ChoiceKey entryKey={entryKey} {...callbacks} /> : null}
       {entryKey.kind === 'lamps' ? <LampsKey entryKey={entryKey} {...callbacks} /> : null}
       {entryKey.kind === 'nonogram' ? (
-        <NonogramKey entryKey={entryKey} notes={finaleNotes} onNotesChange={onFinaleNotesChange} {...callbacks} />
+        <NonogramKey
+          entryKey={entryKey}
+          earnedClues={earnedClues}
+          notes={finaleNotes}
+          onNotesChange={onFinaleNotesChange}
+          {...callbacks}
+        />
       ) : null}
     </div>
   );

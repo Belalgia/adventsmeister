@@ -3,32 +3,36 @@ import { createRandom } from '../core/random.ts';
 import { BALL_SORT_MAX_SWAPS, BALL_SORT_START } from './ballSort/ballSortLevel.ts';
 import { countInversions, isAscending, swapNeighbours } from './ballSort/ballSortLogic.ts';
 import { BRIDGE_LIMIT, BRIDGE_TIMES } from './bridge/bridgeLevel.ts';
-import { canCross, createBridge, cross, everyoneAcross } from './bridge/bridgeLogic.ts';
-import { CAESAR_CIPHERTEXT, CAESAR_KEY, CAESAR_PLAINTEXT } from './caesarWheel/caesarWheelLevel.ts';
+import { canCross, createBridge, cross, everyoneAcross, fastestCrossing } from './bridge/bridgeLogic.ts';
+import { CAESAR_CIPHERTEXT, CAESAR_KEY, CAESAR_MAX_TURNS, CAESAR_PLAINTEXT } from './caesarWheel/caesarWheelLevel.ts';
 import { caesarShift } from '../core/cipher/caesar.ts';
+import { CAVE_ELVES, CAVE_MIN_PER_COLOR } from './caveHats/caveHatsLevel.ts';
 import { createHats, insertAt, isGrouped, safeGaps } from './caveHats/caveHatsLogic.ts';
-import { CIRCUIT_LAMPS, CIRCUIT_SWITCHES } from './circuit/circuitLevel.ts';
+import { CIRCUIT_LEVEL } from './circuit/circuitLevel.ts';
 import { and, describe as describeExpression, evaluate, not, or, solutions, sw } from './circuit/circuitLogic.ts';
+import { HANOI_DISCS, HANOI_MAX_MOVES } from './hanoi/hanoiLevel.ts';
 import { canMoveDisc, createTowers, isHanoiSolved, minimumMoves, moveDisc } from './hanoi/hanoiLogic.ts';
 import { createHigherLower, feedbackFor, guessesLeft, isValidGuess, remainingRange } from './higherLower/higherLowerLogic.ts';
+import { JUGS_CAPACITIES, JUGS_MAX_STEPS, JUGS_TARGET } from './jugs/jugsLevel.ts';
 import { applyJugAction, minimumJugActions, reachesTarget } from './jugs/jugsLogic.ts';
+import { LIGHTS_OUT_MAX_MOVES, LIGHTS_OUT_SIZE, LIGHTS_OUT_START_PRESSES } from './lightsOut/lightsOutLevel.ts';
 import { createFromPresses, isAllOff, toggleAt } from './lightsOut/lightsOutLogic.ts';
-import { LOCK_CODE_HINTS } from './lockCode/lockCodeLevel.ts';
-import { compareCodes, describeHint, matchingCodes } from './lockCode/lockCodeLogic.ts';
 import { createSecret, isSolved, scoreGuess } from './mastermind/mastermindLogic.ts';
-import { closeOpenCards, createMemoryGame, flipCard, isMemoryComplete } from './memory/memoryLogic.ts';
+import { closeOpenCards, countMismatches, createMemoryGame, flipCard, isMemoryComplete } from './memory/memoryLogic.ts';
 import { MINI_NONOGRAM_PATTERN } from './miniNonogram/miniNonogramLevel.ts';
 import { HOUSE_EDGES, drawTo, emptyDrawing, isHouseComplete, isStuck, type DrawingState } from './nikolausHouse/nikolausLogic.ts';
+import { NIM_MAX_TAKE, NIM_START } from './nim/nimLevel.ts';
 import { isValidTake, isWinningPosition, optimalTake } from './nim/nimLogic.ts';
 import { QUEENS_COLORS, QUEENS_LEVEL } from './queens/queensLevel.ts';
 import { checkQueens, countQueensSolutions, doubleTap, singleTap, swipeMark, type QueensCell } from './queens/queensLogic.ts';
 import { createSequence, evaluateInput, totalRounds } from './simon/simonLogic.ts';
-import { isSolvedTiles, moveTile, shuffledTiles, solvedTiles } from './slidingPuzzle/slidingLogic.ts';
-import { SOKOBAN_LEVEL } from './sokoban/sokobanLevel.ts';
-import { isSolvable, isSokobanSolved, move, parseLevel } from './sokoban/sokobanLogic.ts';
+import { SLIDING_MAX_MOVES, SLIDING_SIZE, SLIDING_START } from './slidingPuzzle/slidingLevel.ts';
+import { isSolvedTiles, moveTile, optimalMoveCount, solvedTiles } from './slidingPuzzle/slidingLogic.ts';
+import { SOKOBAN_LEVEL, SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
+import { isSolvable, isSokobanSolved, move, parseLevel, shortestSolutionLength } from './sokoban/sokobanLogic.ts';
 import { placeStars } from './starFlash/starFlashLogic.ts';
 import { TAKUZU_PUZZLE, TAKUZU_SIZE, TAKUZU_SOLUTION } from './takuzu/takuzuLevel.ts';
-import { countTakuzuSolutions, isTakuzuSolved, parseTakuzu } from './takuzu/takuzuLogic.ts';
+import { countTakuzuSolutions, faultyLines, isTakuzuSolved, parseTakuzu } from './takuzu/takuzuLogic.ts';
 import { bestElfMove, emptyBoard, outcomeOf, place, type Board } from './ticTacToe/ticTacToeLogic.ts';
 import { isWordValid, keyboardHints, scoreWord } from './wordGuess/wordGuessLogic.ts';
 
@@ -57,6 +61,17 @@ describe('memory', () => {
     expect(flipCard(game, third)).toBe(game);
     expect(closeOpenCards(game).open).toEqual([]);
   });
+
+  it('counts wrong pairs only', () => {
+    let game = createMemoryGame(['a', 'b'], createRandom(2));
+    const a = game.cards.findIndex((card) => card.motif === 'a');
+    const b = game.cards.findIndex((card) => card.motif === 'b');
+    game = closeOpenCards(flipCard(flipCard(game, a), b));
+    expect(countMismatches(game)).toBe(1);
+    const secondA = game.cards.findIndex((card, index) => card.motif === 'a' && index !== a);
+    game = flipCard(flipCard(game, a), secondA);
+    expect(countMismatches(game)).toBe(1);
+  });
 });
 
 describe('simon', () => {
@@ -78,6 +93,10 @@ describe('lights out', () => {
     const start = createFromPresses(3, [0, 4, 8]);
     expect(isAllOff(start)).toBe(false);
     expect(isAllOff([0, 4, 8].reduce((grid, press) => toggleAt(grid, 3, press), start))).toBe(true);
+    // On 3×3 every position has exactly one solution, so the level needs exactly its 3 presses.
+    expect(LIGHTS_OUT_SIZE).toBe(3);
+    expect(LIGHTS_OUT_START_PRESSES).toHaveLength(3);
+    expect(LIGHTS_OUT_MAX_MOVES).toBe(2 * LIGHTS_OUT_START_PRESSES.length);
   });
 });
 
@@ -166,12 +185,10 @@ describe('Haus vom Nikolaus', () => {
 });
 
 describe('sliding puzzle', () => {
-  it('only shuffles into solvable, unsolved positions', () => {
-    for (let seed = 1; seed <= 20; seed += 1) {
-      const tiles = shuffledTiles(3, 40, createRandom(seed));
-      expect(isSolvedTiles(tiles)).toBe(false);
-      expect([...tiles].sort()).toEqual([...solvedTiles(3)].sort());
-    }
+  it('ships a start that needs 12 moves, well within the limit', () => {
+    expect(isSolvedTiles(SLIDING_START)).toBe(false);
+    expect(optimalMoveCount(SLIDING_START, SLIDING_SIZE)).toBe(12);
+    expect(SLIDING_MAX_MOVES).toBeGreaterThanOrEqual(3 * 12);
   });
 
   it('moves only tiles next to the gap', () => {
@@ -229,6 +246,10 @@ describe('nim', () => {
     expect(isWinningPosition(13, 3)).toBe(false);
     expect(isValidTake(2, 3, 3)).toBe(false);
   });
+
+  it('lets the player win the door 12 level when she starts', () => {
+    expect(isWinningPosition(NIM_START, NIM_MAX_TAKE)).toBe(true);
+  });
 });
 
 describe('hanoi', () => {
@@ -238,6 +259,7 @@ describe('hanoi', () => {
     towers = moveDisc(moveDisc(moveDisc(towers, 0, 1), 0, 2), 1, 2);
     expect(isHanoiSolved(towers, 2)).toBe(true);
     expect(minimumMoves(4)).toBe(15);
+    expect(minimumMoves(HANOI_DISCS)).toBeLessThanOrEqual(HANOI_MAX_MOVES);
   });
 });
 
@@ -247,6 +269,12 @@ describe('sokoban', () => {
     expect(state.boxes.size).toBe(level.targets.size);
     expect(isSokobanSolved(level, state)).toBe(false);
     expect(isSolvable(level, state)).toBe(true);
+  });
+
+  it('allows about twice the shortest solution', () => {
+    const { level, state } = parseLevel(SOKOBAN_LEVEL);
+    expect(shortestSolutionLength(level, state)).toBe(17);
+    expect(SOKOBAN_MAX_STEPS).toBeGreaterThanOrEqual(2 * 17);
   });
 
   it('pushes boxes but not into walls or other boxes', () => {
@@ -266,11 +294,19 @@ describe('cave hats', () => {
   });
 
   it('keeps every line grouped when the strategy is followed', () => {
-    const hats = createHats(10, createRandom(4));
+    const hats = createHats(CAVE_ELVES, CAVE_MIN_PER_COLOR, createRandom(4));
     const line = hats.reduce<typeof hats>((current, hat) => insertAt(current, safeGaps(current)[0] ?? 0, hat), []);
     expect(isGrouped(line)).toBe(true);
-    expect(hats).toContain('black');
-    expect(hats).toContain('white');
+  });
+
+  it('always deals a healthy mix of 8 to 12 caps per colour', () => {
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const hats = createHats(CAVE_ELVES, CAVE_MIN_PER_COLOR, createRandom(seed));
+      const black = hats.filter((hat) => hat === 'black').length;
+      expect(hats).toHaveLength(20);
+      expect(black).toBeGreaterThanOrEqual(8);
+      expect(black).toBeLessThanOrEqual(12);
+    }
   });
 });
 
@@ -298,6 +334,11 @@ describe('caesar wheel', () => {
     expect(caesarShift(CAESAR_CIPHERTEXT, -CAESAR_KEY)).toBe(CAESAR_PLAINTEXT);
     expect(CAESAR_CIPHERTEXT).not.toBe(CAESAR_PLAINTEXT);
   });
+
+  it('can be solved in the allowed turns, but only in the right direction', () => {
+    expect(CAESAR_KEY).toBeLessThanOrEqual(CAESAR_MAX_TURNS);
+    expect(26 - CAESAR_KEY).toBeGreaterThan(CAESAR_MAX_TURNS);
+  });
 });
 
 describe('takuzu', () => {
@@ -310,15 +351,28 @@ describe('takuzu', () => {
       if (cell !== null) expect(cell).toBe(solution[index]);
     });
   });
+
+  it('marks exactly the rows and columns that break a rule', () => {
+    const solution = parseTakuzu(TAKUZU_SOLUTION);
+    expect(faultyLines(solution, TAKUZU_SIZE)).toEqual({ rows: [], columns: [] });
+    const broken = [...solution];
+    broken[0] = broken[0] === 0 ? 1 : 0;
+    const faults = faultyLines(broken, TAKUZU_SIZE);
+    expect(faults.rows).toContain(0);
+    expect(faults.columns).toContain(0);
+    expect(faultyLines(parseTakuzu(TAKUZU_PUZZLE), TAKUZU_SIZE)).toEqual({ rows: [], columns: [] });
+  });
 });
 
 describe('circuit', () => {
   it('has exactly one switch setting that lights every lamp', () => {
     const found = solutions(
-      CIRCUIT_LAMPS.map((lamp) => lamp.expression),
-      CIRCUIT_SWITCHES,
+      CIRCUIT_LEVEL.lamps.map((lamp) => lamp.expression),
+      CIRCUIT_LEVEL.switches,
     );
-    expect(found).toEqual([{ A: true, B: false, C: true, D: true }]);
+    expect(found).toEqual([{ A: true, B: false, C: true, D: true, E: true, F: false }]);
+    expect(CIRCUIT_LEVEL.switches).toHaveLength(6);
+    expect(CIRCUIT_LEVEL.lamps).toHaveLength(4);
   });
 
   it('evaluates and describes expressions', () => {
@@ -341,16 +395,27 @@ describe('jugs', () => {
     expect(reachesTarget({ small: 0, large: 4 }, 4)).toBe(true);
     expect(minimumJugActions(capacities, 4)).toBe(6);
   });
+
+  it('allows both ways to 4 litres within the step limit', () => {
+    expect(minimumJugActions(JUGS_CAPACITIES, JUGS_TARGET)).toBe(6);
+    // The second way starts by filling the small jug and needs 8 steps.
+    let jugs = { small: 0, large: 0 };
+    for (const action of ['fillSmall', 'pourSmallToLarge', 'fillSmall', 'pourSmallToLarge', 'emptyLarge', 'pourSmallToLarge', 'fillSmall', 'pourSmallToLarge'] as const) {
+      jugs = applyJugAction(jugs, JUGS_CAPACITIES, action);
+    }
+    expect(reachesTarget(jugs, JUGS_TARGET)).toBe(true);
+    expect(JUGS_MAX_STEPS).toBe(8);
+  });
 });
 
 describe('queens', () => {
   it('ships a uniquely solvable level with distinct colours', () => {
     expect(countQueensSolutions(QUEENS_LEVEL)).toBe(1);
-    expect(new Set(QUEENS_COLORS).size).toBe(QUEENS_LEVEL.size);
+    expect(new Set(QUEENS_COLORS.map((color) => color.fill)).size).toBe(QUEENS_LEVEL.size);
   });
 
   it('accepts the solution and explains violations', () => {
-    const solution = [8, 3, 5, 7, 1, 6, 0, 2, 4];
+    const solution = [6, 0, 8, 1, 3, 5, 2, 7, 4];
     const cells: QueensCell[] = Array(81).fill('empty');
     solution.forEach((column, row) => {
       cells[row * 9 + column] = 'crown';
@@ -381,24 +446,13 @@ describe('bridge', () => {
     }
     expect(everyoneAcross(state)).toBe(true);
     expect(state.elapsed).toBe(BRIDGE_LIMIT);
+    expect(fastestCrossing(BRIDGE_TIMES)).toBe(BRIDGE_LIMIT);
   });
 
   it('only lets walkers on the lantern side cross, at most two', () => {
     const state = createBridge(4);
     expect(canCross(state, [0, 1, 2])).toBe(false);
     expect(canCross(cross(state, [0], BRIDGE_TIMES), [1])).toBe(false);
-  });
-});
-
-describe('lock code', () => {
-  it('has exactly one code matching all hints', () => {
-    expect(matchingCodes(LOCK_CODE_HINTS, 3)).toEqual(['042']);
-  });
-
-  it('compares codes and describes hints', () => {
-    expect(compareCodes('042', '206')).toEqual({ rightPlace: 0, wrongPlace: 2 });
-    expect(describeHint({ code: '738', rightPlace: 0, wrongPlace: 0 })).toBe('Keine Ziffer ist richtig.');
-    expect(describeHint({ code: '682', rightPlace: 1, wrongPlace: 0 })).toBe('Eine Ziffer ist richtig und richtig platziert.');
   });
 });
 

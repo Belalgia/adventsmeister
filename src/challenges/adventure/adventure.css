@@ -1,0 +1,209 @@
+/* Door 24 adventure: map, story scenes and game frame. */
+
+.adventure {
+  gap: 16px;
+}
+
+.adventure-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(226, 176, 74, 0.35);
+}
+
+.adventure-map__header {
+  text-align: center;
+}
+
+.adventure-map__title {
+  margin: 0;
+  font-size: 24px;
+  color: var(--color-gold);
+}
+
+.adventure-map__subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.adventure-map__code {
+  display: flex;
+  gap: 8px;
+}
+
+.adventure-map__digit {
+  min-width: 40px;
+  height: 52px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-gold);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.adventure-map__digit--open {
+  border-style: dashed;
+  border-color: rgba(207, 195, 166, 0.5);
+  color: rgba(207, 195, 166, 0.6);
+}
+
+.adventure-map__digit--new {
+  animation: adventure-digit-glow 1.6s ease-out 2;
+}
+
+@keyframes adventure-digit-glow {
+  0% {
+    box-shadow: 0 0 0 rgba(242, 193, 78, 0);
+  }
+  40% {
+    box-shadow: 0 0 22px rgba(242, 193, 78, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(242, 193, 78, 0);
+  }
+}
+
+.adventure-map__svg {
+  width: 100%;
+  max-width: 320px;
+}
+
+.adventure-map__path {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  opacity: 0.8;
+}
+
+.adventure-map__station circle {
+  stroke-width: 2.5;
+}
+
+.adventure-map__station--done circle {
+  fill: var(--color-gold);
+  stroke: var(--color-gold-glow);
+}
+
+.adventure-map__station--current circle {
+  fill: var(--color-red);
+  stroke: var(--color-gold-glow);
+  animation: adventure-station-pulse 2.4s ease-in-out infinite;
+}
+
+.adventure-map__station--locked circle {
+  fill: var(--color-pine);
+  stroke: rgba(207, 195, 166, 0.45);
+}
+
+@keyframes adventure-station-pulse {
+  50% {
+    stroke-width: 6;
+  }
+}
+
+.adventure-map__station-mark {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--color-text-light);
+}
+
+.adventure-map__station--done .adventure-map__station-mark {
+  fill: var(--color-ground);
+}
+
+.adventure-map__label {
+  font-size: 14px;
+  fill: var(--color-text-light);
+}
+
+.adventure-map__station--locked .adventure-map__label {
+  fill: rgba(207, 195, 166, 0.6);
+}
+
+.adventure__station-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.adventure-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  background: rgba(239, 227, 200, 0.08);
+  border-left: 3px solid var(--color-gold);
+}
+
+.adventure-scene__speaker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.adventure-scene__text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.adventure-scene__answer {
+  margin: 0;
+  align-self: flex-end;
+  padding: 8px 12px;
+  border-radius: 12px 12px 2px 12px;
+  background: rgba(226, 176, 74, 0.2);
+  font-style: italic;
+}
+
+.adventure-scene__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.adventure__digit-preview {
+  align-self: center;
+  min-width: 64px;
+  padding: 6px 16px;
+  border: 2px solid var(--color-gold-glow);
+  border-radius: 12px;
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-gold-glow);
+  animation: adventure-digit-glow 1.6s ease-out infinite;
+}
+
+.adventure__game {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adventure__game-title {
+  margin: 0;
+  font-size: 22px;
+  color: var(--color-gold);
+}
+
+.adventure__game-howto {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--color-muted);
+}

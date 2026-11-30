@@ -29,6 +29,12 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// The door 24 adventure reveals the padlock code digit by digit in four stations.
+if (!/^\d{4}$/.test(values.padlock ?? '')) {
+  console.error('Der Schlosscode muss aus genau 4 Ziffern bestehen.');
+  process.exit(1);
+}
+
 const payload = { recipientName: values.name ?? '', padlockCode: values.padlock ?? '' };
 
 const vault: Vault = {

@@ -2,12 +2,13 @@
 
 Ein Rätsel-Adventskalender als Progressive Web App. 24 Türen, jede mit einem kleinen Eingangsschlüssel
 (Kopfnuss auf der Tür) und einer Challenge (Minispiel dahinter). Jede gelöste Challenge gibt ein Fragment
-eines Nonogramms frei. Die 23 Fragmente ergeben das Bild, das Tür 24 öffnet. Hinter Tür 24 wartet der Code
-für ein echtes Zahlenschloss.
+eines Nonogramms frei. Die 23 Fragmente ergeben das Bild, das Tür 24 öffnet. Hinter Tür 24 wartet ein
+langes Abenteuer in vier Stationen, das Ziffer für Ziffer den Code für ein echtes Zahlenschloss freigibt.
 
 - React 19, TypeScript (strict), Vite, vite-plugin-pwa
 - Vitest und Testing Library
 - Mobile First, offlinefähig, auf den Startbildschirm installierbar
+- Synthetisierte Sounds und gemeinfreie Weihnachtsmusik, mit Stummschalter
 - Keine Laufzeit-Abhängigkeiten außer React
 
 ## Schnellstart
@@ -27,7 +28,7 @@ Node 22.18 oder neuer wird vorausgesetzt (für `node script.ts`).
 Codes, der Name der Beschenkten und der Zahlenschloss-Code stehen nie im Klartext im Repository.
 Sie liegen verschlüsselt in `src/config/vault.generated.ts` (Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#sicherheit)).
 
-Neu erzeugen, zum Beispiel wenn sich der Schlosscode ändert:
+Neu erzeugen, zum Beispiel wenn sich der Schlosscode ändert (genau 4 Ziffern):
 
 ```bash
 npm run vault -- --user <Nutzercode> --admin <Admincode> --name <Name> --padlock <Schlosscode>
@@ -37,19 +38,21 @@ Danach committen und deployen. Der Fortschritt der Spielerin bleibt dabei erhalt
 
 ## Admin-Modus
 
-Mit dem Admincode sind alle Türen sofort offen, ohne Wartezeit nach Fehlversuchen. Der Admin-Fortschritt
+Mit dem Admincode sind alle Türen sofort offen, ohne Wartezeit nach Fehlversuchen. An Tür 24 sind im
+Admin-Modus alle Nonogramm-Hinweise sichtbar, damit sie sich testen lässt. Der Admin-Fortschritt
 wird getrennt gespeichert und lässt sich im Kalender zurücksetzen. Der Stand der Beschenkten auf demselben
 Gerät wird dabei nicht berührt.
 
 ## Deployment auf GitHub Pages
 
 1. Ein neues Repository auf GitHub anlegen, zum Beispiel `adventsmeister`.
-2. Code hochladen:
+2. Zuerst auf GitHub unter **Settings → Pages → Build and deployment → Source** den Eintrag
+   **GitHub Actions** wählen. Ohne diesen Schritt schlägt der erste Deploy mit 404 fehl.
+3. Code hochladen:
    ```bash
    git remote add origin git@github.com:<benutzer>/adventsmeister.git
    git push -u origin main
    ```
-3. Auf GitHub unter **Settings → Pages → Build and deployment → Source** den Eintrag **GitHub Actions** wählen.
 4. Der Workflow `.github/workflows/deploy.yml` prüft, testet, baut und veröffentlicht bei jedem Push auf `main`.
    Die URL lautet danach `https://<benutzer>.github.io/adventsmeister/`.
 

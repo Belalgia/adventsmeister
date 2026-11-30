@@ -1,4 +1,5 @@
 import { cluesOf, formatClue, gridFromPattern } from '../core/nonogram/nonogram.ts';
+import type { Reward } from '../domain/types.ts';
 
 /**
  * The picture behind door 24: a padlock, 12 rows × 11 columns.
@@ -37,19 +38,17 @@ export const columnLabel = (column: number): string => `S${column + 1}`;
 
 const clues = cluesOf(gridFromPattern(FINALE_PATTERN));
 
-/** Fragment text per label, e.g. "Z2" → "Z2: 2 2". */
-export const FINALE_FRAGMENTS: ReadonlyMap<string, string> = new Map([
-  ...clues.rows.map((clue, row): [string, string] => [rowLabel(row), `${rowLabel(row)}: ${formatClue(clue)}`]),
-  ...clues.columns.map((clue, column): [string, string] => [
-    columnLabel(column),
-    `${columnLabel(column)}: ${formatClue(clue)}`,
-  ]),
+/** Clue per label, e.g. "Z2" → "2 2". */
+export const FINALE_CLUES: ReadonlyMap<string, string> = new Map([
+  ...clues.rows.map((clue, row): [string, string] => [rowLabel(row), formatClue(clue)]),
+  ...clues.columns.map((clue, column): [string, string] => [columnLabel(column), formatClue(clue)]),
 ]);
 
-export function fragmentFor(label: string): string {
-  const fragment = FINALE_FRAGMENTS.get(label);
-  if (!fragment) {
+/** The reward of a door: the clue of one row or column, e.g. fragment("Z2") → "Z2: 2 2". */
+export function fragment(label: string): Reward {
+  const clue = FINALE_CLUES.get(label);
+  if (clue === undefined) {
     throw new Error(`Unknown fragment label "${label}".`);
   }
-  return fragment;
+  return { kind: 'fragment', label, text: `${label}: ${clue}` };
 }

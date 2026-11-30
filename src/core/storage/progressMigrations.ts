@@ -21,15 +21,31 @@ type UnknownRecord = Record<string, unknown>;
 
 type Migration = (data: UnknownRecord) => UnknownRecord;
 
-/** Key: version the migration starts from. */
-const MIGRATIONS: Record<number, Migration> = {
-  // Example for a future version 2:
-  // 1: (data) => ({ ...data, schemaVersion: 2, newField: defaultValue }),
-};
-
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+/**
+ * Version 1 → 2:
+ * - every door gets a checkpoint (0), used by long challenges such as the door 24 adventure,
+ * - the free-text clue notes of door 24 are dropped: the clues are now filled in automatically.
+ *   The painted cells are kept.
+ */
+function migrateFrom1(data: UnknownRecord): UnknownRecord {
+  const doors: UnknownRecord = {};
+  if (isRecord(data.doors)) {
+    Object.entries(data.doors).forEach(([id, door]) => {
+      doors[id] = isRecord(door) ? { ...door, checkpoint: 0 } : door;
+    });
+  }
+  const finaleNotes = isRecord(data.finaleNotes) ? { cells: data.finaleNotes.cells } : data.finaleNotes;
+  return { ...data, schemaVersion: 2, doors, finaleNotes };
+}
+
+/** Key: version the migration starts from. */
+const MIGRATIONS: Record<number, Migration> = {
+  1: migrateFrom1,
+};
 
 function sanitizeDoor(value: unknown): DoorProgress {
   const defaults = emptyDoorProgress();
@@ -44,6 +60,10 @@ function sanitizeDoor(value: unknown): DoorProgress {
       typeof value.lastFailedAt === 'number' && Number.isFinite(value.lastFailedAt)
         ? value.lastFailedAt
         : null,
+    checkpoint:
+      typeof value.checkpoint === 'number' && Number.isInteger(value.checkpoint) && value.checkpoint >= 0
+        ? value.checkpoint
+        : defaults.checkpoint,
   };
 }
 
@@ -54,15 +74,7 @@ function sanitizeFinaleNotes(value: unknown): FinaleNotes {
   const cells = Array.isArray(value.cells)
     ? value.cells.filter((cell): cell is number => Number.isInteger(cell))
     : [];
-  const clues: Record<string, string> = {};
-  if (isRecord(value.clues)) {
-    Object.entries(value.clues).forEach(([label, note]) => {
-      if (typeof note === 'string') {
-        clues[label] = note;
-      }
-    });
-  }
-  return { cells, clues };
+  return { cells };
 }
 
 function sanitizeCurrent(data: UnknownRecord): ProgressState {

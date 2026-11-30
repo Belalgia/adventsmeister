@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { UnlockedVault } from '../../core/crypto/secretVault.ts';
 import { getChallenge } from '../../challenges/registry.ts';
 import { doorColor } from '../../content/calendarLayout.ts';
+import { earnedClues } from '../../content/doors.ts';
 import type { DoorDefinition } from '../../domain/types.ts';
+import { useMusic } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
 import { Padlock } from '../../ui/Padlock.tsx';
@@ -55,6 +57,8 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
       : { isPadlockCode: false, value: door.reward.text };
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  // The challenge screen chooses its own music; everything else on the door keeps the calendar tune.
+  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'calendar');
 
   function handleCorrect() {
     playSound('unlock');
@@ -99,6 +103,7 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
         role={session.role}
         progress={progress}
         reward={reward}
+        context={{ recipientName: session.payload.recipientName, padlockCode: session.payload.padlockCode }}
         onBack={onBack}
       />
     );
@@ -131,6 +136,8 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
             locked={opening !== 'closed'}
             finaleNotes={progress.state.finaleNotes}
             onFinaleNotesChange={progress.saveFinaleNotes}
+            // The admin sees every clue, so door 24 can be tested without solving 23 doors first.
+            earnedClues={earnedClues((number) => session.role === 'admin' || progress.door(number).challengeSolved)}
           />
         </section>
       </div>
