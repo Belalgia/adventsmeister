@@ -1,0 +1,122 @@
+/* Zoom from the tapped calendar tile into the door. */
+.door-screen {
+  background: var(--color-ground);
+  animation: door-zoom-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: center center;
+}
+
+@keyframes door-zoom-in {
+  from {
+    transform: var(--zoom-from, scale(0.6));
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.door-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  perspective: 1200px;
+}
+
+.door-frame__inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 3px solid var(--color-gold);
+  background: var(--color-ground-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-gold);
+  font-size: 28px;
+}
+
+.door-panel {
+  position: relative;
+  flex: 1;
+  padding: 22px 18px 24px;
+  border-radius: 14px;
+  border: 3px solid var(--color-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform-origin: left center;
+  transition: transform 0.65s ease-in, filter 0.65s ease-in;
+  backface-visibility: hidden;
+}
+
+.door-panel--red {
+  background: var(--color-red);
+}
+
+.door-panel--pine {
+  background: var(--color-pine);
+}
+
+.door-panel--cream {
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+}
+
+.door-panel--cream .entry-key__label {
+  color: var(--color-rust);
+}
+
+.door-panel--cream .entry-key__input {
+  background: rgba(58, 30, 18, 0.12);
+  color: var(--color-text-dark);
+}
+
+.door-panel--black {
+  background: var(--color-door-black);
+}
+
+.door-panel--swinging {
+  transform: rotateY(-105deg);
+  filter: brightness(0.6);
+}
+
+.door-panel__number {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Revisiting a solved door: no riddle any more, only the kept result. */
+.door-solved {
+  flex: 1;
+  border-radius: 14px;
+  border: 3px dashed var(--color-gold);
+  background: var(--color-ground-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.door-solved__number {
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--color-gold);
+  line-height: 1;
+}
+
+.door-solved__status {
+  color: var(--color-muted);
+}
+
+.door-solved__label {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--color-muted);
+}

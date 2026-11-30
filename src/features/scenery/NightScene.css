@@ -1,0 +1,11 @@
+.night-scene {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #0b1a1c;
+}
+
+.night-scene__content {
+  position: relative;
+  z-index: 1;
+}

@@ -1,0 +1,32 @@
+.nikolaus-house {
+  display: block;
+  max-width: 320px;
+}
+
+.nikolaus-edge {
+  stroke: rgba(239, 227, 200, 0.25);
+  stroke-width: 4;
+  stroke-dasharray: 6 8;
+  stroke-linecap: round;
+}
+
+.nikolaus-edge--drawn {
+  stroke: var(--color-gold);
+  stroke-width: 7;
+  stroke-dasharray: none;
+}
+
+.nikolaus-point {
+  fill: var(--color-cream);
+  stroke: var(--color-gold);
+  stroke-width: 3;
+}
+
+.nikolaus-point--current {
+  fill: var(--color-gold-glow);
+}
+
+.nikolaus-hit {
+  fill: transparent;
+  cursor: pointer;
+}

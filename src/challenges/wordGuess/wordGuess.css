@@ -1,0 +1,81 @@
+.wg-board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.wg-row {
+  display: grid;
+  grid-template-columns: repeat(5, 48px);
+  gap: 6px;
+}
+
+.wg-cell {
+  height: 48px;
+  border-radius: var(--radius-small);
+  border: 2px solid rgba(226, 176, 74, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.wg-cell--correct {
+  background: var(--color-pine);
+  border-color: var(--color-gold);
+}
+
+.wg-cell--present {
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+}
+
+.wg-cell--absent {
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--color-muted);
+}
+
+.wg-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wg-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wg-key {
+  flex: 1 1 0;
+  max-width: 36px;
+  height: 46px;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 176, 74, 0.5);
+  background: rgba(239, 227, 200, 0.12);
+  font-weight: 700;
+  padding: 0;
+}
+
+.wg-key--wide {
+  max-width: 56px;
+  flex-grow: 1.6;
+}
+
+.wg-key--correct {
+  background: var(--color-pine);
+}
+
+.wg-key--present {
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+}
+
+.wg-key--absent {
+  background: rgba(0, 0, 0, 0.5);
+  color: rgba(207, 195, 166, 0.5);
+}

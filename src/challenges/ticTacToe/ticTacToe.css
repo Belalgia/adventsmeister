@@ -1,0 +1,12 @@
+.ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  aspect-ratio: 1;
+  max-width: 320px;
+}
+
+.ttt-cell {
+  font-size: 48px;
+}

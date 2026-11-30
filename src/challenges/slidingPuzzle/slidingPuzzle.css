@@ -1,0 +1,22 @@
+.sliding-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  aspect-ratio: 1;
+  max-width: 320px;
+}
+
+.sliding-tile {
+  font-size: 36px;
+  background: var(--color-red);
+}
+
+.sliding-tile--even {
+  background: var(--color-pine);
+}
+
+.sliding-empty {
+  border-radius: var(--radius-small);
+  border: 2px dashed rgba(226, 176, 74, 0.4);
+}

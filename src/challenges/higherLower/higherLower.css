@@ -1,0 +1,25 @@
+.hl-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.hl-history__item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: var(--radius-small);
+  background: rgba(239, 227, 200, 0.08);
+  border: 1px solid rgba(226, 176, 74, 0.35);
+  font-size: 18px;
+}
+
+.hl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

@@ -1,0 +1,58 @@
+.mm-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: var(--radius-small);
+  background: rgba(239, 227, 200, 0.06);
+}
+
+.mm-row--current {
+  border: 1px dashed var(--color-gold);
+}
+
+.mm-balls {
+  display: flex;
+  gap: 8px;
+}
+
+.mm-ball {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  display: inline-block;
+}
+
+.mm-ball--slot {
+  border: 2px dashed var(--color-gold);
+}
+
+.mm-feedback {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--color-gold);
+  min-width: 72px;
+  text-align: right;
+}
+
+.mm-palette {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.mm-ball--button {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--color-gold);
+}

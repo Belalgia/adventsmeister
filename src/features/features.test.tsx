@@ -1,0 +1,233 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { installCopyProtection } from '../app/copyProtection.ts';
+import { emptyDoorProgress, emptyProgress } from '../core/storage/progressSchema.ts';
+import type { ChallengeDefinition, ChallengeProps, DoorDefinition } from '../domain/types.ts';
+import type { ProgressApi } from '../state/useProgress.ts';
+import { createTestVault, TEST_PAYLOAD, TEST_USER_CODE } from '../test/testVault.ts';
+import { AccessScreen } from './access/AccessScreen.tsx';
+import { DoorTile } from './calendar/DoorTile.tsx';
+import { ChallengeScreen } from './challenge/ChallengeScreen.tsx';
+import { DoorScreen } from './door/DoorScreen.tsx';
+
+function fakeProgress(overrides: Partial<ProgressApi> = {}, door = emptyDoorProgress()): ProgressApi {
+  return {
+    state: emptyProgress(),
+    door: () => door,
+    solveKey: vi.fn(),
+    solveChallenge: vi.fn(),
+    failChallenge: vi.fn(),
+    saveFinaleNotes: vi.fn(),
+    reset: vi.fn(),
+    ...overrides,
+  };
+}
+
+describe('AccessScreen', () => {
+  it('shows an error for a wrong code and unlocks with the right one', async () => {
+    const vault = await createTestVault();
+    const onUnlocked = vi.fn();
+    render(<AccessScreen vault={vault} onUnlocked={onUnlocked} />);
+    const input = screen.getByLabelText('Zugangscode');
+
+    await userEvent.type(input, '0000');
+    await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+    expect(await screen.findByText('Der Code passt nicht.')).toBeInTheDocument();
+    expect(onUnlocked).not.toHaveBeenCalled();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, TEST_USER_CODE);
+    await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await waitFor(() => expect(onUnlocked).toHaveBeenCalledWith({ role: 'user', payload: TEST_PAYLOAD }), {
+      timeout: 3000,
+    });
+  });
+});
+
+describe('DoorTile', () => {
+  it('does not open a locked door', async () => {
+    const onOpen = vi.fn();
+    render(<DoorTile number={5} state="locked" onOpen={onOpen} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Tür 5, noch verschlossen' }));
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('opens a reachable door and reports its position', async () => {
+    const onOpen = vi.fn();
+    render(<DoorTile number={3} state="today" onOpen={onOpen} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Tür 3, heute' }));
+    expect(onOpen).toHaveBeenCalledWith(3, expect.any(Object));
+  });
+});
+
+const TEST_DOOR: DoorDefinition = {
+  number: 1,
+  entryKey: { kind: 'text', title: 'Fibonacci', prompt: '1, 1, 2, 3, 5, 8, ?', acceptedAnswers: ['13'], inputMode: 'numeric' },
+  challengeId: 'memory',
+  reward: { kind: 'fragment', text: 'Z4: 1 1' },
+};
+
+const SESSION = { role: 'user' as const, payload: TEST_PAYLOAD };
+
+describe('DoorScreen', () => {
+  it('keeps the door closed on a wrong key and opens it on the right one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const progress = fakeProgress();
+    render(<DoorScreen door={TEST_DOOR} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
+    const input = screen.getByLabelText('Dein Schlüssel');
+
+    fireEvent.change(input, { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aufschließen' }));
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(progress.solveKey).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: '13' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aufschließen' }));
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(progress.solveKey).toHaveBeenCalledWith(1);
+    vi.useRealTimers();
+  });
+
+  it('shows only the kept result for a solved door', () => {
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null });
+    render(<DoorScreen door={TEST_DOOR} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
+    expect(screen.getByText('Z4: 1 1')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Dein Schlüssel')).not.toBeInTheDocument();
+  });
+
+  it('reveals the padlock code behind a solved door 24', () => {
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null });
+    const door: DoorDefinition = { ...TEST_DOOR, number: 24, challengeId: 'lockCode', reward: { kind: 'padlockCode' } };
+    render(<DoorScreen door={door} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
+    expect(screen.getByText(TEST_PAYLOAD.padlockCode)).toBeInTheDocument();
+  });
+});
+
+function FakeGame({ onSolved, onFailed }: ChallengeProps) {
+  return (
+    <div>
+      <button type="button" onClick={onSolved}>
+        win
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onFailed();
+          onFailed();
+        }}
+      >
+        lose
+      </button>
+    </div>
+  );
+}
+
+const RULED_CHALLENGE: ChallengeDefinition = {
+  id: 'fake',
+  title: 'Testspiel',
+  howTo: 'So geht es.',
+  rule: 'Nur ein Fehler.',
+  Component: FakeGame,
+};
+
+describe('ChallengeScreen', () => {
+  it('asks to confirm the rule before the game starts', async () => {
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null });
+    render(
+      <ChallengeScreen
+        doorNumber={2}
+        challenge={RULED_CHALLENGE}
+        role="user"
+        progress={progress}
+        reward={{ isPadlockCode: false, value: 'S7: 1 3 4' }}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'win' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Verstanden, los geht’s' }));
+    await userEvent.click(screen.getByRole('button', { name: 'win' }));
+    expect(progress.solveChallenge).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('S7: 1 3 4')).toBeInTheDocument();
+  });
+
+  it('records a failure once and shows the cooldown afterwards', async () => {
+    const progress = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: null });
+    const { rerender } = render(
+      <ChallengeScreen
+        doorNumber={2}
+        challenge={RULED_CHALLENGE}
+        role="user"
+        progress={progress}
+        reward={{ isPadlockCode: false, value: 'x' }}
+        onBack={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Verstanden, los geht’s' }));
+    await userEvent.click(screen.getByRole('button', { name: 'lose' }));
+    expect(progress.failChallenge).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Leider nicht')).toBeInTheDocument();
+
+    const cooling = fakeProgress({}, { keySolved: true, challengeSolved: false, lastFailedAt: Date.now() });
+    rerender(
+      <ChallengeScreen
+        key="again"
+        doorNumber={2}
+        challenge={RULED_CHALLENGE}
+        role="user"
+        progress={cooling}
+        reward={{ isPadlockCode: false, value: 'x' }}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Der letzte Versuch hat nicht geklappt.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'win' })).not.toBeInTheDocument();
+  });
+});
+
+describe('copy protection', () => {
+  it('blocks the context menu except on selectable elements', () => {
+    const remove = installCopyProtection();
+    document.body.innerHTML = '<p id="plain">text</p><span id="fragment" class="selectable">Z1: 5</span>';
+    const blocked = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    document.getElementById('plain')?.dispatchEvent(blocked);
+    expect(blocked.defaultPrevented).toBe(true);
+
+    const allowed = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    document.getElementById('fragment')?.dispatchEvent(allowed);
+    expect(allowed.defaultPrevented).toBe(false);
+    remove();
+  });
+});
+
+describe('DoorScreen with real progress', () => {
+  it('keeps the reward dialog open after the challenge is won', async () => {
+    const { useProgress } = await import('../state/useProgress.ts');
+    const data = new Map<string, string>([
+      [
+        'adventsmeister:progress:user',
+        JSON.stringify({
+          schemaVersion: 1,
+          doors: { 'door-19': { keySolved: true, challengeSolved: false, lastFailedAt: null } },
+          finaleNotes: { cells: [], clues: {} },
+        }),
+      ],
+    ]);
+    const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) };
+    const door: DoorDefinition = { ...TEST_DOOR, number: 19, challengeId: 'circuit', reward: { kind: 'fragment', text: 'Z11: 11' } };
+
+    function Harness() {
+      const progress = useProgress('user', storage);
+      return <DoorScreen door={door} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />;
+    }
+
+    render(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Schalter A' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Schalter C' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Schalter D' }));
+    expect(await screen.findByText('Geschafft!', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByText('Z11: 11')).toBeInTheDocument();
+    expect(JSON.parse(data.get('adventsmeister:progress:user') ?? '{}').doors['door-19'].challengeSolved).toBe(true);
+  });
+});

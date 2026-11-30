@@ -1,0 +1,81 @@
+.door-tile {
+  position: relative;
+  aspect-ratio: 80 / 88;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px 8px;
+  transition: transform 0.12s ease;
+}
+
+.door-tile:active {
+  transform: scale(0.97);
+}
+
+.door-tile--red {
+  background: var(--color-red);
+  color: var(--color-text-light);
+}
+
+.door-tile--pine {
+  background: var(--color-pine);
+  color: var(--color-text-light);
+}
+
+.door-tile--cream {
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+}
+
+.door-tile--black {
+  background: var(--color-door-black);
+  color: var(--color-gold);
+}
+
+/* Solved doors: gold fill, red-gold star, gold border. */
+.door-tile--solved {
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+}
+
+.door-tile__number {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Doors without lock (today, past): bigger, centred number. */
+.door-tile__number--large {
+  margin: auto 0;
+  font-size: 30px;
+}
+
+/* Today: the gold border glows permanently with a soft pulse (about every 2.5 s). */
+.door-tile--today {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 0 3px var(--color-gold-glow);
+}
+
+.door-tile__glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 14px;
+  pointer-events: none;
+  box-shadow: 0 0 18px 6px rgba(255, 205, 110, 0.75);
+  animation: today-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes today-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}

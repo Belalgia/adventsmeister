@@ -1,0 +1,44 @@
+.lamp-row {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  padding-top: 8px;
+}
+
+.lamp-row__wire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  width: 100%;
+  height: 14px;
+}
+
+.lamp-row__slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.lamp-row__value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.lamp-row__bulb {
+  width: 44px;
+  height: 58px;
+  border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  border: 3px solid #3d4a44;
+  background: #26302b;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lamp-row__bulb--on {
+  border-color: var(--color-gold);
+  background: radial-gradient(circle at 40% 35%, #fffbe0, var(--color-gold-glow) 50%, #d38f1f);
+  box-shadow: 0 0 22px rgba(242, 193, 78, 0.9);
+}

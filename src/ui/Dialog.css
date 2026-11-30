@@ -1,0 +1,74 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 12, 9, 0.72);
+  animation: fade-in 0.2s ease;
+}
+
+.dialog-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 20px 20px;
+  border-radius: var(--radius-large);
+  border: 3px solid var(--color-gold);
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: dialog-pop 0.25s ease;
+  outline: none;
+}
+
+.dialog-icon {
+  display: flex;
+  justify-content: center;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.dialog-body {
+  font-size: 15px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.dialog-body p {
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.dialog-actions .button--secondary {
+  color: var(--color-rust);
+  border-color: var(--color-rust);
+}
+
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

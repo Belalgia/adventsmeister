@@ -1,0 +1,25 @@
+.simon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.simon-bell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--color-gold);
+  font-size: 44px;
+  opacity: 0.55;
+  transition: opacity 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.simon-bell:disabled {
+  opacity: 0.55;
+}
+
+.simon-bell--lit,
+.simon-bell--lit:disabled {
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 24px rgba(242, 193, 78, 0.85);
+}

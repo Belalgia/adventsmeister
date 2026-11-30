@@ -1,0 +1,27 @@
+.nim-plate {
+  min-height: 150px;
+  padding: 18px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  max-width: 280px;
+  background: radial-gradient(circle, #f6eedc 0 55%, #d9c9a8 56% 62%, #efe3c8 63%);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 28px;
+}
+
+.nim-cookie {
+  line-height: 1;
+}
+
+.nim-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 14px;
+}

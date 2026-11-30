@@ -1,0 +1,110 @@
+.circuit-lamps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.circuit-lamp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 2px solid rgba(226, 176, 74, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.circuit-lamp--on {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 16px rgba(242, 193, 78, 0.55);
+}
+
+.circuit-lamp__icon {
+  font-size: 30px;
+  filter: grayscale(1) brightness(0.6);
+}
+
+.circuit-lamp--on .circuit-lamp__icon {
+  filter: none;
+}
+
+.circuit-lamp__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.circuit-lamp__formula {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.circuit-lamp__state {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.circuit-switches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.circuit-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: rgba(239, 227, 200, 0.06);
+}
+
+.circuit-switch__name {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.circuit-switch__knob {
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: #3a3a3a;
+  position: relative;
+}
+
+.circuit-switch__knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ccc;
+  transition: transform 0.15s ease;
+}
+
+.circuit-switch--on .circuit-switch__knob {
+  background: var(--color-pine);
+}
+
+.circuit-switch--on .circuit-switch__knob::after {
+  transform: translateX(18px);
+  background: var(--color-gold-glow);
+}
+
+.circuit-switch__state {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-muted);
+}

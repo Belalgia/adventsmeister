@@ -1,0 +1,70 @@
+.bridge-scene {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.bridge-bank {
+  min-height: 220px;
+  padding: 10px 6px;
+  border-radius: var(--radius);
+  background: rgba(222, 231, 243, 0.08);
+  border: 2px solid rgba(226, 176, 74, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bridge-bank--lantern {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 16px rgba(242, 193, 78, 0.35);
+}
+
+.bridge-bank__title {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.bridge-lantern {
+  font-size: 26px;
+}
+
+.bridge-walkers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.bridge-walker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  border: 2px solid rgba(226, 176, 74, 0.5);
+  background: var(--color-pine);
+  font-size: 20px;
+}
+
+.bridge-walker--selected {
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+  border-color: var(--color-gold-glow);
+}
+
+.bridge-walker__time {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bridge-span {
+  align-self: center;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #6b4a2b 0 6px, #4d3420 6px 9px);
+}

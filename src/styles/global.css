@@ -1,0 +1,169 @@
+/* Design tokens of the validated target design ("Tannengrün vor Winter-Mondnacht"). */
+:root {
+  --color-ground: #0e2a20;
+  --color-ground-deep: #07150f;
+  --color-red: #a8262b;
+  --color-red-dark: #7e1b1f;
+  --color-pine: #1e5a43;
+  --color-cream: #efe3c8;
+  --color-gold: #e2b04a;
+  --color-gold-glow: #f2c14e;
+  --color-star: #c4542f;
+  --color-door-black: #0c0e0d;
+  --color-rust: #8c2a1e;
+  --color-text-light: #f3e9d2;
+  --color-text-dark: #3a1e12;
+  --color-muted: #cfc3a6;
+  --color-error: #f09595;
+  --color-success: #9fe1cb;
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-small: 8px;
+  --radius: 10px;
+  --radius-large: 16px;
+
+  --app-max-width: 480px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-text-light);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+
+  /* Nothing may be selected or copied, except elements marked as .selectable (fragments). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold-glow);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.app-shell {
+  position: relative;
+  min-height: 100%;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* Shared screen layout for door and challenge screens. */
+.screen {
+  position: relative;
+  min-height: 100dvh;
+  padding: calc(16px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+@keyframes lock-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-16deg);
+  }
+  40% {
+    transform: rotate(14deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

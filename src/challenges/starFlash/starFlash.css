@@ -1,0 +1,30 @@
+.starflash-sky {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 320px;
+  border-radius: var(--radius-large);
+  border: 2px solid rgba(226, 176, 74, 0.5);
+  background: radial-gradient(circle at 50% 30%, #1b3550, #08101e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.starflash-star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.8));
+}
+
+.starflash-hint {
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.starflash-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

@@ -1,0 +1,45 @@
+.hanoi-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hanoi-tower {
+  position: relative;
+  height: 200px;
+  border-radius: var(--radius);
+  border: 2px solid rgba(226, 176, 74, 0.4);
+  background: rgba(239, 227, 200, 0.05);
+  padding: 0 4px 10px;
+}
+
+.hanoi-tower--selected {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 14px rgba(242, 193, 78, 0.6);
+}
+
+.hanoi-pole {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 6px;
+  height: 150px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #6b4a2b;
+}
+
+.hanoi-stack {
+  position: absolute;
+  inset: auto 4px 10px 4px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+}
+
+.hanoi-disc {
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+}

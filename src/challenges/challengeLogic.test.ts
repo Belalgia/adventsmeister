@@ -1,0 +1,415 @@
+import { cluesOf, countSolutions, gridFromPattern } from '../core/nonogram/nonogram.ts';
+import { createRandom } from '../core/random.ts';
+import { BALL_SORT_MAX_SWAPS, BALL_SORT_START } from './ballSort/ballSortLevel.ts';
+import { countInversions, isAscending, swapNeighbours } from './ballSort/ballSortLogic.ts';
+import { BRIDGE_LIMIT, BRIDGE_TIMES } from './bridge/bridgeLevel.ts';
+import { canCross, createBridge, cross, everyoneAcross } from './bridge/bridgeLogic.ts';
+import { CAESAR_CIPHERTEXT, CAESAR_KEY, CAESAR_PLAINTEXT } from './caesarWheel/caesarWheelLevel.ts';
+import { caesarShift } from '../core/cipher/caesar.ts';
+import { createHats, insertAt, isGrouped, safeGaps } from './caveHats/caveHatsLogic.ts';
+import { CIRCUIT_LAMPS, CIRCUIT_SWITCHES } from './circuit/circuitLevel.ts';
+import { and, describe as describeExpression, evaluate, not, or, solutions, sw } from './circuit/circuitLogic.ts';
+import { canMoveDisc, createTowers, isHanoiSolved, minimumMoves, moveDisc } from './hanoi/hanoiLogic.ts';
+import { createHigherLower, feedbackFor, guessesLeft, isValidGuess, remainingRange } from './higherLower/higherLowerLogic.ts';
+import { applyJugAction, minimumJugActions, reachesTarget } from './jugs/jugsLogic.ts';
+import { createFromPresses, isAllOff, toggleAt } from './lightsOut/lightsOutLogic.ts';
+import { LOCK_CODE_HINTS } from './lockCode/lockCodeLevel.ts';
+import { compareCodes, describeHint, matchingCodes } from './lockCode/lockCodeLogic.ts';
+import { createSecret, isSolved, scoreGuess } from './mastermind/mastermindLogic.ts';
+import { closeOpenCards, createMemoryGame, flipCard, isMemoryComplete } from './memory/memoryLogic.ts';
+import { MINI_NONOGRAM_PATTERN } from './miniNonogram/miniNonogramLevel.ts';
+import { HOUSE_EDGES, drawTo, emptyDrawing, isHouseComplete, isStuck, type DrawingState } from './nikolausHouse/nikolausLogic.ts';
+import { isValidTake, isWinningPosition, optimalTake } from './nim/nimLogic.ts';
+import { QUEENS_COLORS, QUEENS_LEVEL } from './queens/queensLevel.ts';
+import { checkQueens, countQueensSolutions, doubleTap, singleTap, swipeMark, type QueensCell } from './queens/queensLogic.ts';
+import { createSequence, evaluateInput, totalRounds } from './simon/simonLogic.ts';
+import { isSolvedTiles, moveTile, shuffledTiles, solvedTiles } from './slidingPuzzle/slidingLogic.ts';
+import { SOKOBAN_LEVEL } from './sokoban/sokobanLevel.ts';
+import { isSolvable, isSokobanSolved, move, parseLevel } from './sokoban/sokobanLogic.ts';
+import { placeStars } from './starFlash/starFlashLogic.ts';
+import { TAKUZU_PUZZLE, TAKUZU_SIZE, TAKUZU_SOLUTION } from './takuzu/takuzuLevel.ts';
+import { countTakuzuSolutions, isTakuzuSolved, parseTakuzu } from './takuzu/takuzuLogic.ts';
+import { bestElfMove, emptyBoard, outcomeOf, place, type Board } from './ticTacToe/ticTacToeLogic.ts';
+import { isWordValid, keyboardHints, scoreWord } from './wordGuess/wordGuessLogic.ts';
+
+describe('memory', () => {
+  it('matches pairs and finishes', () => {
+    let game = createMemoryGame(['a', 'b'], createRandom(1));
+    const indexOf = (motif: string, skip = -1) => game.cards.findIndex((card, index) => card.motif === motif && index !== skip);
+    const firstA = indexOf('a');
+    game = flipCard(game, firstA);
+    game = flipCard(game, indexOf('a', firstA));
+    expect(game.cards.filter((card) => card.matched)).toHaveLength(2);
+    const firstB = indexOf('b');
+    game = flipCard(game, firstB);
+    game = flipCard(game, indexOf('b', firstB));
+    expect(isMemoryComplete(game)).toBe(true);
+    expect(game.moves).toBe(2);
+  });
+
+  it('keeps a wrong pair open until closed and blocks a third card', () => {
+    let game = createMemoryGame(['a', 'b'], createRandom(2));
+    const a = game.cards.findIndex((card) => card.motif === 'a');
+    const b = game.cards.findIndex((card) => card.motif === 'b');
+    game = flipCard(flipCard(game, a), b);
+    expect(game.open).toEqual([a, b]);
+    const third = game.cards.findIndex((_, index) => index !== a && index !== b);
+    expect(flipCard(game, third)).toBe(game);
+    expect(closeOpenCards(game).open).toEqual([]);
+  });
+});
+
+describe('simon', () => {
+  const config = { buttonCount: 4, startLength: 2, finalLength: 3 };
+  it('detects mistakes, finished rounds and the end', () => {
+    const sequence = [1, 2, 3];
+    expect(evaluateInput(sequence, config, 0, [0])).toBe('mistake');
+    expect(evaluateInput(sequence, config, 0, [1])).toBe('continue');
+    expect(evaluateInput(sequence, config, 0, [1, 2])).toBe('roundComplete');
+    expect(evaluateInput(sequence, config, 1, [1, 2, 3])).toBe('gameComplete');
+    expect(totalRounds(config)).toBe(2);
+    expect(createSequence(config, createRandom(1))).toHaveLength(3);
+  });
+});
+
+describe('lights out', () => {
+  it('toggles neighbours and is solvable by repeating the start presses', () => {
+    expect(toggleAt(Array(9).fill(false), 3, 4)).toEqual([false, true, false, true, true, true, false, true, false]);
+    const start = createFromPresses(3, [0, 4, 8]);
+    expect(isAllOff(start)).toBe(false);
+    expect(isAllOff([0, 4, 8].reduce((grid, press) => toggleAt(grid, 3, press), start))).toBe(true);
+  });
+});
+
+describe('higher or lower', () => {
+  it('gives feedback and narrows the range', () => {
+    const state = { ...createHigherLower(42, 1, 100, 7), guesses: [50, 25] };
+    expect(feedbackFor(state, 50)).toBe('lower');
+    expect(feedbackFor(state, 25)).toBe('higher');
+    expect(feedbackFor(state, 42)).toBe('correct');
+    expect(remainingRange(state)).toEqual({ low: 26, high: 49 });
+    expect(guessesLeft(state)).toBe(5);
+    expect(isValidGuess(state, 0)).toBe(false);
+    expect(isValidGuess(state, 2.5)).toBe(false);
+  });
+
+  it('can always be won within 7 guesses by halving', () => {
+    for (let secret = 1; secret <= 100; secret += 1) {
+      let low = 1;
+      let high = 100;
+      let guesses = 0;
+      let state = createHigherLower(secret, 1, 100, 7);
+      for (;;) {
+        const guess = Math.floor((low + high) / 2);
+        guesses += 1;
+        state = { ...state, guesses: [...state.guesses, guess] };
+        const feedback = feedbackFor(state, guess);
+        if (feedback === 'correct') break;
+        if (feedback === 'higher') low = guess + 1;
+        else high = guess - 1;
+      }
+      expect(guesses).toBeLessThanOrEqual(7);
+    }
+  });
+});
+
+describe('mastermind', () => {
+  it('scores exact and colour-only matches', () => {
+    expect(scoreGuess([0, 1, 2, 3], [0, 1, 2, 3])).toEqual({ exact: 4, colorOnly: 0 });
+    expect(scoreGuess([0, 1, 2, 3], [3, 2, 1, 0])).toEqual({ exact: 0, colorOnly: 4 });
+    expect(scoreGuess([0, 1, 2, 3], [0, 0, 0, 0])).toEqual({ exact: 1, colorOnly: 0 });
+    expect(isSolved({ exact: 4, colorOnly: 0 }, 4)).toBe(true);
+  });
+
+  it('creates secrets of distinct colours', () => {
+    const secret = createSecret(5, 4, createRandom(9));
+    expect(new Set(secret).size).toBe(4);
+  });
+});
+
+describe('Haus vom Nikolaus', () => {
+  function findEulerPath(state: DrawingState): DrawingState | null {
+    if (isHouseComplete(state)) return state;
+    for (let point = 0; point < 5; point += 1) {
+      const result = drawTo(state, point);
+      if (result.ok && result.state.path.length > state.path.length) {
+        const found = findEulerPath(result.state);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  it('can be drawn from a bottom corner but not from the roof', () => {
+    const fromCorner = drawTo(emptyDrawing(), 0);
+    expect(fromCorner.ok && findEulerPath(fromCorner.state)).toBeTruthy();
+    const fromRoof = drawTo(emptyDrawing(), 4);
+    expect(fromRoof.ok && findEulerPath(fromRoof.state)).toBe(null);
+  });
+
+  it('rejects missing or repeated lines and detects being stuck', () => {
+    let state = emptyDrawing();
+    const step = (point: number) => {
+      const result = drawTo(state, point);
+      if (!result.ok) throw new Error('invalid');
+      state = result.state;
+    };
+    step(4);
+    expect(drawTo(state, 0).ok).toBe(false);
+    step(3);
+    expect(drawTo(state, 4).ok).toBe(false);
+    expect(HOUSE_EDGES).toHaveLength(8);
+    step(2);
+    step(4);
+    expect(isStuck(state)).toBe(true);
+  });
+});
+
+describe('sliding puzzle', () => {
+  it('only shuffles into solvable, unsolved positions', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const tiles = shuffledTiles(3, 40, createRandom(seed));
+      expect(isSolvedTiles(tiles)).toBe(false);
+      expect([...tiles].sort()).toEqual([...solvedTiles(3)].sort());
+    }
+  });
+
+  it('moves only tiles next to the gap', () => {
+    const solved = solvedTiles(3);
+    expect(moveTile(solved, 3, 0)).toBe(solved);
+    expect(moveTile(solved, 3, 7)[8]).toBe(8);
+  });
+});
+
+describe('word guess', () => {
+  it('scores repeated letters correctly', () => {
+    expect(scoreWord('KERZE', 'KERZE')).toEqual(['correct', 'correct', 'correct', 'correct', 'correct']);
+    expect(scoreWord('KERZE', 'EEEEE')).toEqual(['absent', 'correct', 'absent', 'absent', 'correct']);
+    expect(scoreWord('KERZE', 'ZEBRA')).toEqual(['present', 'correct', 'absent', 'present', 'absent']);
+    expect(isWordValid('stern', 5)).toBe(true);
+    expect(isWordValid('stärn', 5)).toBe(false);
+    expect(keyboardHints('KERZE', ['ZEBRA']).get('E')).toBe('correct');
+  });
+});
+
+describe('tic-tac-toe', () => {
+  it('blocks an immediate threat and takes a win', () => {
+    const threat: Board = ['player', 'player', null, null, 'elf', null, null, null, null];
+    expect(bestElfMove(threat)).toBe(2);
+    const win: Board = ['elf', 'elf', null, 'player', 'player', null, 'player', null, null];
+    expect(bestElfMove(win)).toBe(2);
+  });
+
+  it('never loses against any sequence of player moves', () => {
+    function explore(board: Board): void {
+      const outcome = outcomeOf(board);
+      if (outcome !== null) {
+        expect(outcome).not.toBe('player');
+        return;
+      }
+      board.forEach((cell, index) => {
+        if (cell !== null) return;
+        const afterPlayer = place(board, index, 'player');
+        if (outcomeOf(afterPlayer) !== null) {
+          expect(outcomeOf(afterPlayer)).not.toBe('player');
+          return;
+        }
+        explore(place(afterPlayer, bestElfMove(afterPlayer), 'elf'));
+      });
+    }
+    explore(emptyBoard());
+  });
+});
+
+describe('nim', () => {
+  it('plays the winning strategy', () => {
+    expect(optimalTake(15, 3)).toBe(2);
+    expect(optimalTake(13, 3)).toBe(1);
+    expect(isWinningPosition(15, 3)).toBe(true);
+    expect(isWinningPosition(13, 3)).toBe(false);
+    expect(isValidTake(2, 3, 3)).toBe(false);
+  });
+});
+
+describe('hanoi', () => {
+  it('forbids large on small and can be solved in the minimum', () => {
+    let towers = createTowers(2);
+    expect(canMoveDisc(moveDisc(towers, 0, 2), 0, 2)).toBe(false);
+    towers = moveDisc(moveDisc(moveDisc(towers, 0, 1), 0, 2), 1, 2);
+    expect(isHanoiSolved(towers, 2)).toBe(true);
+    expect(minimumMoves(4)).toBe(15);
+  });
+});
+
+describe('sokoban', () => {
+  it('ships a solvable level', () => {
+    const { level, state } = parseLevel(SOKOBAN_LEVEL);
+    expect(state.boxes.size).toBe(level.targets.size);
+    expect(isSokobanSolved(level, state)).toBe(false);
+    expect(isSolvable(level, state)).toBe(true);
+  });
+
+  it('pushes boxes but not into walls or other boxes', () => {
+    const { level, state } = parseLevel(['#####', '#@$.#', '#####']);
+    const pushed = move(level, state, 'right');
+    expect(isSokobanSolved(level, pushed)).toBe(true);
+    expect(move(level, pushed, 'right')).toBe(pushed);
+  });
+});
+
+describe('cave hats', () => {
+  it('knows the only safe gaps', () => {
+    expect(safeGaps([])).toEqual([0]);
+    expect(safeGaps(['black', 'black'])).toEqual([0, 2]);
+    expect(safeGaps(['black', 'black', 'white'])).toEqual([2]);
+    expect(safeGaps(['black', 'white', 'black'])).toEqual([]);
+  });
+
+  it('keeps every line grouped when the strategy is followed', () => {
+    const hats = createHats(10, createRandom(4));
+    const line = hats.reduce<typeof hats>((current, hat) => insertAt(current, safeGaps(current)[0] ?? 0, hat), []);
+    expect(isGrouped(line)).toBe(true);
+    expect(hats).toContain('black');
+    expect(hats).toContain('white');
+  });
+});
+
+describe('ball sort', () => {
+  it('allows exactly the minimum number of swaps', () => {
+    expect(countInversions([3, 1, 2])).toBe(2);
+    expect(BALL_SORT_MAX_SWAPS).toBe(countInversions(BALL_SORT_START));
+    let balls = [...BALL_SORT_START];
+    let swaps = 0;
+    for (let pass = 0; pass < balls.length; pass += 1) {
+      for (let index = 0; index < balls.length - 1; index += 1) {
+        if ((balls[index] ?? 0) > (balls[index + 1] ?? 0)) {
+          balls = swapNeighbours(balls, index);
+          swaps += 1;
+        }
+      }
+    }
+    expect(isAscending(balls)).toBe(true);
+    expect(swaps).toBe(BALL_SORT_MAX_SWAPS);
+  });
+});
+
+describe('caesar wheel', () => {
+  it('decodes with the right shift', () => {
+    expect(caesarShift(CAESAR_CIPHERTEXT, -CAESAR_KEY)).toBe(CAESAR_PLAINTEXT);
+    expect(CAESAR_CIPHERTEXT).not.toBe(CAESAR_PLAINTEXT);
+  });
+});
+
+describe('takuzu', () => {
+  it('has a valid solution that is the only one', () => {
+    expect(isTakuzuSolved(parseTakuzu(TAKUZU_SOLUTION), TAKUZU_SIZE)).toBe(true);
+    expect(countTakuzuSolutions(parseTakuzu(TAKUZU_PUZZLE), TAKUZU_SIZE)).toBe(1);
+    const givens = parseTakuzu(TAKUZU_PUZZLE);
+    const solution = parseTakuzu(TAKUZU_SOLUTION);
+    givens.forEach((cell, index) => {
+      if (cell !== null) expect(cell).toBe(solution[index]);
+    });
+  });
+});
+
+describe('circuit', () => {
+  it('has exactly one switch setting that lights every lamp', () => {
+    const found = solutions(
+      CIRCUIT_LAMPS.map((lamp) => lamp.expression),
+      CIRCUIT_SWITCHES,
+    );
+    expect(found).toEqual([{ A: true, B: false, C: true, D: true }]);
+  });
+
+  it('evaluates and describes expressions', () => {
+    const expression = or(and(sw('A'), not(sw('B'))), sw('C'));
+    expect(evaluate(expression, { A: true, B: false, C: false })).toBe(true);
+    expect(describeExpression(expression)).toBe('(A UND NICHT B) ODER C');
+  });
+});
+
+describe('mini nonogram', () => {
+  it('has a unique solution', () => {
+    expect(countSolutions(cluesOf(gridFromPattern(MINI_NONOGRAM_PATTERN)))).toBe(1);
+  });
+});
+
+describe('jugs', () => {
+  it('pours correctly and can reach 4 litres', () => {
+    const capacities = { small: 3, large: 5 };
+    expect(applyJugAction({ small: 3, large: 4 }, capacities, 'pourSmallToLarge')).toEqual({ small: 2, large: 5 });
+    expect(reachesTarget({ small: 0, large: 4 }, 4)).toBe(true);
+    expect(minimumJugActions(capacities, 4)).toBe(6);
+  });
+});
+
+describe('queens', () => {
+  it('ships a uniquely solvable level with distinct colours', () => {
+    expect(countQueensSolutions(QUEENS_LEVEL)).toBe(1);
+    expect(new Set(QUEENS_COLORS).size).toBe(QUEENS_LEVEL.size);
+  });
+
+  it('accepts the solution and explains violations', () => {
+    const solution = [8, 3, 5, 7, 1, 6, 0, 2, 4];
+    const cells: QueensCell[] = Array(81).fill('empty');
+    solution.forEach((column, row) => {
+      cells[row * 9 + column] = 'crown';
+    });
+    expect(checkQueens(cells, QUEENS_LEVEL)).toEqual({ ok: true });
+    expect(checkQueens(Array(81).fill('empty'), QUEENS_LEVEL)).toEqual({ ok: false, reason: 'count' });
+  });
+
+  it('implements the validated controls', () => {
+    expect(singleTap('empty')).toBe('mark');
+    expect(singleTap('mark')).toBe('empty');
+    expect(singleTap('crown')).toBe('empty');
+    expect(doubleTap('empty')).toBe('crown');
+    expect(doubleTap('mark')).toBe('crown');
+    expect(doubleTap('crown')).toBe('empty');
+    expect(swipeMark('empty')).toBe('mark');
+    expect(swipeMark('mark')).toBe('mark');
+    expect(swipeMark('crown')).toBe('crown');
+  });
+});
+
+describe('bridge', () => {
+  it('can be solved in exactly the limit', () => {
+    let state = createBridge(4);
+    for (const walkers of [[0, 1], [0], [2, 3], [1], [0, 1]]) {
+      expect(canCross(state, walkers)).toBe(true);
+      state = cross(state, walkers, BRIDGE_TIMES);
+    }
+    expect(everyoneAcross(state)).toBe(true);
+    expect(state.elapsed).toBe(BRIDGE_LIMIT);
+  });
+
+  it('only lets walkers on the lantern side cross, at most two', () => {
+    const state = createBridge(4);
+    expect(canCross(state, [0, 1, 2])).toBe(false);
+    expect(canCross(cross(state, [0], BRIDGE_TIMES), [1])).toBe(false);
+  });
+});
+
+describe('lock code', () => {
+  it('has exactly one code matching all hints', () => {
+    expect(matchingCodes(LOCK_CODE_HINTS, 3)).toEqual(['042']);
+  });
+
+  it('compares codes and describes hints', () => {
+    expect(compareCodes('042', '206')).toEqual({ rightPlace: 0, wrongPlace: 2 });
+    expect(describeHint({ code: '738', rightPlace: 0, wrongPlace: 0 })).toBe('Keine Ziffer ist richtig.');
+    expect(describeHint({ code: '682', rightPlace: 1, wrongPlace: 0 })).toBe('Eine Ziffer ist richtig und richtig platziert.');
+  });
+});
+
+describe('star flash', () => {
+  it('places all stars without overlap', () => {
+    const stars = placeStars(13, createRandom(3));
+    expect(stars).toHaveLength(13);
+    stars.forEach((a, i) =>
+      stars.forEach((b, j) => {
+        if (i !== j) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(0.16);
+      }),
+    );
+  });
+});

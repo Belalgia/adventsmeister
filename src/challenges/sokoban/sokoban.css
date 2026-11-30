@@ -1,0 +1,45 @@
+.sokoban-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.sokoban-cell {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(239, 227, 200, 0.12);
+  font-size: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sokoban-cell--wall {
+  background: #5a3a24;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.sokoban-cell--target {
+  background: radial-gradient(circle, var(--color-gold) 0 22%, rgba(239, 227, 200, 0.12) 24%);
+}
+
+.sokoban-cell--done {
+  background: rgba(226, 176, 74, 0.45);
+}
+
+.sokoban-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.sokoban-pad__row {
+  display: flex;
+  gap: 6px;
+}
+
+.sokoban-pad .button {
+  min-width: 60px;
+}

@@ -1,0 +1,57 @@
+.access {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 140px;
+}
+
+.access__lock {
+  margin-bottom: 8px;
+}
+
+.access__title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.access__text {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.access__form {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.access__input {
+  height: 56px;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: var(--color-red-dark);
+  color: var(--color-text-light);
+  font-size: 26px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.access__input::placeholder {
+  letter-spacing: normal;
+  font-size: 18px;
+  color: var(--color-muted);
+}
+
+.access__input--wrong {
+  border-color: var(--color-error);
+}
+
+.access__error {
+  min-height: 22px;
+  margin: 0;
+  color: var(--color-error);
+}

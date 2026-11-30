@@ -1,0 +1,31 @@
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.memory-card {
+  aspect-ratio: 5 / 6;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: var(--color-red);
+  color: var(--color-gold);
+  font-size: 22px;
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.memory-card--up {
+  background: var(--color-cream);
+  font-size: 40px;
+  transform: rotateY(180deg);
+}
+
+.memory-card--up .memory-card__face {
+  display: inline-block;
+  transform: rotateY(180deg);
+}
+
+.memory-card--matched {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.6);
+}

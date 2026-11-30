@@ -1,0 +1,73 @@
+.caesar-message,
+.caesar-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+  text-align: center;
+}
+
+.caesar-result {
+  background: rgba(239, 227, 200, 0.12);
+  color: var(--color-text-light);
+  border: 2px dashed rgba(226, 176, 74, 0.5);
+}
+
+.caesar-result--solved {
+  border-style: solid;
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 18px rgba(242, 193, 78, 0.5);
+}
+
+.caesar-message__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.caesar-message__text {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  word-break: break-word;
+}
+
+.caesar-wheel {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px;
+}
+
+.caesar-wheel__row {
+  display: grid;
+  grid-template-columns: repeat(26, 13px);
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 11px;
+  text-align: center;
+}
+
+.caesar-wheel__row--shifted {
+  color: var(--color-gold-glow);
+  border-top: 1px solid rgba(226, 176, 74, 0.4);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.caesar-shift {
+  min-width: 40px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-gold);
+  align-self: center;
+  text-align: center;
+}

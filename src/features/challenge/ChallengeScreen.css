@@ -1,0 +1,62 @@
+.challenge-screen {
+  background: var(--color-ground);
+  animation: fade-in 0.35s ease;
+}
+
+.challenge-screen__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.challenge-screen__door {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.challenge-screen__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.challenge-screen__howto {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.challenge-screen__rule {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  border: 1px solid rgba(226, 176, 74, 0.5);
+  color: var(--color-gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.challenge-screen__cooldown {
+  margin-top: 24px;
+  padding: 24px 16px;
+  border-radius: var(--radius-large);
+  background: rgba(0, 0, 0, 0.25);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.challenge-screen__cooldown p {
+  margin: 4px 0;
+}
+
+.challenge-screen__timer {
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--color-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-screen__game {
+  padding-bottom: 12px;
+}

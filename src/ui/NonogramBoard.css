@@ -1,0 +1,72 @@
+.nonogram {
+  display: grid;
+  border-left: 1px solid rgba(58, 30, 18, 0.3);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.nonogram__corner {
+  display: block;
+}
+
+.nonogram__label {
+  display: flex;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--color-gold);
+  min-width: 0;
+  min-height: 0;
+}
+
+.nonogram__label--column {
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.nonogram__label--row {
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+.nonogram__cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid rgba(58, 30, 18, 0.3);
+  border-bottom: 1px solid rgba(58, 30, 18, 0.3);
+  background: rgba(239, 227, 200, 0.9);
+  color: var(--color-rust);
+  font-size: 14px;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.nonogram__cell--1 {
+  background: var(--color-text-dark);
+}
+
+.nonogram__cell span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nonogram--compact .nonogram__label {
+  font-size: 10px;
+}
+
+.nonogram--compact .nonogram__cell {
+  font-size: 10px;
+}

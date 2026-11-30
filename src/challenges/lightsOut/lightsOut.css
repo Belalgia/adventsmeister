@@ -1,0 +1,18 @@
+.lights-grid {
+  display: grid;
+  gap: 16px;
+  padding: 8px;
+}
+
+.lights-ball {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--color-gold);
+  background: radial-gradient(circle at 35% 30%, #2d6e56, #133b2c);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lights-ball--on {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--color-gold-glow) 45%, #c9902c);
+  box-shadow: 0 0 20px rgba(242, 193, 78, 0.8);
+}

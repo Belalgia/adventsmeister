@@ -1,0 +1,17 @@
+.reward-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.reward-value__text {
+  padding: 8px 18px;
+  border-radius: var(--radius-small);
+  background: var(--color-ground);
+  color: var(--color-gold-glow);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

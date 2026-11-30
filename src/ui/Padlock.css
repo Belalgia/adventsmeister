@@ -1,0 +1,55 @@
+.padlock {
+  position: relative;
+  display: inline-block;
+}
+
+.padlock__svg {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 10%;
+}
+
+.padlock__svg--wiggle {
+  animation: lock-wiggle 0.5s ease-in-out;
+}
+
+.padlock__shackle {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+/* Opening: the shackle jumps up and the right leg leaves the body. */
+.padlock--open .padlock__shackle {
+  transform: translateY(-6px);
+}
+
+/* Light only out of the keyhole: a small warm glow with short rays, fading after ~0.5 s. */
+.padlock__light {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255, 244, 205, 0.95) 0 22%, rgba(255, 220, 140, 0.55) 40%, transparent 70%),
+    repeating-conic-gradient(rgba(255, 236, 170, 0.75) 0 5deg, transparent 5deg 45deg);
+  mask: radial-gradient(circle, #000 35%, transparent 72%);
+  animation: keyhole-light 0.75s ease-out forwards;
+}
+
+@keyframes keyhole-light {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
