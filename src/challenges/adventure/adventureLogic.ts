@@ -1,34 +1,49 @@
 /** Pure helpers of the door 24 adventure. */
 
-/** Inserts the player's name for every `{name}` placeholder. */
-export function personalize(text: string, name: string): string {
-  return text.replaceAll('{name}', name);
+/** Inserts the player's name for every `{name}` and the act's letter for `{letter}`. */
+export function personalize(text: string, name: string, letter = ''): string {
+  return text.replaceAll('{name}', name).replaceAll('{letter}', letter);
 }
 
 /**
- * The part of the padlock code that station `index` reveals.
- * Each station gives one digit; if the code is longer than the number of stations,
- * the last station gives the rest, so no digit is ever lost.
+ * The golden letters of the adventure. They come from the padlock code: every digit is the
+ * position of a letter in the alphabet (1 = A, 2 = B, …). The code itself is never shown.
  */
-export function codePartOfStation(code: string, index: number, stationCount: number): string {
-  if (index < stationCount - 1) {
-    return code.charAt(index);
-  }
-  return code.slice(index);
+export function lettersOfCode(code: string): string[] {
+  return [...code].map((digit) => {
+    const position = Number(digit);
+    return position >= 1 && position <= 26 ? String.fromCharCode(64 + position) : '?';
+  });
 }
 
-/** Code parts shown on the map: revealed for finished stations, '?' for the others. */
-export function revealedCodeParts(code: string, finishedStations: number, stationCount: number): string[] {
-  return Array.from({ length: stationCount }, (_, index) =>
-    index < finishedStations ? codePartOfStation(code, index, stationCount) : '?',
-  );
+/** The word made of all letters, e.g. for the last reward. */
+export function codeWord(code: string): string {
+  return lettersOfCode(code).join('');
 }
 
-export type StationStatus = 'done' | 'current' | 'locked';
+/** Letters shown on the map: found for finished acts, '?' for the others. */
+export function revealedLetters(code: string, finishedActs: number): string[] {
+  return lettersOfCode(code).map((letter, index) => (index < finishedActs ? letter : '?'));
+}
 
-export function stationStatus(index: number, finishedStations: number): StationStatus {
-  if (index < finishedStations) {
+export type ActStatus = 'done' | 'current' | 'locked';
+
+export function actStatus(index: number, finishedActs: number): ActStatus {
+  if (index < finishedActs) {
     return 'done';
   }
-  return index === finishedStations ? 'current' : 'locked';
+  return index === finishedActs ? 'current' : 'locked';
+}
+
+/** Where a saved checkpoint (number of solved games) puts the player: which act, which game. */
+export function positionOfCheckpoint(gamesPerAct: readonly number[], solvedGames: number): { act: number; gameInAct: number } {
+  let remaining = Math.max(0, solvedGames);
+  for (let act = 0; act < gamesPerAct.length; act += 1) {
+    const games = gamesPerAct[act] ?? 0;
+    if (remaining < games) {
+      return { act, gameInAct: remaining };
+    }
+    remaining -= games;
+  }
+  return { act: gamesPerAct.length, gameInAct: 0 };
 }

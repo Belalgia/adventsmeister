@@ -207,3 +207,344 @@
   font-size: 15px;
   color: var(--color-muted);
 }
+
+/* Act 1: the dungeon escape room. */
+.escape__room {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.escape__spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: var(--radius-small);
+  border: 2px solid rgba(226, 176, 74, 0.4);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--color-text-light);
+  font-size: 11px;
+}
+
+.escape__spot--active {
+  border-color: var(--color-gold-glow);
+}
+
+.escape__icon {
+  font-size: 26px;
+}
+
+.escape__detail {
+  min-height: 150px;
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: #1b1f26;
+  color: var(--color-text-light);
+  font-size: 15px;
+}
+
+.escape__detail p {
+  margin: 0 0 8px;
+}
+
+.escape__note {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.escape__shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 6px solid #7a4a2a;
+}
+
+.escape__candles {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.escape__candle {
+  position: relative;
+  width: 12px;
+  height: 30px;
+  border-radius: 2px;
+}
+
+.escape__flame {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 9px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fff4c8, #f2c14e 60%, rgba(242, 193, 78, 0));
+}
+
+.escape__dials {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.escape__dial {
+  width: 54px;
+  height: 64px;
+  border-radius: 10px;
+  border: 4px solid;
+  background: #f3e9d2;
+  color: #3a1e12;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.escape__message {
+  color: var(--color-gold-glow);
+}
+
+/* Act 3: the assembly line. */
+.assembly__plan {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+  font-size: 22px;
+}
+
+.assembly__plan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assembly__plan-box {
+  width: 64px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.assembly__belt {
+  position: relative;
+  height: 70px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: repeating-linear-gradient(90deg, #4a4f57 0 18px, #3a3e45 18px 36px);
+  border: 3px solid #2a2d33;
+}
+
+.assembly__belt--right {
+  box-shadow: 0 0 0 3px #8dbf5a;
+}
+
+.assembly__belt--wrong {
+  box-shadow: 0 0 0 3px var(--color-error);
+}
+
+.assembly__toy {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  font-size: 40px;
+  line-height: 1;
+  transform: translate(-100%, -50%);
+  animation: assembly-roll var(--travel) linear forwards;
+}
+
+@keyframes assembly-roll {
+  to {
+    left: 100%;
+  }
+}
+
+.assembly__boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.assembly__box {
+  min-height: 64px;
+  border-radius: var(--radius-small);
+  border: 2px solid var(--color-gold);
+  color: var(--color-text-light);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.assembly__box--0 {
+  background: #a8262b;
+}
+
+.assembly__box--1 {
+  background: #1e5a43;
+}
+
+.assembly__box--2 {
+  background: #7a5a1e;
+}
+
+/* Act 4: packing the sled. */
+.packing__hold {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px 14px 24px 24px;
+  background: #7a4a2a;
+  border: 3px solid var(--color-gold);
+}
+
+.packing__cell {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.packing__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  min-height: 70px;
+}
+
+.packing__present {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 6px;
+  border-radius: var(--radius-small);
+  border: 2px solid rgba(226, 176, 74, 0.4);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.packing__present--selected {
+  border-color: var(--color-gold-glow);
+  box-shadow: 0 0 12px rgba(242, 193, 78, 0.7);
+}
+
+/* Act 4: planning the route. */
+.route__map {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: radial-gradient(circle at 30% 20%, #1c3050, #0b1a2e);
+}
+
+.route__line {
+  stroke: rgba(207, 224, 245, 0.45);
+  stroke-width: 0.8;
+}
+
+.route__line--used {
+  stroke: #f2c14e;
+  stroke-width: 1.6;
+}
+
+.route__minutes {
+  fill: #f3e9d2;
+  font-size: 4px;
+  font-weight: 700;
+}
+
+.route__place {
+  cursor: pointer;
+}
+
+.route__dot {
+  fill: #2b3f6b;
+  stroke: #cfe0f5;
+  stroke-width: 0.8;
+}
+
+.route__dot--on {
+  fill: #e2b04a;
+}
+
+.route__name {
+  fill: #f3e9d2;
+  font-size: 3.6px;
+}
+
+.route__message {
+  margin: 0;
+  min-height: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-gold-glow);
+}
+
+/* Act 4: the radio message. */
+.radio__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  padding: 10px 6px;
+  border-radius: var(--radius-small);
+  background: #1b1f26;
+}
+
+.radio__column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22px;
+}
+
+.radio__column--space {
+  width: 10px;
+}
+
+.radio__cipher {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #8dbf5a;
+}
+
+.radio__key {
+  font-size: 13px;
+  color: var(--color-gold);
+}
+
+.radio__alphabet {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 10px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.radio__alphabet span {
+  display: flex;
+  flex-direction: column;
+}
+
+.radio__alphabet strong {
+  font-size: 13px;
+  color: var(--color-text-light);
+}
+
+.radio__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adventure-map__place {
+  fill: var(--color-muted);
+  font-size: 11px;
+}

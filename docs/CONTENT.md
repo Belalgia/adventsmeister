@@ -30,7 +30,7 @@ Die Spalte „Thema“ ist nur für dich.
 | 21 | Waage | 🎁 = 🔔🔔🔔, 🔔🔔 = ⭐⭐⭐⭐ | 6 | Sterne und Schneeflocken (Takuzu) | 3 Minuten | Z6, S15 |
 | 22 | Fangfrage | Schlitten und Glocke | 5 (Cent) | Weihnachtsmützen (Queens 9 × 9, helle Farben) | 3 Minuten | Z3, Z12, S5 |
 | 23 | Gleichungssystem | 🎄 🔔 ⭐, Punkt vor Strich | 30 | Der Weihnachtskrimi (Wahrheitstafel) | 8 Minuten, 3-mal prüfen, 1 Anklage | Z16, S12, S19 |
-| 24 | Nonogramm | das große Bild | Weihnachtsbaum | Heiligabend: Die Nacht des Schlittens | je Station eigene | Schlosscode |
+| 24 | Nonogramm | das große Bild | Weihnachtsbaum | Heiligabend: Die Rettung der Weihnacht | je Aufgabe eigene | goldene Buchstaben |
 
 Die Fragmente sind die 40 Zeilen- (`Z`) und Spaltenhinweise (`S`) des 20 × 20-Nonogramms
 (Weihnachtsbaum mit Stern) aus `src/content/finale.ts`. Ihr Text wird automatisch aus dem Bild berechnet.
@@ -68,17 +68,35 @@ Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und k
 | Weihnachtsmützen | Spalten je Zeile (1-basiert): 7, 1, 9, 2, 4, 6, 3, 8, 5 |
 | Die Brücke bei Nacht | 1+2 hin, 1 zurück, 5+10 hin, 2 zurück, 1+2 hin = 17 min |
 
-### Tür 24: Heiligabend, die Nacht des Schlittens
+### Tür 24: Heiligabend, die Rettung der Weihnacht
 
-Vier Stationen, jede gibt eine Ziffer des Schlosscodes frei. Geschaffte Stationen werden gespeichert
-(Checkpoint); scheitert ein Teil, beginnt nach der Wartezeit nur diese Station von vorn.
+Textabenteuer in vier Akten mit 2, 3, 3 und 4 Aufgaben. Graf Griesgram hat die Wichtel in seine Eisburg
+entführt; Fips holt die Beschenkte zur Hilfe. Fips erklärt jedes Spiel im Dialog („Alles klar, los!“ oder
+„Erklär’s mir genau“ mit Tipp), die Spiele selbst zeigen keinen Erklärtext.
 
-| Station | Teile | Lösung |
+Jede gelöste Aufgabe wird gespeichert (Checkpoint). Scheitert eine, geht es nach der Wartezeit genau bei
+Fips’ Erklärung dieser Aufgabe weiter. Am Ende jedes Akts findet sie ohne Erklärung einen goldenen
+Buchstaben. Die Buchstaben entstehen zur Laufzeit aus dem Schlosscode im Tresor (1 = A, 2 = B, …); nirgends
+steht, dass sie ein Code sind. Erst der Weihnachtsmann sagt am Ende, dass sie den Schlüssel schon hat.
+Der Schlosscode darf deshalb nur die Ziffern 1 bis 9 enthalten (`npm run vault` prüft das).
+
+| Akt | Aufgabe | Lösung |
 |---|---|---|
-| 1 Werkstatt | Caesar-Notiz (höchstens 8 Drehungen), Krüge 4 l / 9 l → 6 l (höchstens 10 Schritte) | 6-mal nach rechts drehen → WIR BRAUCHEN SECHS LITER PUNSCH; 9 l füllen → in 4 l → 4 l leeren → in 4 l → 4 l leeren → 1 l in 4 l → 9 l füllen → in 4 l gießen (6 l bleiben) |
-| 2 Eisfluss | Höhle mit 12 Wichteln, Brücke mit 5 Wichteln (1/3/6/8/12, höchstens 29 Brücken-Minuten, 4 Minuten) | Höhle wie Tür 15; Brücke: 1+3 hin, 1 zurück, 8+12 hin, 3 zurück, 1+3 hin, 1 zurück, 1+6 hin = 29 |
-| 3 Rentierstall | Schaltkasten (3 Versuche), Lichterkette 4 × 4 (höchstens 10 Züge), Glockenspiel bis 8 Töne | A aus, B aus, C an, D an, E aus, F an; Lichterkette: Kugeln 3, 5, 7, 12, 14 (zeilenweise von 1 gezählt); Glockenspiel nachspielen |
-| 4 Abflug | Geschenkestapel mit 5 Geschenken (höchstens 40 Züge), Plätzchen-Duell 23 / 1 bis 4 | Stapel in 31 Zügen wie Tür 13; Duell: erst 2 nehmen, dann immer auf 5 ergänzen (21, 16, 11, 6, 1 übrig lassen) |
+| 1 Die Befreiung (Eisburg) | Griesgrams Kerker (Escape Room, 2 Fehlversuche) | Teppich: Zettel „Zähle nur, was leuchtet“. Brennende Kerzen: Rot 3, Grün 1, Gold 4 → Truhe 3-1-4 → Schlüssel → Tür |
+| | Mützen-Höhle (12 Wichtel) | jeden Neuen an die Grenze zwischen Schwarz und Weiß stellen |
+| 2 Der Weg nach Hause (Eisfluss) | Verdrehter Wegweiser (Caesar, 11 Drehungen) | 9-mal nach rechts → NACH NORDEN ZUM EISFLUSS |
+| | Brücke bei Nacht (1/3/6/8/12, 29 Brücken-Minuten, 4 Minuten) | 1+3 hin, 1 zurück, 8+12 hin, 3 zurück, 1+3 hin, 1 zurück, 1+6 hin = 29 |
+| | Plätzchen-Duell gegen Knorz (23, 1 bis 4) | erst 2 nehmen, dann immer auf 5 ergänzen (21, 16, 11, 6, 1 übrig lassen) |
+| 3 Die Werkstatt | Schaltkasten (3 Versuche, 4 Minuten) | A aus, B aus, C an, D an, E aus, F an |
+| | Wichtel-Fließband (24 Spielzeuge, 3 Fehler) | Rot: 🧸 🪀, Grün: 🚂 🎨, Gold: ⚽ 🪁 |
+| | Glühwein 4 l / 9 l → 6 l (10 Schritte) | 9 l füllen → in 4 l → 4 l leeren → in 4 l → 4 l leeren → 1 l in 4 l → 9 l füllen → in 4 l gießen |
+| 4 Die letzte Reise (Himmel) | Geschenke verladen (5 × 4, 3 Minuten) | Zeile/Spalte der linken oberen Ecke ab 1: Rot 1/1 (T nach unten), Gold 1/4, Grün 2/1 (L), Blau 2/2 (T nach oben), Lila 3/4, Klein 4/3 |
+| | Die schnellste Route (2 Versuche) | Nordpol → Polarlicht → Tannenwald → Zuhause = 13 Minuten |
+| | Der Funkspruch (Vigenère, Schlüssel STERN, 3 Versuche) | LADET MICH EIN |
+| | Durch den Sturm (11 Lücken, 3 Versuche) | immer zur Mitte der nächsten Lücke lenken |
+
+Ende: zwei Textblöcke des Weihnachtsmanns, dazu einmalig „Joy to the World“. Danach zeigt der Dialog die
+vier goldenen Buchstaben, keine Ziffern.
 
 Die Figuren sprechen die Beschenkte mit Namen an. Der Name kommt zur Laufzeit aus dem verschlüsselten
 Tresor; im Text steht nur der Platzhalter `{name}`. Die Geschichte liegt in

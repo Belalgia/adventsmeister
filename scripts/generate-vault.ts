@@ -29,9 +29,10 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-// The door 24 adventure reveals the padlock code digit by digit in four stations.
-if (!/^\d{4}$/.test(values.padlock ?? '')) {
-  console.error('Der Schlosscode muss aus genau 4 Ziffern bestehen.');
+// The door 24 adventure turns every digit into a golden letter (1 = A … 9 = I), one per act.
+// A 0 has no letter, so only the digits 1 to 9 are allowed.
+if (!/^[1-9]{4}$/.test(values.padlock ?? '')) {
+  console.error('Der Schlosscode muss aus genau 4 Ziffern von 1 bis 9 bestehen.');
   process.exit(1);
 }
 

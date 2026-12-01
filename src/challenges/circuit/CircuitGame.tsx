@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Countdown } from '../shared/Countdown.tsx';
+import { useCountdown } from '../shared/useCountdown.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
 import '../shared/challenge.css';
@@ -10,6 +12,8 @@ const SOLVED_DELAY_MS = 900;
 
 interface CircuitGameProps {
   level: CircuitLevel;
+  /** Optional time limit (the adventure's version is played against the clock). */
+  timeLimitMs?: number;
   onSolved: () => void;
   onFailed: () => void;
 }
@@ -18,7 +22,7 @@ interface CircuitGameProps {
  * Switches can be flipped freely, but the lamps stay dark until the power is switched on,
  * and that is only possible a few times. Trying blindly does not work; the formulas have to be read.
  */
-export function CircuitGame({ level, onSolved, onFailed }: CircuitGameProps) {
+export function CircuitGame({ level, timeLimitMs, onSolved, onFailed }: CircuitGameProps) {
   const [switches, setSwitches] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(level.switches.map((name) => [name, false])),
   );
@@ -27,6 +31,7 @@ export function CircuitGame({ level, onSolved, onFailed }: CircuitGameProps) {
   const [powered, setPowered] = useState<boolean[] | null>(null);
   const solved = powered !== null && powered.every(Boolean);
   const outOfTries = !solved && triesUsed >= level.maxTries;
+  const remainingMs = useCountdown(timeLimitMs ?? 0, onFailed, timeLimitMs !== undefined && !solved && !outOfTries);
 
   useEffect(() => {
     if (solved) {
@@ -63,6 +68,12 @@ export function CircuitGame({ level, onSolved, onFailed }: CircuitGameProps) {
 
   return (
     <div className="challenge">
+      {timeLimitMs !== undefined ? (
+        <div className="challenge-status">
+          <span>Schaltkasten</span>
+          <Countdown remainingMs={remainingMs} />
+        </div>
+      ) : null}
       <ul className="circuit-lamps">
         {level.lamps.map((lamp, index) => {
           const on = powered?.[index] ?? false;

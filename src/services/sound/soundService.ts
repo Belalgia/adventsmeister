@@ -16,7 +16,8 @@ export type SoundEffect =
   | 'challengeWon'
   | 'fragmentSparkle'
   | 'tap'
-  | 'fail';
+  | 'fail'
+  | 'fanfare';
 
 const EFFECTS: Record<SoundEffect, (audio: AudioContext) => void> = {
   accessGranted: (audio) => {
@@ -49,6 +50,20 @@ const EFFECTS: Record<SoundEffect, (audio: AudioContext) => void> = {
   },
   tap: (audio) => {
     tone(audio, { frequency: 880, start: 0, duration: 0.06, type: 'triangle', gain: 0.06 });
+  },
+  /** The start of the adventure: a short, rising brass-like call. */
+  fanfare: (audio) => {
+    const notes: [number, number, number][] = [
+      [392, 0, 0.18],
+      [523.25, 0.18, 0.18],
+      [659.25, 0.36, 0.18],
+      [783.99, 0.54, 0.7],
+    ];
+    notes.forEach(([frequency, start, duration]) => {
+      tone(audio, { frequency, start, duration, type: 'sawtooth', gain: 0.05 });
+      tone(audio, { frequency: frequency * 2, start, duration, type: 'triangle', gain: 0.04 });
+    });
+    bell(audio, 1567.98, 0.54, 0.1);
   },
   fail: (audio) => {
     tone(audio, { frequency: 392, endFrequency: 260, start: 0, duration: 0.5, type: 'triangle', gain: 0.12 });

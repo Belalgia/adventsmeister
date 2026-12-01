@@ -359,10 +359,9 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'adventure',
-    title: 'Heiligabend: Die Nacht des Schlittens',
-    howTo:
-      'Ein Abenteuer in vier Stationen. Jede Station bringt dir eine Ziffer deines Zahlenschlosses. Du kannst jederzeit aufhören, geschaffte Stationen bleiben geschafft.',
-    rule: 'Jede Station hat eigene Vorgaben. Scheitert ein Teil, beginnst du diese Station nach der Wartezeit von vorn.',
+    title: 'Heiligabend: Die Rettung der Weihnacht',
+    howTo: 'Ein Abenteuer in vier Akten. Du kannst jederzeit aufhören, geschaffte Aufgaben bleiben geschafft.',
+    rule: 'Jede Aufgabe hat eigene Vorgaben. Scheitert eine, machst du nach der Wartezeit genau dort weiter.',
     music: 'adventure',
     Component: AdventureChallenge,
   },

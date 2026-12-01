@@ -11,13 +11,14 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  * - "Stille Nacht" (Franz Xaver Gruber, 1818)
  * - "Jingle Bells" (James Lord Pierpont, 1857)
  * - "We Wish You a Merry Christmas" (traditional English carol)
+ * - "Joy to the World" (Lowell Mason after Händel, 1839), once, at the very end of the adventure
  *
  * Exactly one track plays at a time. Screens request a track with `useMusic`; the mute switch
  * stops and restarts it. Music plays only while the app is visible: it stops when the app goes
  * to the background or the screen locks, and comes back when the app is opened again.
  */
 
-export type MusicTrack = 'calendar' | 'door' | 'challenge' | 'adventure';
+export type MusicTrack = 'calendar' | 'door' | 'challenge' | 'adventure' | 'finale';
 
 /** A note name like "G5" (or null for a rest) and its length in steps. */
 type Step = readonly [note: string | null, steps: number];
@@ -27,6 +28,8 @@ interface Melody {
   stepSeconds: number;
   /** Loudness of one note; music stays well below the sound effects. */
   gain: number;
+  /** Plays once and then stays silent (default: repeats). */
+  once?: boolean;
   steps: readonly Step[];
 }
 
@@ -123,11 +126,28 @@ const WE_WISH_YOU: Melody = {
   ],
 };
 
+/** The finale: bright, heroic and only once. 2/4, one step = one eighth note. */
+const JOY_TO_THE_WORLD: Melody = {
+  stepSeconds: 0.2,
+  gain: 0.06,
+  once: true,
+  steps: [
+    ['C6', 4], ['B5', 3], ['A5', 1], ['G5', 6], ['F5', 2], ['E5', 4], ['D5', 4], ['C5', 6],
+    ['G5', 2], ['A5', 6], ['A5', 2], ['B5', 6], ['B5', 2], ['C6', 12],
+    ['C6', 2], ['C6', 2], ['B5', 2], ['A5', 2], ['G5', 2], ['G5', 3], ['F5', 1], ['E5', 2],
+    ['C6', 2], ['C6', 2], ['B5', 2], ['A5', 2], ['G5', 2], ['G5', 3], ['F5', 1], ['E5', 2],
+    ['E5', 2], ['E5', 2], ['E5', 2], ['E5', 2], ['E5', 1], ['F5', 1], ['G5', 6],
+    ['F5', 1], ['E5', 1], ['D5', 2], ['D5', 2], ['D5', 2], ['D5', 1], ['E5', 1], ['F5', 6],
+    ['E5', 1], ['D5', 1], ['C5', 2], ['C6', 4], ['A5', 2], ['G5', 3], ['F5', 1], ['E5', 2], ['F5', 2], ['E5', 4], ['D5', 4], ['C5', 12],
+  ],
+};
+
 const MELODIES: Record<MusicTrack, Melody> = {
   calendar: MORGEN_KOMMT,
   door: SILENT_NIGHT,
   challenge: JINGLE_BELLS,
   adventure: WE_WISH_YOU,
+  finale: JOY_TO_THE_WORLD,
 };
 
 const LOOKAHEAD_SECONDS = 0.8;
@@ -177,6 +197,9 @@ function startPlayback(track: MusicTrack): void {
     while (nextNoteTime < audio.currentTime + LOOKAHEAD_SECONDS) {
       const step = melody.steps[stepIndex];
       if (!step) {
+        if (melody.once) {
+          return;
+        }
         stepIndex = 0;
         continue;
       }
@@ -185,7 +208,7 @@ function startPlayback(track: MusicTrack): void {
         bell(audio, noteFrequency(note), nextNoteTime - audio.currentTime, melody.gain, bus);
       }
       nextNoteTime += length * melody.stepSeconds;
-      stepIndex = (stepIndex + 1) % melody.steps.length;
+      stepIndex = melody.once ? stepIndex + 1 : (stepIndex + 1) % melody.steps.length;
     }
   };
 

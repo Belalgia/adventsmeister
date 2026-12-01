@@ -3,6 +3,7 @@ import type { UnlockedVault } from '../../core/crypto/secretVault.ts';
 import { getChallenge } from '../../challenges/registry.ts';
 import { doorColor } from '../../content/calendarLayout.ts';
 import type { DoorDefinition } from '../../domain/types.ts';
+import { codeWord } from '../../challenges/adventure/adventureLogic.ts';
 import { useMusic } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
@@ -52,7 +53,7 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
   const color = doorColor(door.number);
   const reward =
     door.reward.kind === 'padlockCode'
-      ? { isPadlockCode: true, value: session.payload.padlockCode }
+      ? { isPadlockCode: true, value: codeWord(session.payload.padlockCode) }
       : { isPadlockCode: false, value: door.reward.text };
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
@@ -86,7 +87,7 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
           <span className="door-solved__number serif">{door.number}</span>
           <span className="door-solved__status">Gelöst · {challenge.title}</span>
           <span className="door-solved__label">
-            {reward.isPadlockCode ? 'Der Code für dein Zahlenschloss' : 'Deine Fragmente'}
+            {reward.isPadlockCode ? 'Deine goldenen Buchstaben' : 'Deine Fragmente'}
           </span>
           <RewardValue value={reward.value} />
         </section>

@@ -99,11 +99,13 @@ describe('DoorScreen', () => {
     expect(screen.queryByLabelText('Dein Schlüssel')).not.toBeInTheDocument();
   });
 
-  it('reveals the padlock code behind a solved door 24', () => {
+  it('shows the golden letters behind a solved door 24, never the digits', () => {
     const progress = fakeProgress({}, { keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 0 });
     const door: DoorDefinition = { ...TEST_DOOR, number: 24, challengeId: 'adventure', reward: { kind: 'padlockCode' } };
     render(<DoorScreen door={door} session={SESSION} progress={progress} origin={null} onBack={vi.fn()} />);
-    expect(screen.getByText(TEST_PAYLOAD.padlockCode)).toBeInTheDocument();
+    // 4711 becomes D G A A (1 = A, 2 = B, …); the digits themselves never appear.
+    expect(screen.getByText('DGAA')).toBeInTheDocument();
+    expect(screen.queryByText(TEST_PAYLOAD.padlockCode)).not.toBeInTheDocument();
   });
 });
 
@@ -250,14 +252,22 @@ describe('door 24 adventure', () => {
     onSolved: vi.fn(),
     onFailed: vi.fn(),
     onCheckpoint: vi.fn(),
-    context: { recipientName: 'Anna', padlockCode: '4711' },
+    context: { recipientName: 'Anna', padlockCode: '7125' },
   };
 
-  it('shows the digits of finished stations and continues at the next station', async () => {
+  it('shows the letters of finished acts and continues at the next act', async () => {
     const { AdventureChallenge } = await import('../challenges/adventure/AdventureChallenge.tsx');
-    render(<AdventureChallenge {...adventureProps} checkpoint={2} />);
-    expect(screen.getByLabelText('Gefundene Ziffern: 4 7 ? ?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Weiter zum Rentierstall' })).toBeInTheDocument();
+    // 2 + 3 games solved: acts 1 and 2 are done.
+    render(<AdventureChallenge {...adventureProps} checkpoint={5} />);
+    expect(screen.getByLabelText('Goldene Buchstaben: G A ? ?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Weiter: Die Werkstatt' })).toBeInTheDocument();
+  });
+
+  it('continues a half-finished act at the explanation of the next game', async () => {
+    const { AdventureChallenge } = await import('../challenges/adventure/AdventureChallenge.tsx');
+    render(<AdventureChallenge {...adventureProps} checkpoint={1} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Weiter: Die Befreiung' }));
+    expect(screen.getByText(/ordentliche Reihe durch/)).toBeInTheDocument();
   });
 
   it('starts the story and talks to the player by name', async () => {
@@ -266,8 +276,8 @@ describe('door 24 adventure', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Das Abenteuer beginnt' }));
     await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
     expect(screen.getByText(/^Anna! Endlich!/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Ich bin dabei!' }));
-    expect(screen.getByText(/Ich wusste es!/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Was ist passiert?' }));
+    expect(screen.getByText(/Graf Griesgram hat heute Nacht/)).toBeInTheDocument();
   });
 });
 

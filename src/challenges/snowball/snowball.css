@@ -33,3 +33,20 @@
   stroke: #b0c0d8;
   stroke-width: 0.8;
 }
+
+/* The storm flight of the adventure uses the same engine with another look. */
+.snowball-slope--storm .snowball-slope__snow {
+  fill: #1a2233;
+}
+
+.storm-gate__cloud {
+  fill: #5c6470;
+  stroke: #8a929e;
+  stroke-width: 0.6;
+}
+
+.storm-gate__bolt {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 1;
+}

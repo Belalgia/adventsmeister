@@ -4,18 +4,31 @@ import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
 import '../shared/challenge.css';
 import './snowball.css';
-import { SNOWBALL_COURSE as COURSE } from './snowballLevel.ts';
-import { radiusAt, startState, step, type SnowballState } from './snowballLogic.ts';
+import { SNOWBALL_COURSE } from './snowballLevel.ts';
+import { radiusAt, startState, step, type SnowballCourse, type SnowballState } from './snowballLogic.ts';
 
 /** Height of the visible slope in slope widths, and where the ball sits on screen. */
 const VIEW_HEIGHT = 1.6;
 const BALL_SCREEN_Y = 0.35;
 
-/** Steer the growing snowball through all gates. */
+/** Door 14: steer the growing snowball through all gates. */
 export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
+  return <SnowballGame course={SNOWBALL_COURSE} skin="snow" onSolved={onSolved} onFailed={onFailed} />;
+}
+
+interface SnowballGameProps {
+  course: SnowballCourse;
+  /** "snow": a snowball on a slope. "storm": the sled flying through gaps between storm clouds. */
+  skin: 'snow' | 'storm';
+  onSolved: () => void;
+  onFailed: () => void;
+}
+
+/** The engine of both: something moves on by itself and has to be steered through gates. */
+export function SnowballGame({ course, skin, onSolved, onFailed }: SnowballGameProps) {
   const [state, setState] = useState<SnowballState>(startState);
   const [running, setRunning] = useState(false);
-  const [triesLeft, setTriesLeft] = useState(COURSE.tries);
+  const [triesLeft, setTriesLeft] = useState(course.tries);
   const stateRef = useRef(state);
   const targetX = useRef(0.5);
   const fieldRef = useRef<SVGSVGElement>(null);
@@ -48,7 +61,7 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
       // Cap the step so a stalled frame never jumps through a gate.
       const seconds = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const next = step(COURSE, stateRef.current, targetX.current, seconds);
+      const next = step(course, stateRef.current, targetX.current, seconds);
       stateRef.current = next;
       setState(next);
       if (next.status === 'rolling') {
@@ -60,7 +73,7 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [running]);
+  }, [running, course]);
 
   function start() {
     const fresh = startState();
@@ -79,20 +92,20 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
 
   // Everything is drawn relative to the ball: the slope scrolls up while the ball rolls down.
   const toScreenY = (distance: number) => (distance - state.distance + BALL_SCREEN_Y * VIEW_HEIGHT) * 100;
-  const radius = radiusAt(COURSE, state.distance);
+  const radius = radiusAt(course, state.distance);
   const canStart = !running && state.status !== 'finished' && triesLeft > 0;
 
   return (
     <div className="challenge">
       <div className="challenge-status">
         <span>
-          Tore: {state.passed} / {COURSE.gates.length}
+          Tore: {state.passed} / {course.gates.length}
         </span>
         <span>Versuche übrig: {triesLeft}</span>
       </div>
       <svg
         ref={fieldRef}
-        className="snowball-slope challenge-board"
+        className={`snowball-slope snowball-slope--${skin} challenge-board`}
         viewBox={`0 0 100 ${VIEW_HEIGHT * 100}`}
         onPointerDown={steer}
         onPointerMove={steer}
@@ -100,7 +113,7 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
         aria-label="Hang mit Toren, zum Lenken nach links oder rechts tippen und ziehen"
       >
         <rect width="100" height={VIEW_HEIGHT * 100} className="snowball-slope__snow" />
-        {COURSE.gates.map((gate, index) => {
+        {course.gates.map((gate, index) => {
           const y = toScreenY(gate.at);
           if (y < -10 || y > VIEW_HEIGHT * 100 + 10) {
             return null;
@@ -108,6 +121,16 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
           const left = (gate.center - gate.width / 2) * 100;
           const right = (gate.center + gate.width / 2) * 100;
           const done = index < state.passed;
+          if (skin === 'storm') {
+            // Storm clouds left and right of the gap, with a flash of lightning.
+            return (
+              <g key={index} className="storm-gate">
+                <rect x="-5" y={y - 8} width={left + 5} height="12" rx="6" className="storm-gate__cloud" />
+                <rect x={right} y={y - 8} width={105 - right} height="12" rx="6" className="storm-gate__cloud" />
+                <path d={`M${left - 6} ${y + 4} l-3 6 l3 0 l-3 7`} className="storm-gate__bolt" />
+              </g>
+            );
+          }
           return (
             <g key={index} className={done ? 'snowball-gate snowball-gate--done' : 'snowball-gate'}>
               <line x1={left} y1={y} x2={right} y2={y} className="snowball-gate__line" />
@@ -118,7 +141,13 @@ export function SnowballChallenge({ onSolved, onFailed }: ChallengeProps) {
             </g>
           );
         })}
-        <circle cx={state.x * 100} cy={BALL_SCREEN_Y * VIEW_HEIGHT * 100} r={radius * 100} className="snowball-ball" />
+        {skin === 'storm' ? (
+          <text x={state.x * 100} y={BALL_SCREEN_Y * VIEW_HEIGHT * 100} textAnchor="middle" dominantBaseline="central" fontSize={radius * 220}>
+            🛷
+          </text>
+        ) : (
+          <circle cx={state.x * 100} cy={BALL_SCREEN_Y * VIEW_HEIGHT * 100} r={radius * 100} className="snowball-ball" />
+        )}
       </svg>
       {canStart ? (
         <div className="challenge-actions">

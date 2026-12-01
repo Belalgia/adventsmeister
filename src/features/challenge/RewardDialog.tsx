@@ -26,10 +26,10 @@ export function RewardDialog({ isPadlockCode, value, onClose }: RewardDialogProp
       icon={<StarIcon size={44} color="var(--color-red)" />}
       actions={<Button onClick={onClose}>Zum Kalender</Button>}
     >
-      <p className="reward-dialog__label">{isPadlockCode ? 'Der Code für dein Zahlenschloss' : 'Deine Fragmente'}</p>
+      <p className="reward-dialog__label">{isPadlockCode ? 'Deine goldenen Buchstaben' : 'Deine Fragmente'}</p>
       <RewardValue value={value} />
       <p className="reward-dialog__note">
-        {isPadlockCode ? 'Merk ihn dir gut bis Heiligabend.' : 'Schreib sie dir gut auf.'}
+        {isPadlockCode ? 'Fröhliche Weihnachten!' : 'Schreib sie dir gut auf.'}
       </p>
     </Dialog>
   );

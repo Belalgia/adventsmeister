@@ -2,38 +2,57 @@ import { caesarShift } from '../../core/cipher/caesar.ts';
 import type { CircuitLevel } from '../circuit/circuitLevel.ts';
 import { and, not, or, sw } from '../circuit/circuitLogic.ts';
 import type { JugCapacities } from '../jugs/jugsLogic.ts';
-import type { SimonConfig } from '../simon/simonLogic.ts';
+import type { SnowballCourse } from '../snowball/snowballLogic.ts';
+import type { AssemblyLineLevel } from './games/assemblyLineLogic.ts';
+import type { EscapeRoomLevel } from './games/escapeRoomLogic.ts';
+import type { PackingLevel } from './games/packingLogic.ts';
+import { encrypt } from './games/radioLogic.ts';
+import type { RouteLevel } from './games/routeLogic.ts';
 
 /**
- * The games of the door 24 adventure: harder versions of challenges from the calendar.
+ * The twelve games of the door 24 adventure, act by act.
  * Every limit is proven fair by adventure.test.ts.
  */
 
-/** Station 1: the slipped note. Shift 6, so turning right 6 times decodes it. */
-export const ADVENTURE_CAESAR = {
-  plaintext: 'WIR BRAUCHEN SECHS LITER PUNSCH',
-  ciphertext: caesarShift('WIR BRAUCHEN SECHS LITER PUNSCH', 6),
-  maxTurns: 8,
-} as const;
+/* ---------- Act 1: Die Befreiung ---------- */
 
-/** Station 1: six litres with a 4 and a 9 litre jug. Needs 8 steps. */
-export const ADVENTURE_JUGS: { capacities: JugCapacities; target: number; maxSteps: number } = {
-  capacities: { small: 4, large: 9 },
-  target: 6,
-  maxSteps: 10,
+/** Griesgram's dungeon. Lit candles: red 3, green 1, gold 4, so the chest opens with 314. */
+export const ADVENTURE_ESCAPE: EscapeRoomLevel = {
+  candles: [
+    { color: 'red', candles: '10110' },
+    { color: 'green', candles: '0100' },
+    { color: 'gold', candles: '111010' },
+  ],
+  note: 'Zähle nur, was leuchtet. Erst Rot, dann Grün, dann Gold.',
+  maxWrongCodes: 2,
 };
 
-/** Station 2: a shorter cave round as warm-up for the bridge. */
+/** The cave under the ice castle: twelve elves, at least four of each hat colour. */
 export const ADVENTURE_CAVE = { elves: 12, minPerColor: 4 } as const;
 
-/** Station 2: five elves; the fastest crossing takes exactly 29 bridge minutes. */
+/* ---------- Act 2: Der Weg nach Hause ---------- */
+
+/** The signpost in the frost forest, shifted by 9: turning right 9 times decodes it. */
+const SIGNPOST_TEXT = 'NACH NORDEN ZUM EISFLUSS';
+export const ADVENTURE_SIGNPOST = {
+  plaintext: SIGNPOST_TEXT,
+  ciphertext: caesarShift(SIGNPOST_TEXT, 9),
+  maxTurns: 11,
+} as const;
+
+/** Five crossing the ice river; the fastest crossing takes exactly 29 bridge minutes. */
 export const ADVENTURE_BRIDGE = {
   times: [1, 3, 6, 8, 12],
   limit: 29,
   timeLimitMs: 4 * 60 * 1000,
 } as const;
 
-/** Station 3: a second switch box. Exactly one of 64 positions lights all lamps. */
+/** Knorz's cookie duel: 23 cookies, take 1 to 4. Taking 2 first leaves 21 = 4 · 5 + 1. */
+export const ADVENTURE_NIM = { start: 23, maxTake: 4 } as const;
+
+/* ---------- Act 3: Die Werkstatt ---------- */
+
+/** The workshop's switch box against the clock. Exactly one of 64 positions lights all lamps. */
 export const ADVENTURE_CIRCUIT: CircuitLevel = {
   switches: ['A', 'B', 'C', 'D', 'E', 'F'],
   lamps: [
@@ -44,22 +63,105 @@ export const ADVENTURE_CIRCUIT: CircuitLevel = {
   ],
   maxTries: 3,
 };
+export const ADVENTURE_CIRCUIT_TIME_MS = 4 * 60 * 1000;
 
-/** Station 3: Lights Out on 4×4. The start needs 5 presses. */
-export const ADVENTURE_LIGHTS = {
-  size: 4,
-  startPresses: [2, 4, 11, 13, 6],
-  maxMoves: 10,
+/** The assembly line: 24 toys, the belt gets faster, 3 mistakes allowed. */
+export const ADVENTURE_ASSEMBLY: AssemblyLineLevel = {
+  toys: [
+    { icon: '🧸', name: 'Teddy', box: 0 },
+    { icon: '🚂', name: 'Eisenbahn', box: 1 },
+    { icon: '⚽', name: 'Ball', box: 2 },
+    { icon: '🪀', name: 'Jojo', box: 0 },
+    { icon: '🎨', name: 'Malkasten', box: 1 },
+    { icon: '🪁', name: 'Drachen', box: 2 },
+  ],
+  boxes: ['Rot', 'Grün', 'Gold'],
+  count: 24,
+  slowestMs: 3_000,
+  fastestMs: 1_250,
+  maxMistakes: 3,
+};
+
+/** Mulled wine for the reindeer drivers: six litres with a 4 and a 9 litre jug. Needs 8 steps. */
+export const ADVENTURE_JUGS: { capacities: JugCapacities; target: number; maxSteps: number } = {
+  capacities: { small: 4, large: 9 },
+  target: 6,
+  maxSteps: 10,
+};
+
+/* ---------- Act 4: Die letzte Reise ---------- */
+
+/** The sled's hold, 5 × 4: six presents fill it without a gap (one known packing in adventure.test.ts). */
+export const ADVENTURE_PACKING: PackingLevel = {
+  rows: 4,
+  columns: 5,
+  presents: [
+    { name: 'Rotes Paket', color: '#C8403F', shape: [[0, 0], [0, 1], [0, 2], [1, 1]] },
+    { name: 'Goldene Kiste', color: '#E2B04A', shape: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+    { name: 'Grüner Karton', color: '#3F8A63', shape: [[0, 0], [1, 0], [2, 0], [2, 1]] },
+    { name: 'Blaues Paket', color: '#4F6FB0', shape: [[0, 1], [1, 0], [1, 1], [1, 2]] },
+    { name: 'Lila Päckchen', color: '#8A55A0', shape: [[0, 1], [1, 0], [1, 1]] },
+    { name: 'Kleines Geschenk', color: '#EFE3C8', shape: [[0, 0]] },
+  ],
+  timeLimitMs: 3 * 60 * 1000,
+};
+
+/** The flight route. The quickest way takes 13 minutes; always flying to the nearest place takes 16. */
+export const ADVENTURE_ROUTE: RouteLevel = {
+  places: [
+    { id: 'nordpol', name: 'Nordpol', x: 50, y: 10 },
+    { id: 'eisberg', name: 'Eisberg', x: 18, y: 32 },
+    { id: 'polarlicht', name: 'Polarlicht', x: 80, y: 30 },
+    { id: 'wolkenburg', name: 'Wolkenburg', x: 46, y: 52 },
+    { id: 'rentierweide', name: 'Rentierweide', x: 14, y: 70 },
+    { id: 'tannenwald', name: 'Tannenwald', x: 82, y: 72 },
+    { id: 'sternwarte', name: 'Sternwarte', x: 40, y: 88 },
+    { id: 'zuhause', name: 'Dein Zuhause', x: 66, y: 106 },
+  ],
+  connections: [
+    { from: 'nordpol', to: 'eisberg', minutes: 4 },
+    { from: 'nordpol', to: 'polarlicht', minutes: 2 },
+    { from: 'eisberg', to: 'rentierweide', minutes: 5 },
+    { from: 'eisberg', to: 'wolkenburg', minutes: 3 },
+    { from: 'polarlicht', to: 'wolkenburg', minutes: 6 },
+    { from: 'polarlicht', to: 'tannenwald', minutes: 7 },
+    { from: 'rentierweide', to: 'sternwarte', minutes: 4 },
+    { from: 'wolkenburg', to: 'sternwarte', minutes: 2 },
+    { from: 'wolkenburg', to: 'tannenwald', minutes: 3 },
+    { from: 'tannenwald', to: 'zuhause', minutes: 4 },
+    { from: 'sternwarte', to: 'zuhause', minutes: 6 },
+    { from: 'rentierweide', to: 'zuhause', minutes: 9 },
+  ],
+  start: 'nordpol',
+  goal: 'zuhause',
+  maxTries: 2,
+};
+
+/** Griesgram's radio message, encrypted with the keyword printed on every radio of the workshop. */
+export const ADVENTURE_RADIO = {
+  keyword: 'STERN',
+  ciphertext: encrypt('LADET MICH EIN', 'STERN'),
+  maxTries: 3,
 } as const;
 
-/** Station 3: longer bell sequences than behind door 2. */
-export const ADVENTURE_SIMON: SimonConfig = { buttonCount: 4, startLength: 4, finalLength: 8 };
-
-/** Station 4: five presents need 31 moves. */
-export const ADVENTURE_HANOI = { discs: 5, maxMoves: 40 } as const;
-
-/**
- * Station 4: 23 cookies, take 1 to 4. The same idea as behind door 12, but with steps of 5:
- * the first player wins by taking 2 (leaving 21 = 4·5 + 1).
- */
-export const ADVENTURE_NIM = { start: 23, maxTake: 4 } as const;
+/** The storm: eleven gaps between the clouds, faster than the snowball and without growing. */
+export const ADVENTURE_STORM: SnowballCourse = {
+  gates: [
+    { at: 1.6, center: 0.5, width: 0.34 },
+    { at: 2.8, center: 0.28, width: 0.33 },
+    { at: 4, center: 0.66, width: 0.32 },
+    { at: 5.1, center: 0.36, width: 0.31 },
+    { at: 6.2, center: 0.72, width: 0.3 },
+    { at: 7.3, center: 0.45, width: 0.29 },
+    { at: 8.4, center: 0.22, width: 0.28 },
+    { at: 9.5, center: 0.55, width: 0.28 },
+    { at: 10.6, center: 0.8, width: 0.27 },
+    { at: 11.7, center: 0.5, width: 0.27 },
+    { at: 12.8, center: 0.3, width: 0.26 },
+  ],
+  speed: 1.25,
+  lateralSpeed: 0.85,
+  startRadius: 0.05,
+  growth: 0,
+  tries: 3,
+};

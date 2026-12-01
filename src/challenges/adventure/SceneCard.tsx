@@ -7,23 +7,25 @@ import type { Scene, StoryChoice } from './adventureStory.ts';
 interface SceneCardProps {
   scene: Scene;
   name: string;
+  /** The golden letter of the current act, for `{letter}` in the text. */
+  letter?: string;
   continueLabel: string;
   onContinue: () => void;
 }
 
 /** One moment of the story. With choices, the player answers first and then reads the reply. */
-export function SceneCard({ scene, name, continueLabel, onContinue }: SceneCardProps) {
+export function SceneCard({ scene, name, letter = '', continueLabel, onContinue }: SceneCardProps) {
   const [choice, setChoice] = useState<StoryChoice | null>(null);
   const waitingForChoice = scene.choices !== undefined && choice === null;
 
   return (
     <article className="adventure-scene">
       {scene.speaker ? <span className="adventure-scene__speaker">{scene.speaker}</span> : null}
-      <p className="adventure-scene__text serif">{personalize(scene.text, name)}</p>
+      <p className="adventure-scene__text serif">{personalize(scene.text, name, letter)}</p>
       {choice ? (
         <>
           <p className="adventure-scene__answer">„{choice.label}“</p>
-          <p className="adventure-scene__text serif">{personalize(choice.reply, name)}</p>
+          <p className="adventure-scene__text serif">{personalize(choice.reply, name, letter)}</p>
         </>
       ) : null}
       <div className="adventure-scene__actions">

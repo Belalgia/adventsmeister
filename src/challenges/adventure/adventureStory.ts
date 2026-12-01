@@ -1,11 +1,25 @@
 /**
- * The story of the door 24 adventure: "Heiligabend: Die Nacht des Schlittens".
+ * The story of the door 24 adventure: "Heiligabend: Die Rettung der Weihnacht".
  *
- * Pure content. `{name}` is replaced at runtime with the player's name from the vault,
- * so the name never appears in the code. Choices only change the reply, never the puzzles.
+ * Pure content in four acts. `{name}` is replaced at runtime with the player's name from the vault,
+ * so the name never appears in the code; `{letter}` with the golden letter of the act.
+ * Fips explains every game in the dialogue; the games themselves show no explanation.
+ * Choices only change the reply, never the puzzles.
  */
 
-export type GameKind = 'caesar' | 'jugs' | 'cave' | 'bridge' | 'circuit' | 'lightsOut' | 'simon' | 'hanoi' | 'nim';
+export type GameKind =
+  | 'escapeRoom'
+  | 'cave'
+  | 'signpost'
+  | 'bridge'
+  | 'nim'
+  | 'circuit'
+  | 'assemblyLine'
+  | 'jugs'
+  | 'packing'
+  | 'route'
+  | 'radio'
+  | 'storm';
 
 export interface StoryChoice {
   label: string;
@@ -19,180 +33,221 @@ export interface Scene {
   choices?: readonly StoryChoice[];
 }
 
-export type StationStep =
-  | { type: 'scene'; scene: Scene }
-  | { type: 'game'; game: GameKind; title: string; howTo: string };
+export type ActStep = { type: 'scene'; scene: Scene } | { type: 'game'; game: GameKind; title: string };
 
-export interface Station {
+export interface Act {
   id: string;
   name: string;
-  steps: readonly StationStep[];
+  /** Where on the map the act takes place. */
+  place: string;
+  steps: readonly ActStep[];
 }
 
 const FIPS = 'Fips';
+const SANTA = 'Der Weihnachtsmann';
+const GRIESGRAM = 'Graf Griesgram';
+const KNORZ = 'Kobold Knorz';
 
-function scene(text: string, speaker?: string, choices?: readonly StoryChoice[]): StationStep {
+function scene(text: string, speaker?: string, choices?: readonly StoryChoice[]): ActStep {
   return { type: 'scene', scene: { text, speaker, choices } };
 }
 
-function game(kind: GameKind, title: string, howTo: string): StationStep {
-  return { type: 'game', game: kind, title, howTo };
+function game(kind: GameKind, title: string): ActStep {
+  return { type: 'game', game: kind, title };
 }
 
-export const STATIONS: readonly Station[] = [
+/** Fips explains the next game: a quick version, or every detail with a tip. */
+function fipsExplains(intro: string, quick: string, detailed: string): ActStep {
+  return scene(intro, FIPS, [
+    { label: 'Alles klar, los!', reply: quick },
+    { label: 'Erklär’s mir genau', reply: detailed },
+  ]);
+}
+
+export const ACTS: readonly Act[] = [
   {
-    id: 'werkstatt',
-    name: 'Werkstatt',
+    id: 'befreiung',
+    name: 'Die Befreiung',
+    place: 'Eisburg',
     steps: [
       scene(
-        'Es ist der Abend vor Heiligabend. Am Nordpol ist es still, viel zu still. Plötzlich klopft es an deinem Fenster. Draußen steht ein kleiner Wichtel mit roter Nase und zerzauster Mütze.',
+        'Es ist der Abend vor Heiligabend. Draußen fällt dicker Schnee, als es plötzlich an deinem Fenster klopft. Auf dem Fensterbrett steht ein kleiner Wichtel mit roter Nase und zerzauster Mütze.',
       ),
-      scene('{name}! Endlich! Ich bin Fips, Lehrling in der Werkstatt des Weihnachtsmanns. Wir haben ein riesiges Problem, und alle sagen, nur du kannst uns helfen.', FIPS, [
+      scene('{name}! Endlich! Ich bin Fips, Lehrling in der Werkstatt des Weihnachtsmanns. Wir haben ein riesiges Problem.', FIPS, [
         {
           label: 'Was ist passiert?',
           reply:
-            'Der Strom ist ausgefallen, der Schlitten steht still, und ich habe aus Versehen den Wunschzettel vom Weihnachtsmann zerrissen. Jetzt ist alles durcheinander!',
+            'Graf Griesgram hat heute Nacht alle Wichtel aus der Werkstatt entführt! Er hält sie in seiner Eisburg gefangen. Ohne die Wichtel gibt es keine Geschenke, und ohne Geschenke kein Weihnachten.',
         },
         {
-          label: 'Ich bin dabei!',
+          label: 'Wer ist denn Graf Griesgram?',
           reply:
-            'Ich wusste es! Der Strom ist ausgefallen, der Schlitten steht still, und ich habe aus Versehen den Wunschzettel zerrissen. Komm schnell!',
+            'Der grummeligste Kerl im ganzen Norden. Er wohnt allein in einer Eisburg und mag kein Fest, kein Lachen, kein gar nichts. Heute Nacht hat er alle Wichtel aus der Werkstatt entführt!',
         },
       ]),
+      scene('Der Weihnachtsmann sagt, wenn uns einer helfen kann, dann du. Kommst du mit?', FIPS, [
+        { label: 'Natürlich komme ich mit!', reply: 'Ich wusste es! Halt dich gut fest, der Schlitten wartet.' },
+        { label: 'Warum ausgerechnet ich?', reply: 'Weil du 23 Türen voller Rätsel geschafft hast, {name}. So jemanden gibt es kein zweites Mal. Halt dich fest!' },
+      ]),
       scene(
-        'Das ist die Notiz der Punschwichtel. Ohne Punsch arbeitet hier niemand! Aber beim Zerreißen sind die Buchstaben ein paar Schritte zu weit gerutscht.',
-        FIPS,
+        'Ihr landet im Schatten der Eisburg und schleicht durch ein Seitentor. Doch kaum seid ihr drin, kracht hinter euch ein Gitter herunter. Ihr sitzt in Griesgrams Kerker fest.',
       ),
-      game('caesar', 'Die verrutschte Notiz', 'Drehe das Rad, bis die Notiz lesbar wird.'),
-      scene(
-        'Sechs Liter Punsch! Aber wir haben nur einen 4-Liter-Krug und einen 9-Liter-Krug. {name}, du kannst doch so gut abmessen, oder?',
-        FIPS,
+      fipsExplains(
+        'Na toll. Ein Kerker. Aber jeder Kerker hat eine Schwachstelle, {name}. Schau dich um!',
+        'Tippe an, was du untersuchen willst. Irgendwo hier steckt der Weg nach draußen.',
+        'Tippe die Dinge in der Zelle an, dann siehst du sie dir genauer an. Die Truhe hat ein Schloss mit drei farbigen Rädchen. Mein Tipp: Lies zuerst alles, was du findest, und zähle genau. Wenn du zu oft falsch rätst, hört uns Griesgram.',
       ),
-      game('jugs', 'Punsch für die Wichtel', 'Fülle, leere und gieße um, bis genau 6 Liter in einem Krug sind.'),
+      game('escapeRoom', 'Griesgrams Kerker'),
       scene(
-        'Der Duft von Punsch zieht durch die Werkstatt. Die Wichtel strecken sich, und die Hämmer klopfen wieder. Fips strahlt: „Du bist großartig, {name}! Schau mal, unter dem Krug lag etwas Goldenes.“ Auf einem kleinen Anhänger glänzt eine Ziffer.',
+        'Die schwere Tür knarrt auf. Ihr schleicht eine Wendeltreppe hinunter, bis ihr in einer stockdunklen Höhle steht. Von irgendwo kommt leises Schnarchen: Hier schlafen die entführten Wichtel!',
+      ),
+      fipsExplains(
+        'Wir müssen sie hier rausbringen, ohne dass Griesgram etwas merkt. Und am Ausgang wartet seine Wache. Die lässt nur eine ordentliche Reihe durch.',
+        'Die Wichtel kommen einer nach dem anderen aus dem Dunkeln. Am Ende müssen alle gleichen Mützen nebeneinander stehen.',
+        'Jeder Wichtel trägt eine schwarze oder weiße Mütze, sieht aber seine eigene nicht. Du stellst jeden in die Reihe, und erst dann siehst du seine Farbe. Am Ende müssen alle schwarzen nebeneinander stehen und alle weißen auch. Mein Tipp: Stell jeden Neuen genau dorthin, wo die beiden Farben aneinanderstoßen. Dann kann nichts schiefgehen.',
+      ),
+      game('cave', 'Die Mützen-Höhle'),
+      scene(
+        'Die Wache nickt die ordentliche Reihe durch, und einer nach dem anderen tappt in die kalte Nachtluft. Als der letzte Wichtel draußen ist, fällt dein Blick auf die Eiswand neben dem Tor. Dort glänzt ein großer goldener Buchstabe: {letter}.',
+      ),
+      scene('Den nimmst du lieber mit. Man weiß nie, wofür so etwas gut ist.', FIPS),
+    ],
+  },
+  {
+    id: 'heimweg',
+    name: 'Der Weg nach Hause',
+    place: 'Eisfluss',
+    steps: [
+      scene(
+        'Der Schlitten ist zu klein für alle Wichtel. Also geht es zu Fuß durch den Frostwald. An einer Kreuzung steht ein Wegweiser, aber die Schrift darauf ist völlig durcheinander.',
+      ),
+      fipsExplains(
+        'Das war bestimmt Griesgram! Er hat alle Buchstaben verschoben. Weißt du noch, Tür 17?',
+        'Dreh das Rad, bis die Schrift wieder lesbar ist. Aber nicht zu oft.',
+        'Jeder Buchstabe wurde im Alphabet um gleich viele Stellen weitergeschoben. Mit dem Rad schiebst du alle zusammen zurück. Mein Tipp: Schau dir ein kurzes Wort an und überleg, wie weit es verschoben ist, bevor du drehst. Die Drehungen sind begrenzt.',
+      ),
+      game('signpost', 'Der verdrehte Wegweiser'),
+      scene(
+        'Nach Norden, zum Eisfluss! Dort führt nur eine alte, wackelige Hängebrücke hinüber. Es ist stockdunkel, und ihr habt eine einzige Laterne.',
+      ),
+      fipsExplains(
+        'Die Brücke trägt höchstens zwei auf einmal, und ohne Laterne traut sich keiner drauf. Die Schnellsten sind Pip und Lotte, ich bin mittel, und Opa Tannzapf ist … gemütlich.',
+        'Bring alle hinüber, bevor die Zeit um ist. Zu zweit geht man so langsam wie der Langsamere.',
+        'Immer höchstens zwei gehen zusammen, und sie brauchen so lange wie der Langsamere von beiden. Danach muss jemand die Laterne zurückbringen. Mein Tipp: Die beiden Langsamsten sollten zusammen gehen, sonst verliert ihr zu viel Zeit.',
+      ),
+      game('bridge', 'Die Brücke bei Nacht'),
+      scene(
+        'Alle sind drüben! Doch am anderen Ufer sitzt jemand auf einem Baumstumpf und versperrt den Weg: ein kleiner, frecher Kobold mit einem Teller voller Plätzchen.',
+      ),
+      scene('Hier kommt keiner vorbei, der mich nicht beim Plätzchenspiel schlägt! Jeder nimmt 1 bis 4. Wer das letzte nehmen muss, verliert. Du fängst an.', KNORZ, [
+        { label: 'Abgemacht!', reply: 'Knorz grinst breit. „Das sagen sie alle.“' },
+        { label: 'Fips, hilf mir!', reply: 'Fips flüstert: „Lass ihm am Ende genau ein Plätzchen übrig. Rechne von hinten, {name}!“' },
+      ]),
+      game('nim', 'Das Plätzchen-Duell'),
+      scene(
+        'Knorz starrt auf das letzte Plätzchen und seufzt. „Na gut, na gut, ihr dürft durch.“ Dann wirft er dir etwas Glänzendes zu. „Das hab ich am Fluss gefunden. Kann eh nichts damit anfangen.“ Es ist ein goldener Buchstabe: {letter}.',
       ),
     ],
   },
   {
-    id: 'eisfluss',
-    name: 'Eisfluss',
+    id: 'werkstatt',
+    name: 'Die Werkstatt',
+    place: 'Werkstatt',
     steps: [
       scene(
-        'Fips zieht dich hinaus in die Nacht. Der Weg zum Rentierstall führt über den Eisfluss. Am Ufer liegt eine dunkle Höhle, in der die Brückenwichtel schlafen.',
-        undefined,
-        [
-          {
-            label: 'Wir wecken sie ganz leise.',
-            reply:
-              'Ihr flüstert in die Höhle hinein. Nach und nach tappen die Wichtel verschlafen ins Mondlicht. Im Dunkeln hat ihnen jemand Mützen aufgesetzt, schwarz oder weiß.',
-          },
-          {
-            label: 'Wir rufen ganz laut!',
-            reply:
-              'Fips ruft so laut, dass Schnee vom Höhlendach rieselt. Die Wichtel stolpern verschlafen heraus. Im Dunkeln hat ihnen jemand Mützen aufgesetzt, schwarz oder weiß.',
-          },
-        ],
+        'Endlich seid ihr in der Werkstatt. Der Weihnachtsmann umarmt jeden Wichtel einzeln. Doch dann geht das Licht aus: Griesgram hat auch noch den Schaltkasten verstellt.',
       ),
+      fipsExplains(
+        'Ohne Strom keine Maschinen, ohne Maschinen keine Geschenke! Und uns läuft die Zeit davon.',
+        'Stell die Schalter so, dass alle Lampen leuchten. Du darfst nur dreimal den Strom einschalten.',
+        'Neben jeder Lampe steht, bei welchen Schaltern sie leuchtet. UND heißt: beides muss stimmen. ODER heißt: eins reicht. NICHT heißt: der Schalter muss aus sein. Mein Tipp: Fang bei der Lampe mit den wenigsten Möglichkeiten an.',
+      ),
+      game('circuit', 'Der Schaltkasten'),
       scene(
-        'Die Brückenwächter lassen nur eine ordentliche Reihe durch: alle schwarzen Mützen zusammen und alle weißen auch. Keiner sieht seine eigene Mütze, und reden ist verboten. Wichtelregel!',
-        FIPS,
+        'Die Lichter gehen an, die Maschinen brummen los. Aber die Wichtel sind noch ganz verschlafen, und am Fließband stapelt sich das Spielzeug.',
       ),
-      game(
-        'cave',
-        'Die Wichtel aus der Höhle',
-        'Ein Wichtel nach dem anderen kommt aus der Höhle. Du entscheidest, wohin er sich stellt. Seine Mütze siehst du erst, wenn er steht.',
+      fipsExplains(
+        'Hilf uns beim Sortieren, {name}! Jedes Spielzeug muss in die richtige Kiste.',
+        'Tippe die passende Kiste an, bevor das Spielzeug vom Band fällt. Es wird immer schneller.',
+        'Oben steht der Bauplan: welches Spielzeug in welche Kiste kommt. Tippe die richtige Kiste an, solange das Spielzeug noch auf dem Band ist. Mein Tipp: Merk dir den Plan, solange das Band noch langsam läuft.',
       ),
+      game('assemblyLine', 'Das Wichtel-Fließband'),
+      scene('Geschafft! Jetzt brauchen die Rentierfahrer noch etwas Warmes. Genau sechs Liter Glühwein, nicht mehr und nicht weniger.', SANTA),
+      fipsExplains(
+        'Wir haben nur einen Krug mit vier Litern und einen mit neun Litern. Und keine Striche dran!',
+        'Füllen, umgießen, ausleeren, bis genau sechs Liter in einem Krug sind.',
+        'Du kannst einen Krug am Kessel füllen, ihn ausleeren oder von einem Krug in den anderen gießen, bis der eine leer oder der andere voll ist. Mein Tipp: Mit dem großen Krug anfangen und mit dem kleinen abschöpfen.',
+      ),
+      game('jugs', 'Glühwein abmessen'),
       scene(
-        'Die Brückenwächter nicken zufrieden. Fünf Wichtel kommen mit zum Stall. Die Eisbrücke trägt höchstens zwei auf einmal, und ohne Laterne sieht man nichts. Wir haben nur eine Laterne. Denk gut nach, {name}.',
-        FIPS,
+        'Als der letzte Becher ausgeschenkt ist, glänzt am Boden des leeren Kessels etwas Goldenes. Wieder ein Buchstabe: {letter}.',
       ),
-      game(
-        'bridge',
-        'Die Eisbrücke',
-        'Höchstens zwei gehen zusammen, immer mit der Laterne, im Tempo des Langsameren. Alle müssen in höchstens 29 Brücken-Minuten drüben sein.',
-      ),
-      scene(
-        'Alle sind sicher drüben. Am anderen Ufer steckt ein goldener Anhänger im Schnee. Fips hebt ihn auf und legt ihn dir in die Hand: die zweite Ziffer.',
-      ),
+      scene('Sieh an. Du hast wirklich die Gabe, die richtigen Dinge zu finden, {name}.', SANTA),
     ],
   },
   {
-    id: 'rentierstall',
-    name: 'Rentierstall',
+    id: 'reise',
+    name: 'Die letzte Reise',
+    place: 'Himmel',
     steps: [
+      scene('Die Geschenke sind fertig! Jetzt muss alles in den Schlitten. Aber der Laderaum ist knapp bemessen.', SANTA),
+      fipsExplains(
+        'Es muss wirklich alles hinein, ohne Lücke. Sonst fällt unterwegs etwas heraus!',
+        'Wähle ein Geschenk, dreh es, wenn nötig, und tippe die Stelle im Laderaum an.',
+        'Tippe ein Geschenk an, dann mit „Drehen“ in die richtige Lage bringen und auf das Feld tippen, wo seine linke obere Ecke hin soll. Ein Geschenk im Laderaum nimmst du wieder heraus, indem du es antippst. Mein Tipp: Erst die sperrigen Pakete in die Ecken, die kleinen zum Schluss.',
+      ),
+      game('packing', 'Geschenke verladen'),
+      scene('Und jetzt der schnellste Weg! In dieser Nacht zählt jede Minute.', SANTA),
+      fipsExplains(
+        'Auf der Karte steht an jeder Strecke, wie viele Minuten der Flug dauert.',
+        'Tippe die Orte nacheinander an, vom Nordpol bis zu deinem Zuhause. Dann los!',
+        'Du tippst die Orte in der Reihenfolge an, in der ihr fliegen sollt. Unten siehst du, wie lange die ganze Strecke dauert. Mein Tipp: Der nächste Ort ist nicht immer der schnellste Weg. Rechne lieber zwei Wege durch.',
+      ),
+      game('route', 'Die schnellste Route'),
       scene(
-        'Im Rentierstall ist es stockdunkel. Irgendwo schnarcht ganz leise ein Rentier. Fips tastet sich an der Wand entlang: „Hier ist der Schaltkasten! Aber die Schalter sind beschriftet wie ein Rätsel.“',
-        undefined,
-        [
-          { label: 'Lass mich mal ran.', reply: 'Fips hält dir die Laterne hin. „Vorsicht, {name}: Der Strom reicht nur für drei Versuche.“' },
-          {
-            label: 'Hast du keine Taschenlampe?',
-            reply: '„Doch, aber die Batterie ist leer“, sagt Fips kleinlaut. „Der Strom reicht nur für drei Versuche, {name}.“',
-          },
-        ],
+        'Der Schlitten hebt ab. Hoch über den Wolken knistert plötzlich das Funkgerät. Eine Nachricht kommt herein, aber sie ist verschlüsselt.',
       ),
-      game(
-        'circuit',
-        'Der Schaltkasten',
-        'Stelle die Schalter so, dass alle vier Lampen leuchten. Ob es klappt, siehst du erst, wenn du den Strom einschaltest.',
+      fipsExplains(
+        'Das ist Griesgrams Funkgerät! Alle Geräte am Nordpol haben dasselbe Schlüsselwort: STERN.',
+        'Unter jedem Buchstaben steht der Schlüsselbuchstabe. Schieb jeden zurück und lies, was da steht.',
+        'Jeder Buchstabe wurde um den Wert des Schlüsselbuchstabens darunter nach vorne geschoben, A zählt 0, B zählt 1 und so weiter. Du schiebst ihn um genauso viele Stellen zurück. Die Zahlenreihe hilft dir dabei. Mein Tipp: Mach es Buchstabe für Buchstabe, nicht im Kopf.',
+      ),
+      game('radio', 'Der Funkspruch'),
+      scene('Der Weihnachtsmann liest die Nachricht zweimal. Dann lächelt er leise und greift selbst zum Funkgerät.'),
+      scene(
+        'Griesgram, alter Brummbär. Hättest du doch einfach gefragt! Du bist herzlich eingeladen. Heute Nacht feierst du mit uns.',
+        SANTA,
+      ),
+      scene('Am anderen Ende ist es lange still. Dann ein Schniefen. „Wirklich? Ich … ich komme.“', GRIESGRAM),
+      scene(
+        'Doch vor euch türmt sich ein Schneesturm auf, schwarz und voller Blitze. Der Weihnachtsmann drückt dir die Zügel in die Hand. „Du lenkst, {name}. Ich vertraue dir.“',
+      ),
+      fipsExplains(
+        'Zwischen den Gewitterwolken gibt es immer eine Lücke. Da müssen wir durch!',
+        'Lenke den Schlitten mit dem Finger nach links und rechts durch die Lücken.',
+        'Der Schlitten fliegt von allein geradeaus. Du ziehst ihn mit dem Finger nach links oder rechts. Berührt er eine Wolke, versuchen wir es noch einmal. Mein Tipp: Schau schon auf die nächste Lücke, während du durch die jetzige fliegst. Du hast echt die Gabe für so etwas, {name}.',
+      ),
+      game('storm', 'Durch den Sturm'),
+      scene(
+        'Hinter dem Sturm wird der Himmel klar, und die Sterne funkeln. Neben dem Schlitten taucht ein zweiter auf, gezogen von einem alten Eisbären. Darauf sitzt Graf Griesgram, mit einer schiefen Weihnachtsmütze.',
       ),
       scene(
-        'Ein Brummen geht durch den Stall. Über den Boxen hängt die große Lichterkette, aber die Kugeln leuchten wild durcheinander. Die Rentiere schlafen erst tief und fest, wenn alle Kugeln aus sind. Nur ausgeschlafen fliegen sie.',
-        FIPS,
+        'Danke, dass ich dabei sein darf. Das hier lag in meiner Burg. Ich glaube, es gehört zu dir.',
+        GRIESGRAM,
       ),
-      game('lightsOut', 'Die Lichterkette', 'Ein Tipp schaltet eine Kugel und ihre direkten Nachbarn um. Schalte alle Kugeln aus.'),
-      scene(
-        'Psst, jetzt schlafen sie. Und jetzt wecken wir sie mit dem Glockenspiel. Rentiere sind wählerisch, {name}: Jeder Ton muss sitzen.',
-        FIPS,
-      ),
-      game('simon', 'Das Glockenspiel', 'Die Glocken klingen in einer Reihenfolge. Tippe sie genauso nach. Jede Runde kommt ein Ton dazu.'),
-      scene(
-        'Das älteste Rentier, Komet, öffnet als Erstes die Augen und schnaubt zufrieden. An seinem Halfter baumelt ein goldener Anhänger: die dritte Ziffer.',
-      ),
-    ],
-  },
-  {
-    id: 'abflug',
-    name: 'Abflug',
-    steps: [
-      scene(
-        'Die Rentiere stehen bereit, der Schlitten glänzt im Mondlicht. Aber auf der Rampe liegt noch der Geschenkestapel, und der muss Stück für Stück in den Schlitten.',
-        undefined,
-        [
-          {
-            label: 'Packen wir es an!',
-            reply: 'Fips krempelt die Ärmel hoch: „Immer nur ein Geschenk auf einmal, und nie ein großes auf ein kleines. Sonst zerdrückt es die Schleifen!“',
-          },
-          {
-            label: 'Wie viele sind das denn?',
-            reply: '„Fünf große Pakete“, seufzt Fips. „Immer nur eins auf einmal, und nie ein großes auf ein kleines.“',
-          },
-        ],
-      ),
-      game('hanoi', 'Der Geschenkestapel', 'Bringe den Stapel nach rechts. Immer nur ein Geschenk bewegen, nie ein großes auf ein kleines.'),
-      scene(
-        'Der Schlitten ist voll. Doch da sitzt plötzlich Kobold Knorz auf der Kufe und grinst frech. Er hält einen Teller mit 23 Plätzchen. „Das letzte Geschenk gebe ich nur her, wenn du mich beim Plätzchenspiel schlägst! Jeder nimmt 1 bis 4. Wer das letzte nehmen muss, verliert. Du fängst an, {name}.“',
-      ),
-      game('nim', 'Das Plätzchen-Duell', 'Nehmt abwechselnd 1 bis 4 Plätzchen. Wer das letzte nehmen muss, verliert.'),
-      scene(
-        'Knorz verschluckt sich fast an seinem Plätzchen. „Na gut, na gut!“ Er rückt das letzte Geschenk heraus. Daran hängt der vierte goldene Anhänger.',
-      ),
+      scene('Er legt dir einen goldenen Buchstaben in die Hand: {letter}.'),
     ],
   },
 ];
 
-/** Shown after the last station, before the code is revealed in full. */
+/** After the last act: the ending in two blocks, with the closing music. */
 export const EPILOGUE: readonly Scene[] = [
   {
-    text: 'Die Glocken läuten, der Schnee wirbelt auf, und der Schlitten hebt ab. Ganz vorne sitzt der Weihnachtsmann und winkt dir zu.',
+    speaker: SANTA,
+    text: '{name} … Dank dir konnten wir dieses Jahr Weihnachten retten. Alle haben ihre Geschenke bekommen und sind glücklich … nur noch ein besonderes Geschenk muss ich überbringen …',
   },
   {
-    speaker: 'Der Weihnachtsmann',
-    text: '{name}, ohne dich wäre Weihnachten heute ausgefallen! Das letzte Geschenk auf meiner Liste ist übrigens für dich.',
-  },
-  {
-    speaker: FIPS,
-    text: 'Die vier goldenen Anhänger gehören zusammen. Sie sind der Schlüssel zu deinem Geschenk, und das wartet ganz in deiner Nähe. Frohe Weihnachten, {name}!',
+    speaker: SANTA,
+    text: 'Dieses Geschenk ist für dich, {name}. Und du hast den Schlüssel, um es zu öffnen. Fröhliche Weihnachten, {name}!',
   },
 ];
