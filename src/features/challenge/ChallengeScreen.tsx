@@ -51,7 +51,7 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
   const cooldownMs = remainingCooldownMs(progress.door(doorNumber), { now, role }, CALENDAR_CONFIG.retryCooldownMs);
   const coolingDown = cooldownMs > 0 && phase !== 'won';
   const playing = !coolingDown && phase === 'playing';
-  useMusic(playing ? musicTrack(challenge.music) : 'calendar');
+  useMusic(playing ? musicTrack(challenge.music) : 'door');
 
   const handleCheckpoint = useCallback(
     (checkpoint: number) => progress.saveCheckpoint(doorNumber, checkpoint),

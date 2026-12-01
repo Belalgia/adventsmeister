@@ -28,6 +28,8 @@ import { QueensChallenge } from './queens/QueensChallenge.tsx';
 import { SimonChallenge } from './simon/SimonChallenge.tsx';
 import { SlidingPuzzleChallenge } from './slidingPuzzle/SlidingPuzzleChallenge.tsx';
 import { SLIDING_MAX_MOVES } from './slidingPuzzle/slidingLevel.ts';
+import { SnowCatchChallenge } from './snowCatch/SnowCatchChallenge.tsx';
+import { SNOW_CATCH_LEVEL } from './snowCatch/snowCatchLevel.ts';
 import { SokobanChallenge } from './sokoban/SokobanChallenge.tsx';
 import { SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { StarFlashChallenge } from './starFlash/StarFlashChallenge.tsx';
@@ -40,6 +42,13 @@ import { WordGuessChallenge } from './wordGuess/WordGuessChallenge.tsx';
  * so a challenge can be swapped by changing one id in src/content/doors.ts.
  */
 const CHALLENGES: readonly ChallengeDefinition[] = [
+  {
+    id: 'snowCatch',
+    title: 'Schneeflocken fangen',
+    howTo: 'Tippe die fallenden Schneeflocken an, bevor sie den Boden berühren.',
+    rule: `Fange ${SNOW_CATCH_LEVEL.target} Schneeflocken in ${SNOW_CATCH_LEVEL.durationMs / 1000} Sekunden.`,
+    Component: SnowCatchChallenge,
+  },
   {
     id: 'memory',
     title: 'Weihnachts-Memory',

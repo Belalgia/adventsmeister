@@ -47,8 +47,11 @@ export interface NonogramEntryKey extends EntryKeyBase {
 export type EntryKeyDefinition = TextEntryKey | ChoiceEntryKey | LampsEntryKey | NonogramEntryKey;
 
 export type Reward =
-  /** A clue of the door 24 nonogram: label "Z4" (row 4) or "S7" (column 7) and its text "Z4: 3 3". */
-  | { kind: 'fragment'; label: string; text: string }
+  /**
+   * Clues of the door 24 nonogram: labels such as "Z4" (row 4) or "S7" (column 7),
+   * and the text the player sees, one clue per line ("Z4: 3 3").
+   */
+  | { kind: 'fragment'; labels: readonly string[]; text: string }
   | { kind: 'padlockCode' };
 
 export interface DoorDefinition {

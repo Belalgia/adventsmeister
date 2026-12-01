@@ -7,34 +7,38 @@ Die Spalte „Thema“ ist nur für dich.
 
 | Tür | Thema | Eingangsschlüssel | Lösung | Challenge | Vorgabe | Fragment |
 |---:|---|---|---|---|---|---|
-| 1 | Fibonacci | 21, 34, 55, 89, ? | 144 | Weihnachts-Memory | höchstens 8 Fehlgriffe | Z4 |
-| 2 | gerade Zahlen | 2, 4, 6, 8, ? | 10 | Glockenspiel | kein falscher Ton | S7 |
-| 3 | Verdoppeln | 3, 6, 12, 24, ? | 48 | Kugeln ausschalten | höchstens 6 Züge | Z9 |
-| 4 | binäre Suche | Fragen für 1 bis 16 | 4 | Höher oder tiefer? | 7 Versuche | S2 |
-| 5 | Fangfrage | Monate mit 28 Tagen | 12 | Kugel-Code knacken | 10 Versuche | Z1 |
-| 6 | rückwärts | NEBEL rückwärts gelesen? | LEBEN | Das Haus vom Nikolaus | nicht festfahren | S10 |
-| 7 | Quadratzahlen | 1, 4, 9, 16, ? | 25 | Schiebepuzzle | höchstens 40 Züge | Z12 |
-| 8 | Buchstabenfolge | A, C, E, G, ? | I | Weihnachtswort | 6 Versuche | S5 |
-| 9 | Uhrzeit | 22 Uhr + 5 Stunden | 3 | Drei gewinnt | nicht verlieren | Z6 |
-| 10 | römische Zahlen | XII + XII | 24 / XXIV | Sterne zählen | keine falsche Antwort | S1 |
-| 11 | Binärzahlen | Lampen für 6 | 4 und 2 an | Lichterkette | 60 Sekunden | Z3 |
-| 12 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Das letzte Plätzchen | nicht verlieren | S8 |
-| 13 | Zweierpotenzen | 1, 2, 4, 8, 16, ? | 32 | Geschenketurm | höchstens 20 Züge | Z10 |
-| 14 | versteckte Zahl | WEIHNACHTSBAUM | 8 / ACHT | Geschenke schieben | höchstens 35 Schritte | S4 |
-| 15 | Sortieren | 7 3 9 1 aufsteigend | 1379 | Die Wichtel aus der dunklen Höhle | kein unsicherer Platz | Z7 |
-| 16 | Primzahlen | 23, 29, 31, 37, ? | 41 | Kugeln sortieren | genau 6 Tausche | S11 |
-| 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Das Geheimrad | höchstens 10 Drehungen | Z2 |
-| 18 | Aussagenlogik | wahr UND NICHT falsch | wahr | Sterne und Schneeflocken | 3 Minuten | S6 |
-| 19 | Dreieckszahlen | 1, 3, 6, 10, ? | 15 | Der Schaltkreis | 3 × Strom einschalten | Z11 |
-| 20 | Quersumme | Quersumme von 2026 | 10 | Bilderrätsel (10 × 10, Geschenk) | beim 3. Fehler vorbei | S3 |
-| 21 | Fangfrage | Schlitten und Glocke | 5 (Cent) | Glühwein abmessen | höchstens 8 Schritte | Z5 |
-| 22 | Kubikzahlen | 1, 8, 27, ? | 64 | Weihnachtsmützen (Queens 9 × 9) | 3 Minuten | S9 |
-| 23 | Fangfrage | Schneedecke | 23 | Die Brücke bei Nacht | 17 Brücken-Minuten, 3 Minuten | Z8 |
-| 24 | Nonogramm | das große Bild | Schloss | Heiligabend: Die Nacht des Schlittens | je Station eigene | Schlosscode |
+| 1 | Fangfrage | Rentier: Schwanz als Bein zählen? | 4 / vier | Schneeflocken fangen | 25 Flocken in 45 Sekunden | Z10 |
+| 2 | gerade Zahlen | 2, 4, 6, 8, ? | 10 | Glockenspiel | kein falscher Ton | S3 |
+| 3 | Verdoppeln | 3, 6, 12, 24, ? | 48 | Kugeln ausschalten | höchstens 6 Züge | Z17 |
+| 4 | binäre Suche | Fragen für 1 bis 16 | 4 | Höher oder tiefer? | 7 Versuche | S14 |
+| 5 | Fangfrage | Monate mit 28 Tagen | 12 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
+| 6 | rückwärts | NEBEL rückwärts gelesen? | LEBEN | Das Haus vom Nikolaus | nicht festfahren | Z13, S18 |
+| 7 | Quadratzahlen | 1, 4, 9, 16, ? | 25 | Schiebepuzzle | höchstens 40 Züge | Z2 |
+| 8 | Buchstabenfolge | A, C, E, G, ? | I | Weihnachtswort | 6 Versuche | S6 |
+| 9 | Uhrzeit | 22 Uhr + 5 Stunden | 3 | Drei gewinnt | nicht verlieren | Z19 |
+| 10 | römische Zahlen | XII + XII | 24 / XXIV | Sterne zählen | keine falsche Antwort | S11 |
+| 11 | Binärzahlen | Lampen für 6 | 4 und 2 an | Lichterkette | 60 Sekunden | Z8, S1 |
+| 12 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Das letzte Plätzchen | nicht verlieren | Z15, S16 |
+| 13 | Zweierpotenzen | 1, 2, 4, 8, 16, ? | 32 | Geschenketurm | höchstens 20 Züge | Z4, S7 |
+| 14 | versteckte Zahl | WEIHNACHTSBAUM | 8 / ACHT | Geschenke schieben | höchstens 35 Schritte | Z11, S20 |
+| 15 | Sortieren | 7 3 9 1 aufsteigend | 1379 | Die Wichtel aus der dunklen Höhle | kein unsicherer Platz | Z1, S13 |
+| 16 | Primzahlen | 23, 29, 31, 37, ? | 41 | Kugeln sortieren | genau 6 Tausche | Z18, S4 |
+| 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Das Geheimrad | höchstens 10 Drehungen | Z7, S10 |
+| 18 | Aussagenlogik | wahr UND NICHT falsch | wahr | Sterne und Schneeflocken | 3 Minuten | Z14, S2 |
+| 19 | Dreieckszahlen | 1, 3, 6, 10, ? | 15 | Der Schaltkreis | 3 × Strom einschalten | Z9, S17 |
+| 20 | Quersumme | Quersumme von 2026 | 10 | Bilderrätsel (10 × 10, Geschenk) | beim 3. Fehler vorbei | Z20, S8 |
+| 21 | Fangfrage | Schlitten und Glocke | 5 (Cent) | Glühwein abmessen | höchstens 8 Schritte | Z6, S15 |
+| 22 | Kubikzahlen | 1, 8, 27, ? | 64 | Weihnachtsmützen (Queens 9 × 9) | 3 Minuten | Z3, Z12, S5 |
+| 23 | Fangfrage | Schneedecke | 23 | Die Brücke bei Nacht | 17 Brücken-Minuten, 3 Minuten | Z16, S12, S19 |
+| 24 | Nonogramm | das große Bild | Weihnachtsbaum | Heiligabend: Die Nacht des Schlittens | je Station eigene | Schlosscode |
 
-Die Fragmente sind die Zeilen- (`Z`) und Spaltenhinweise (`S`) des 12 × 11-Nonogramms aus
-`src/content/finale.ts`. Ihr Text wird automatisch aus dem Bild berechnet. An Tür 24 erscheinen die
-Hinweise aller gelösten Türen von selbst neben ihrer Zeile oder Spalte (im Admin-Modus alle).
+Die Fragmente sind die 40 Zeilen- (`Z`) und Spaltenhinweise (`S`) des 20 × 20-Nonogramms
+(Weihnachtsbaum mit Stern) aus `src/content/finale.ts`. Ihr Text wird automatisch aus dem Bild berechnet.
+Leichte Türen geben 1 Hinweis, schwere 2, die Türen 22 und 23 je 3.
+
+Die Zuordnung Tür → Hinweise ist **fest** und durch einen Test abgesichert: Die Spielerin schreibt die
+Hinweise selbst auf, also muss jede Tür immer dieselben ausgeben, egal welches Rätsel sie enthält.
+Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und keine Anleitung.
 
 ## Lösungen der Challenges (zum Testen)
 

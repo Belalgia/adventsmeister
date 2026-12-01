@@ -11,8 +11,6 @@ import type { EntryKeyCallbacks } from './entryKeyProps.ts';
 
 interface NonogramKeyProps extends EntryKeyCallbacks {
   entryKey: NonogramEntryKey;
-  /** Clues earned so far, by label ("Z4" → "3 3"). Missing labels show as empty. */
-  earnedClues: ReadonlyMap<string, string>;
   notes: FinaleNotes;
   onNotesChange: (notes: FinaleNotes) => void;
 }
@@ -21,29 +19,16 @@ function toCellState(value: number | undefined): NonogramCellState {
   return value === 1 || value === 2 ? value : 0;
 }
 
-function ClueLabel({ label, clue, vertical }: { label: string; clue: string | undefined; vertical: boolean }) {
-  const numbers = clue?.split(' ') ?? [];
-  return (
-    <span className={`finale-clue ${vertical ? 'finale-clue--vertical' : ''}`}>
-      {vertical ? null : <span className="finale-clue__label">{label}</span>}
-      <span className={`finale-clue__value ${clue === undefined ? 'finale-clue__value--missing' : ''}`}>
-        {clue === undefined
-          ? '·'
-          : vertical
-            ? numbers.map((number, index) => <span key={index}>{number}</span>)
-            : clue}
-      </span>
-      {vertical ? <span className="finale-clue__label">{label}</span> : null}
-    </span>
-  );
+function AxisLabel({ label, vertical }: { label: string; vertical: boolean }) {
+  return <span className={`finale-axis ${vertical ? 'finale-axis--vertical' : ''}`}>{label}</span>;
 }
 
 /**
- * Door 24: the clues earned behind doors 1–23 appear next to their row or column by themselves.
- * There is no explanation on purpose: how to read the clues is part of the riddle.
- * The painting is saved as progress.
+ * Door 24: a 20 × 20 board that shows only the names of its rows (Z1–Z20) and columns (S1–S20).
+ * The player has written the fragments down herself behind doors 1–23 and has to work out on her own
+ * how they fit. There is no explanation on purpose. The painting is saved as progress.
  */
-export function NonogramKey({ entryKey, earnedClues, onCorrect, onWrong, locked, notes, onNotesChange }: NonogramKeyProps) {
+export function NonogramKey({ entryKey, onCorrect, onWrong, locked, notes, onNotesChange }: NonogramKeyProps) {
   const [answer, setAnswer] = useState('');
   const [wrong, setWrong] = useState(false);
   const { rowCount, columnCount } = entryKey;
@@ -77,14 +62,12 @@ export function NonogramKey({ entryKey, earnedClues, onCorrect, onWrong, locked,
         cells={cells}
         onToggle={toggleCell}
         disabled={locked}
-        rowLabels={Array.from({ length: rowCount }, (_, row) => {
-          const label = rowLabel(row);
-          return <ClueLabel key={label} label={label} clue={earnedClues.get(label)} vertical={false} />;
-        })}
-        columnLabels={Array.from({ length: columnCount }, (_, column) => {
-          const label = columnLabel(column);
-          return <ClueLabel key={label} label={label} clue={earnedClues.get(label)} vertical />;
-        })}
+        rowLabels={Array.from({ length: rowCount }, (_, row) => (
+          <AxisLabel key={row} label={rowLabel(row)} vertical={false} />
+        ))}
+        columnLabels={Array.from({ length: columnCount }, (_, column) => (
+          <AxisLabel key={column} label={columnLabel(column)} vertical />
+        ))}
       />
       <form className="entry-key__form" onSubmit={handleSubmit}>
         <label htmlFor="finale-answer" className="entry-key__label">

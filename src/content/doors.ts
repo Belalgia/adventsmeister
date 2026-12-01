@@ -1,33 +1,40 @@
 import type { DoorDefinition } from '../domain/types.ts';
-import { FINALE_ANSWERS, FINALE_CLUES, FINALE_COLUMNS, FINALE_ROWS, fragment } from './finale.ts';
+import { FINALE_ANSWERS, FINALE_COLUMNS, FINALE_ROWS, fragments } from './finale.ts';
 
 /**
  * The 24 doors. To exchange a riddle or a challenge, edit only this file:
  * - entryKey: the brain teaser on the door (kinds: text, choice, lamps, nonogram).
  *   No titles: the player finds out on her own what a riddle is about.
  * - challengeId: any id from src/challenges/registry.ts
- * - reward: the fragment label (rows Z1–Z12, columns S1–S11) or the padlock code for door 24
+ * - reward: the nonogram clues behind the door (rows Z1–Z20, columns S1–S20) or the padlock code for door 24.
+ *   This mapping is FIXED: the player writes the clues down, so a door must always hand out the same ones,
+ *   whatever riddle or game it holds. Easy doors give 1 clue, ★★★ and ★★★★ doors 2, doors 22 and 23 give 3.
  *
  * Doors are identified by their number. Changing content never affects saved progress.
  */
 export const DOORS: readonly DoorDefinition[] = [
   {
     number: 1,
-    entryKey: { kind: 'text', prompt: '21, 34, 55, 89, ?', acceptedAnswers: ['144'], inputMode: 'numeric' },
-    challengeId: 'memory',
-    reward: fragment('Z4'),
+    entryKey: {
+      kind: 'text',
+      prompt: 'Ein Rentier hat 4 Beine. Wie viele Beine hat es, wenn man seinen Schwanz auch als Bein zählt?',
+      acceptedAnswers: ['4', 'vier'],
+      inputMode: 'numeric',
+    },
+    challengeId: 'snowCatch',
+    reward: fragments('Z10'),
   },
   {
     number: 2,
     entryKey: { kind: 'text', prompt: '2, 4, 6, 8, ?', acceptedAnswers: ['10'], inputMode: 'numeric' },
     challengeId: 'simon',
-    reward: fragment('S7'),
+    reward: fragments('S3'),
   },
   {
     number: 3,
     entryKey: { kind: 'text', prompt: '3, 6, 12, 24, ?', acceptedAnswers: ['48'], inputMode: 'numeric' },
     challengeId: 'lightsOut',
-    reward: fragment('Z9'),
+    reward: fragments('Z17'),
   },
   {
     number: 4,
@@ -38,43 +45,43 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'numeric',
     },
     challengeId: 'higherLower',
-    reward: fragment('S2'),
+    reward: fragments('S14'),
   },
   {
     number: 5,
     entryKey: { kind: 'text', prompt: 'Wie viele Monate haben 28 Tage?', acceptedAnswers: ['12', 'zwölf', 'alle'], inputMode: 'numeric' },
     challengeId: 'mastermind',
-    reward: fragment('Z1'),
+    reward: fragments('Z5', 'S9'),
   },
   {
     number: 6,
     entryKey: { kind: 'text', prompt: 'NEBEL rückwärts gelesen?', acceptedAnswers: ['LEBEN'], inputMode: 'text' },
     challengeId: 'nikolausHouse',
-    reward: fragment('S10'),
+    reward: fragments('Z13', 'S18'),
   },
   {
     number: 7,
     entryKey: { kind: 'text', prompt: '1, 4, 9, 16, ?', acceptedAnswers: ['25'], inputMode: 'numeric' },
     challengeId: 'slidingPuzzle',
-    reward: fragment('Z12'),
+    reward: fragments('Z2'),
   },
   {
     number: 8,
     entryKey: { kind: 'text', prompt: 'A, C, E, G, ?', acceptedAnswers: ['I'], inputMode: 'text' },
     challengeId: 'wordGuess',
-    reward: fragment('S5'),
+    reward: fragments('S6'),
   },
   {
     number: 9,
     entryKey: { kind: 'text', prompt: '22 Uhr + 5 Stunden = ? Uhr', acceptedAnswers: ['3', '03', '3 uhr'], inputMode: 'numeric' },
     challengeId: 'ticTacToe',
-    reward: fragment('Z6'),
+    reward: fragments('Z19'),
   },
   {
     number: 10,
     entryKey: { kind: 'text', prompt: 'XII + XII = ?', acceptedAnswers: ['24', 'XXIV'], inputMode: 'text' },
     challengeId: 'starFlash',
-    reward: fragment('S1'),
+    reward: fragments('S11'),
   },
   {
     number: 11,
@@ -85,7 +92,7 @@ export const DOORS: readonly DoorDefinition[] = [
       target: 6,
     },
     challengeId: 'lightChain',
-    reward: fragment('Z3'),
+    reward: fragments('Z8', 'S1'),
   },
   {
     number: 12,
@@ -96,13 +103,13 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'numeric',
     },
     challengeId: 'nim',
-    reward: fragment('S8'),
+    reward: fragments('Z15', 'S16'),
   },
   {
     number: 13,
     entryKey: { kind: 'text', prompt: '1, 2, 4, 8, 16, ?', acceptedAnswers: ['32'], inputMode: 'numeric' },
     challengeId: 'hanoi',
-    reward: fragment('Z10'),
+    reward: fragments('Z4', 'S7'),
   },
   {
     number: 14,
@@ -113,19 +120,19 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'text',
     },
     challengeId: 'sokoban',
-    reward: fragment('S4'),
+    reward: fragments('Z11', 'S20'),
   },
   {
     number: 15,
     entryKey: { kind: 'text', prompt: '7 3 9 1 aufsteigend sortiert?', acceptedAnswers: ['1379', '1 3 7 9', '1,3,7,9'], inputMode: 'numeric' },
     challengeId: 'caveHats',
-    reward: fragment('Z7'),
+    reward: fragments('Z1', 'S13'),
   },
   {
     number: 16,
     entryKey: { kind: 'text', prompt: '23, 29, 31, 37, ?', acceptedAnswers: ['41'], inputMode: 'numeric' },
     challengeId: 'ballSort',
-    reward: fragment('S11'),
+    reward: fragments('Z18', 'S4'),
   },
   {
     number: 17,
@@ -136,7 +143,7 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'text',
     },
     challengeId: 'caesarWheel',
-    reward: fragment('Z2'),
+    reward: fragments('Z7', 'S10'),
   },
   {
     number: 18,
@@ -147,19 +154,19 @@ export const DOORS: readonly DoorDefinition[] = [
       correctOption: 'wahr',
     },
     challengeId: 'takuzu',
-    reward: fragment('S6'),
+    reward: fragments('Z14', 'S2'),
   },
   {
     number: 19,
     entryKey: { kind: 'text', prompt: '1, 3, 6, 10, ?', acceptedAnswers: ['15'], inputMode: 'numeric' },
     challengeId: 'circuit',
-    reward: fragment('Z11'),
+    reward: fragments('Z9', 'S17'),
   },
   {
     number: 20,
     entryKey: { kind: 'text', prompt: 'Quersumme von 2026?', acceptedAnswers: ['10'], inputMode: 'numeric' },
     challengeId: 'miniNonogram',
-    reward: fragment('S3'),
+    reward: fragments('Z20', 'S8'),
   },
   {
     number: 21,
@@ -170,13 +177,13 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'numeric',
     },
     challengeId: 'jugs',
-    reward: fragment('Z5'),
+    reward: fragments('Z6', 'S15'),
   },
   {
     number: 22,
     entryKey: { kind: 'text', prompt: '1, 8, 27, ?', acceptedAnswers: ['64'], inputMode: 'numeric' },
     challengeId: 'queens',
-    reward: fragment('S9'),
+    reward: fragments('Z3', 'Z12', 'S5'),
   },
   {
     number: 23,
@@ -187,7 +194,7 @@ export const DOORS: readonly DoorDefinition[] = [
       inputMode: 'numeric',
     },
     challengeId: 'bridge',
-    reward: fragment('Z8'),
+    reward: fragments('Z16', 'S12', 'S19'),
   },
   {
     number: 24,
@@ -209,18 +216,4 @@ export function getDoor(number: number): DoorDefinition {
     throw new Error(`Door ${number} does not exist.`);
   }
   return door;
-}
-
-/**
- * The nonogram clues the player has earned so far: label → clue (e.g. "Z4" → "3 3").
- * Door 24 shows exactly these next to its rows and columns; the others stay empty.
- */
-export function earnedClues(isChallengeSolved: (doorNumber: number) => boolean): Map<string, string> {
-  const earned = new Map<string, string>();
-  DOORS.forEach((door) => {
-    if (door.reward.kind === 'fragment' && isChallengeSolved(door.number)) {
-      earned.set(door.reward.label, FINALE_CLUES.get(door.reward.label) ?? '');
-    }
-  });
-  return earned;
 }

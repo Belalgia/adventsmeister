@@ -7,15 +7,17 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  *
  * Only melodies in the public domain are used (composers died long ago, melodies are traditional),
  * and the sound is generated here, so there is no recording whose rights could matter:
+ * - "Morgen kommt der Weihnachtsmann" (Hoffmann von Fallersleben 1835, French folk melody of the 18th century)
  * - "Stille Nacht" (Franz Xaver Gruber, 1818)
  * - "Jingle Bells" (James Lord Pierpont, 1857)
  * - "We Wish You a Merry Christmas" (traditional English carol)
  *
  * Exactly one track plays at a time. Screens request a track with `useMusic`; the mute switch
- * stops and restarts it.
+ * stops and restarts it. Music plays only while the app is visible: it stops when the app goes
+ * to the background or the screen locks, and comes back when the app is opened again.
  */
 
-export type MusicTrack = 'calendar' | 'challenge' | 'adventure';
+export type MusicTrack = 'calendar' | 'door' | 'challenge' | 'adventure';
 
 /** A note name like "G5" (or null for a rest) and its length in steps. */
 type Step = readonly [note: string | null, steps: number];
@@ -42,7 +44,22 @@ export function noteFrequency(note: string): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-/** 6/8, one step = one eighth note. */
+/** Start screen: brisk and cheerful. 4/4, one step = one eighth note. */
+const MORGEN_KOMMT: Melody = {
+  stepSeconds: 0.15,
+  gain: 0.04,
+  steps: [
+    ['C5', 2], ['C5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['A5', 2], ['G5', 4],
+    ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 2], ['D5', 2], ['C5', 4],
+    ['G5', 2], ['G5', 2], ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 4],
+    ['G5', 2], ['G5', 2], ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 4],
+    ['C5', 2], ['C5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['A5', 2], ['G5', 4],
+    ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 2], ['D5', 2], ['C5', 4],
+    [null, 8],
+  ],
+};
+
+/** Inside a door, while the entry key is open: calm. 6/8, one step = one eighth note. */
 const SILENT_NIGHT: Melody = {
   stepSeconds: 0.32,
   gain: 0.045,
@@ -107,7 +124,8 @@ const WE_WISH_YOU: Melody = {
 };
 
 const MELODIES: Record<MusicTrack, Melody> = {
-  calendar: SILENT_NIGHT,
+  calendar: MORGEN_KOMMT,
+  door: SILENT_NIGHT,
   challenge: JINGLE_BELLS,
   adventure: WE_WISH_YOU,
 };
@@ -176,8 +194,12 @@ function startPlayback(track: MusicTrack): void {
 }
 
 /** Brings the actual playback in line with the requested track and the mute switch. */
+function isAppVisible(): boolean {
+  return typeof document === 'undefined' || document.visibilityState !== 'hidden';
+}
+
 function reconcile(): void {
-  const wanted = isSoundEnabled() ? requested : null;
+  const wanted = isSoundEnabled() && isAppVisible() ? requested : null;
   if (playback?.track === wanted) {
     return;
   }
@@ -197,6 +219,9 @@ export function requestMusic(track: MusicTrack | null): void {
 }
 
 subscribeSoundSetting(reconcile);
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', reconcile);
+}
 
 /**
  * Plays `track` while the calling screen is shown (null = silence).

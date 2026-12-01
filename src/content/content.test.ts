@@ -4,7 +4,7 @@ import { lampsFor, lampValue } from '../core/binary/binary.ts';
 import { cluesOf, countSolutions, gridFromPattern } from '../core/nonogram/nonogram.ts';
 import { DOOR_ORDER, doorColor } from './calendarLayout.ts';
 import { caesarShift } from '../core/cipher/caesar.ts';
-import { DOORS, earnedClues } from './doors.ts';
+import { DOORS } from './doors.ts';
 import { FINALE_CLUES, FINALE_PATTERN } from './finale.ts';
 
 describe('door content', () => {
@@ -19,30 +19,32 @@ describe('door content', () => {
     expect(allChallengeIds()).toEqual(expect.arrayContaining(ids));
   });
 
-  it('hands out all 23 finale fragments exactly once, and the padlock code behind door 24', () => {
-    const labels = DOORS.flatMap((door) => (door.reward.kind === 'fragment' ? [door.reward.label] : []));
-    expect(labels).toHaveLength(23);
+  it('hands out all 40 nonogram clues exactly once, and the padlock code behind door 24', () => {
+    const labels = DOORS.flatMap((door) => (door.reward.kind === 'fragment' ? [...door.reward.labels] : []));
+    expect(labels).toHaveLength(40);
     expect(new Set(labels)).toEqual(new Set(FINALE_CLUES.keys()));
     DOORS.forEach((door) => {
       if (door.reward.kind === 'fragment') {
-        expect(door.reward.text).toBe(`${door.reward.label}: ${FINALE_CLUES.get(door.reward.label) ?? ''}`);
+        const expected = door.reward.labels.map((label) => `${label}: ${FINALE_CLUES.get(label) ?? ''}`).join('\n');
+        expect(door.reward.text).toBe(expected);
       }
     });
     expect(DOORS[23]?.reward).toEqual({ kind: 'padlockCode' });
   });
 
-  it('fills in the clues of door 24 for solved doors only', () => {
-    expect(earnedClues(() => false).size).toBe(0);
-    expect(earnedClues(() => true).size).toBe(23);
-    const onlyDoorOne = earnedClues((number) => number === 1);
-    expect([...onlyDoorOne.keys()]).toEqual(['Z4']);
-    expect(onlyDoorOne.get('Z4')).toBe(FINALE_CLUES.get('Z4'));
+  it('keeps the fixed fragment mapping of plan v2 (players write these down, it must never change)', () => {
+    const mapping = Object.fromEntries(
+      DOORS.flatMap((door) => (door.reward.kind === 'fragment' ? [[door.number, door.reward.labels.join(' ')]] : [])),
+    );
+    expect(mapping).toEqual({
+      1: 'Z10', 2: 'S3', 3: 'Z17', 4: 'S14', 5: 'Z5 S9', 6: 'Z13 S18', 7: 'Z2', 8: 'S6', 9: 'Z19', 10: 'S11',
+      11: 'Z8 S1', 12: 'Z15 S16', 13: 'Z4 S7', 14: 'Z11 S20', 15: 'Z1 S13', 16: 'Z18 S4', 17: 'Z7 S10',
+      18: 'Z14 S2', 19: 'Z9 S17', 20: 'Z20 S8', 21: 'Z6 S15', 22: 'Z3 Z12 S5', 23: 'Z16 S12 S19',
+    });
   });
 
   it('keeps the validated entry keys', () => {
     const prompts = DOORS.map((door) => door.entryKey.prompt);
-    expect(prompts[0]).toBe('21, 34, 55, 89, ?');
-    expect(prompts[15]).toBe('23, 29, 31, 37, ?');
     expect(prompts[16]).toBe('Das Wort geht hier einen Schritt zu weit: AJNUTUFSO');
     expect(caesarShift('ZIMTSTERN', 1)).toBe('AJNUTUFSO');
   });
@@ -75,22 +77,24 @@ describe('door content', () => {
       const key = DOORS[number - 1]?.entryKey;
       return key && (key.kind === 'text' || key.kind === 'nonogram') ? key.acceptedAnswers : [];
     };
-    expect(matchesAnyAnswer('144', answerOf(1))).toBe(true);
+    expect(matchesAnyAnswer('4', answerOf(1))).toBe(true);
+    expect(matchesAnyAnswer('vier', answerOf(1))).toBe(true);
+    expect(matchesAnyAnswer('5', answerOf(1))).toBe(false);
     expect(matchesAnyAnswer('41', answerOf(16))).toBe(true);
     expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
     expect(matchesAnyAnswer('4', answerOf(4))).toBe(true);
     expect(matchesAnyAnswer('Leben', answerOf(6))).toBe(true);
     expect(matchesAnyAnswer('xxiv', answerOf(10))).toBe(true);
     expect(matchesAnyAnswer('0,05', answerOf(21))).toBe(true);
-    expect(matchesAnyAnswer('Vorhängeschloss', answerOf(24))).toBe(true);
-    expect(matchesAnyAnswer('Baum', answerOf(24))).toBe(false);
+    expect(matchesAnyAnswer('Weihnachtsbaum', answerOf(24))).toBe(true);
+    expect(matchesAnyAnswer('Tannenbaum', answerOf(24))).toBe(false);
   });
 });
 
 describe('finale nonogram', () => {
-  it('is a 12 × 11 picture with exactly one solution', () => {
-    expect(FINALE_PATTERN).toHaveLength(12);
-    FINALE_PATTERN.forEach((row) => expect(row).toHaveLength(11));
+  it('is a 20 × 20 picture with exactly one solution', () => {
+    expect(FINALE_PATTERN).toHaveLength(20);
+    FINALE_PATTERN.forEach((row) => expect(row).toHaveLength(20));
     expect(countSolutions(cluesOf(gridFromPattern(FINALE_PATTERN)))).toBe(1);
   });
 });

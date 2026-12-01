@@ -11,18 +11,10 @@ interface EntryKeyPanelProps extends EntryKeyCallbacks {
   entryKey: EntryKeyDefinition;
   finaleNotes: FinaleNotes;
   onFinaleNotesChange: (notes: FinaleNotes) => void;
-  /** Nonogram clues earned so far (door 24 only). */
-  earnedClues: ReadonlyMap<string, string>;
 }
 
 /** Riddle plaque plus the matching input, chosen by the kind of entry key. */
-export function EntryKeyPanel({
-  entryKey,
-  finaleNotes,
-  onFinaleNotesChange,
-  earnedClues,
-  ...callbacks
-}: EntryKeyPanelProps) {
+export function EntryKeyPanel({ entryKey, finaleNotes, onFinaleNotesChange, ...callbacks }: EntryKeyPanelProps) {
   return (
     <div className="entry-key">
       <div className="entry-key__plaque">
@@ -36,7 +28,6 @@ export function EntryKeyPanel({
       {entryKey.kind === 'nonogram' ? (
         <NonogramKey
           entryKey={entryKey}
-          earnedClues={earnedClues}
           notes={finaleNotes}
           onNotesChange={onFinaleNotesChange}
           {...callbacks}

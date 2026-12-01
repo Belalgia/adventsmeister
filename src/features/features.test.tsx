@@ -65,7 +65,7 @@ const TEST_DOOR: DoorDefinition = {
   number: 1,
   entryKey: { kind: 'text', prompt: '21, 34, 55, 89, ?', acceptedAnswers: ['144'], inputMode: 'numeric' },
   challengeId: 'memory',
-  reward: { kind: 'fragment', label: 'Z4', text: 'Z4: 1 1' },
+  reward: { kind: 'fragment', labels: ['Z4'], text: 'Z4: 1 1' },
 };
 
 const SESSION = { role: 'user' as const, payload: TEST_PAYLOAD };
@@ -225,7 +225,7 @@ describe('DoorScreen with real progress', () => {
       ...TEST_DOOR,
       number: 19,
       challengeId: 'circuit',
-      reward: { kind: 'fragment', label: 'Z11', text: 'Z11: 11' },
+      reward: { kind: 'fragment', labels: ['Z11'], text: 'Z11: 11' },
     };
 
     function Harness() {
@@ -272,12 +272,11 @@ describe('door 24 adventure', () => {
 });
 
 describe('door 24 nonogram', () => {
-  it('shows earned clues by itself and leaves the others empty', async () => {
+  it('names rows and columns only and leaves the clues to the player', async () => {
     const { NonogramKey } = await import('./door/entryKeys/NonogramKey.tsx');
     render(
       <NonogramKey
-        entryKey={{ kind: 'nonogram', prompt: 'Das große Bild', rowCount: 12, columnCount: 11, acceptedAnswers: ['Schloss'] }}
-        earnedClues={new Map([['Z4', '1 1']])}
+        entryKey={{ kind: 'nonogram', prompt: 'Das große Bild', rowCount: 20, columnCount: 20, acceptedAnswers: ['Weihnachtsbaum'] }}
         notes={{ cells: [] }}
         onNotesChange={vi.fn()}
         onCorrect={vi.fn()}
@@ -285,7 +284,9 @@ describe('door 24 nonogram', () => {
         locked={false}
       />,
     );
-    expect(screen.getByText('1 1')).toBeInTheDocument();
+    expect(screen.getByText('Z20')).toBeInTheDocument();
+    expect(screen.getByText('S20')).toBeInTheDocument();
+    expect(screen.queryByText('2 4 2')).not.toBeInTheDocument();
     expect(screen.queryAllByRole('textbox')).toHaveLength(1);
   });
 });

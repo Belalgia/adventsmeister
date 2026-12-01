@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { UnlockedVault } from '../../core/crypto/secretVault.ts';
 import { getChallenge } from '../../challenges/registry.ts';
 import { doorColor } from '../../content/calendarLayout.ts';
-import { earnedClues } from '../../content/doors.ts';
 import type { DoorDefinition } from '../../domain/types.ts';
 import { useMusic } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
@@ -58,7 +57,7 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   // The challenge screen chooses its own music; everything else on the door keeps the calendar tune.
-  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'calendar');
+  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'door');
 
   function handleCorrect() {
     playSound('unlock');
@@ -87,7 +86,7 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
           <span className="door-solved__number serif">{door.number}</span>
           <span className="door-solved__status">Gelöst · {challenge.title}</span>
           <span className="door-solved__label">
-            {reward.isPadlockCode ? 'Der Code für dein Zahlenschloss' : 'Dein Fragment'}
+            {reward.isPadlockCode ? 'Der Code für dein Zahlenschloss' : 'Deine Fragmente'}
           </span>
           <RewardValue value={reward.value} />
         </section>
@@ -136,8 +135,6 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
             locked={opening !== 'closed'}
             finaleNotes={progress.state.finaleNotes}
             onFinaleNotesChange={progress.saveFinaleNotes}
-            // The admin sees every clue, so door 24 can be tested without solving 23 doors first.
-            earnedClues={earnedClues((number) => session.role === 'admin' || progress.door(number).challengeSolved)}
           />
         </section>
       </div>
