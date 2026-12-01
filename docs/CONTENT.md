@@ -26,7 +26,7 @@ Die Spalte „Thema“ ist nur für dich.
 | 17 | Caesar +1 | Das Wort geht hier eindeutig einen Schritt zu weit: AJNUTUFSO | ZIMTSTERN | Kakao für alle (Rohre drehen) | 18 Drehungen (14 nötig) | Z7, S10 |
 | 18 | Binärzahl | 8 Lampen ohne Zahlen selbst anschalten: binäres Alter | Lampen 3 und 5 an (40) | Kodieren (Lauflängen-Code) | 7 Zeilen, 2 Fehler | Z14, S2 |
 | 19 | Pfeilfolge | Start C3, → → ↑ ↑ ← ↓ ← ← | B2 | Eis-Rutsch-Labyrinth | 12 Züge (9 nötig) | Z9, S17 |
-| 20 | römische Zahlen | XIV + IX − VII | 16 / XVI | Rentiersprung (Springertour 5 × 5) | 12-mal zurücknehmen | Z20, S8 |
+| 20 | römische Zahlen | XIV + IX − VII | 16 / XVI | Rentiersprung (Springertour 5 × 5) | 4 Minuten, Zurücknehmen frei | Z20, S8 |
 | 21 | Waage | 🎁 = 🔔🔔🔔, 🔔🔔 = ⭐⭐⭐⭐ | 6 | Sterne und Schneeflocken (Takuzu) | 3 Minuten | Z6, S15 |
 | 22 | Fangfrage | Schlitten und Glocke | 5 (Cent) | Weihnachtsmützen (Queens 9 × 9, helle Farben) | 3 Minuten | Z3, Z12, S5 |
 | 23 | Gleichungssystem | 🎄 🔔 ⭐, Punkt vor Strich | 30 | Der Weihnachtskrimi (Wahrheitstafel) | 8 Minuten, 3-mal prüfen, 1 Anklage | Z16, S12, S19 |

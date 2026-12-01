@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Countdown } from '../shared/Countdown.tsx';
+import { useCountdown } from '../shared/useCountdown.ts';
 import '../shared/challenge.css';
 import './knightTour.css';
 import { KNIGHT_TOUR_LEVEL as LEVEL } from './knightTourLevel.ts';
@@ -10,22 +12,18 @@ import { nextJumps, sameSquare, type Square } from './knightTourLogic.ts';
 /** Jump with the knight (here: a reindeer) onto every field exactly once. */
 export function KnightTourChallenge({ onSolved, onFailed }: ChallengeProps) {
   const [tour, setTour] = useState<Square[]>([LEVEL.start]);
-  const [undos, setUndos] = useState(0);
   const options = nextJumps(LEVEL.size, tour);
   const won = tour.length === LEVEL.size * LEVEL.size;
   const stuck = !won && options.length === 0;
-  const lost = stuck && undos >= LEVEL.maxUndos;
+  const remainingMs = useCountdown(LEVEL.timeLimitMs, onFailed, !won);
 
   useEffect(() => {
     if (won) {
       const timer = window.setTimeout(onSolved, 600);
       return () => window.clearTimeout(timer);
     }
-    if (lost) {
-      onFailed();
-    }
     return undefined;
-  }, [won, lost, onSolved, onFailed]);
+  }, [won, onSolved]);
 
   function jump(square: Square) {
     if (won || !options.some((option) => sameSquare(option, square))) {
@@ -36,12 +34,19 @@ export function KnightTourChallenge({ onSolved, onFailed }: ChallengeProps) {
   }
 
   function undo() {
-    if (tour.length <= 1 || undos >= LEVEL.maxUndos) {
+    if (won || tour.length <= 1) {
       return;
     }
     playSound('wrongKey');
     setTour(tour.slice(0, -1));
-    setUndos(undos + 1);
+  }
+
+  function restart() {
+    if (won) {
+      return;
+    }
+    playSound('wrongKey');
+    setTour([LEVEL.start]);
   }
 
   const end = tour[tour.length - 1];
@@ -52,9 +57,7 @@ export function KnightTourChallenge({ onSolved, onFailed }: ChallengeProps) {
         <span>
           Felder: {tour.length} / {LEVEL.size * LEVEL.size}
         </span>
-        <span>
-          Zurück: {undos} / {LEVEL.maxUndos}
-        </span>
+        <Countdown remainingMs={remainingMs} />
       </div>
       <div className="knight-board challenge-board" style={{
           gridTemplateColumns: `repeat(${LEVEL.size}, minmax(0, 1fr))`,
@@ -84,10 +87,15 @@ export function KnightTourChallenge({ onSolved, onFailed }: ChallengeProps) {
           );
         })}
       </div>
-      <p className="knight-hint">{stuck ? 'Kein Sprung mehr möglich. Nimm Sprünge zurück.' : 'Springe auf ein leuchtendes Feld.'}</p>
+      <p className="knight-hint">
+        {stuck ? 'Kein Sprung mehr möglich. Nimm Sprünge zurück oder fang neu an.' : 'Springe auf ein leuchtendes Feld.'}
+      </p>
       <div className="challenge-actions">
-        <Button variant="secondary" onClick={undo} disabled={tour.length <= 1 || undos >= LEVEL.maxUndos}>
+        <Button variant="secondary" onClick={undo} disabled={won || tour.length <= 1}>
           Sprung zurücknehmen
+        </Button>
+        <Button variant="secondary" onClick={restart} disabled={won || tour.length <= 1}>
+          Neu anfangen
         </Button>
       </div>
     </div>

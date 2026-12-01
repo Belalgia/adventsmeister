@@ -186,10 +186,11 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'knightTour',
+    timed: true,
     title: 'Rentiersprung',
     howTo:
       'Das Rentier springt wie ein Springer beim Schach: zwei Felder geradeaus und eins zur Seite. Es soll jedes Feld genau einmal betreten.',
-    rule: `Alle ${KNIGHT_TOUR_LEVEL.size * KNIGHT_TOUR_LEVEL.size} Felder. Du darfst höchstens ${KNIGHT_TOUR_LEVEL.maxUndos}-mal einen Sprung zurücknehmen.`,
+    rule: `Alle ${KNIGHT_TOUR_LEVEL.size * KNIGHT_TOUR_LEVEL.size} Felder in ${KNIGHT_TOUR_LEVEL.timeLimitMs / 60_000} Minuten. Zurücknehmen und Neuanfangen sind erlaubt.`,
     Component: KnightTourChallenge,
   },
   {
