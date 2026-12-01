@@ -177,7 +177,9 @@ describe('adventure story', () => {
       expect(text.toLowerCase()).not.toMatch(/zahlenschloss|ziffer|zahlencode/);
     });
     expect(personalize('Hallo {name}, {letter}!', 'Testname', 'G')).toBe('Hallo Testname, G!');
-    expect(EPILOGUE.map((scene) => scene.text).join(' ')).toContain('du hast den Schlüssel, um es zu öffnen');
+    const ending = EPILOGUE.map((scene) => scene.text).join(' ');
+    expect(ending).toContain('Gabe ist der Schlüssel zu deinem Geschenk');
+    expect(ending).toContain('bei dir zu Hause');
   });
 });
 

@@ -240,7 +240,7 @@ export const ACTS: readonly Act[] = [
   },
 ];
 
-/** After the last act: the ending in two blocks, with the closing music. */
+/** After the last act: the ending in three blocks, with the closing music. */
 export const EPILOGUE: readonly Scene[] = [
   {
     speaker: SANTA,
@@ -248,6 +248,10 @@ export const EPILOGUE: readonly Scene[] = [
   },
   {
     speaker: SANTA,
-    text: 'Dieses Geschenk ist für dich, {name}. Und du hast den Schlüssel, um es zu öffnen. Fröhliche Weihnachten, {name}!',
+    text: 'Dieses Geschenk ist für dich, {name}. Weißt du noch, was ich dir in der Werkstatt gesagt habe? Du hast die Gabe, die richtigen Dinge zu finden. Heute Nacht hast du sie vier Mal bewiesen.',
+  },
+  {
+    speaker: SANTA,
+    text: 'Genau diese Gabe ist der Schlüssel zu deinem Geschenk. Suchen musst du nicht mehr weit: Es wartet schon bei dir zu Hause. Fröhliche Weihnachten, {name}!',
   },
 ];

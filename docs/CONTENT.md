@@ -95,7 +95,7 @@ Der Schlosscode darf deshalb nur die Ziffern 1 bis 9 enthalten (`npm run vault` 
 | | Der Funkspruch (Vigenère, Schlüssel STERN, 3 Versuche) | LADET MICH EIN |
 | | Durch den Sturm (11 Lücken, 3 Versuche) | immer zur Mitte der nächsten Lücke lenken |
 
-Ende: zwei Textblöcke des Weihnachtsmanns, dazu einmalig „Joy to the World“. Danach zeigt der Dialog die
+Ende: drei Textblöcke des Weihnachtsmanns („Genau diese Gabe ist der Schlüssel zu deinem Geschenk … Es wartet schon bei dir zu Hause“), dazu einmalig „Joy to the World“. Danach zeigt der Dialog die
 vier goldenen Buchstaben, keine Ziffern.
 
 Die Figuren sprechen die Beschenkte mit Namen an. Der Name kommt zur Laufzeit aus dem verschlüsselten

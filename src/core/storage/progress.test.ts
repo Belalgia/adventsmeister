@@ -154,3 +154,31 @@ describe('progress repository', () => {
     expect(() => repository.save(emptyProgress())).not.toThrow();
   });
 });
+
+describe('session cache', () => {
+  const session = { role: 'user' as const, payload: { recipientName: 'Testname', padlockCode: '7125' } };
+
+  function memoryStorage() {
+    const data = new Map<string, string>();
+    return {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        data.set(key, value);
+      },
+    };
+  }
+
+  it('keeps the session for the same vault', async () => {
+    const { loadSession, saveSession } = await import('../../state/session.ts');
+    const storage = memoryStorage();
+    saveSession(session, storage, 'vault-a');
+    expect(loadSession(storage, 'vault-a')).toEqual(session);
+  });
+
+  it('forgets a session from an older vault, so new secrets are read again', async () => {
+    const { loadSession, saveSession } = await import('../../state/session.ts');
+    const storage = memoryStorage();
+    saveSession(session, storage, 'vault-a');
+    expect(loadSession(storage, 'vault-b')).toBeNull();
+  });
+});
