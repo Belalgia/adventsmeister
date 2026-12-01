@@ -58,7 +58,8 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   // The challenge screen chooses its own music; everything else on the door keeps the calendar tune.
-  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'door');
+  // In front of the door it is still the same place as the calendar: the same music, only softer.
+  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'calendar-quiet');
 
   function handleCorrect() {
     playSound('unlock');

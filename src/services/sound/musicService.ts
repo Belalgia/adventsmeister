@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { bell, getContext } from './audioEngine.ts';
+import { bell, getContext, tone } from './audioEngine.ts';
 import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
 
 /**
@@ -7,8 +7,6 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  *
  * Only melodies in the public domain are used (composers died long ago, melodies are traditional),
  * and the sound is generated here, so there is no recording whose rights could matter:
- * - "Morgen kommt der Weihnachtsmann" (Hoffmann von Fallersleben 1835, French folk melody of the 18th century)
- * - "Stille Nacht" (Franz Xaver Gruber, 1818)
  * - "Jingle Bells" (James Lord Pierpont, 1857)
  * - "We Wish You a Merry Christmas" (traditional English carol)
  * - "Joy to the World" (Lowell Mason after Händel, 1839), once, at the very end of the adventure
@@ -21,11 +19,19 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  */
 
 /**
- * 'calendar', 'door', 'adventure', 'finale' and 'success' are fixed pieces. Challenges play a song that
- * changes from door to door: 'challenge-<song>' at normal speed, 'challenge-<song>-fast' for games
- * against the clock (see challengeTrack).
+ * 'calendar', 'adventure', 'finale' and 'success' are fixed pieces. 'calendar-quiet' is the calendar music,
+ * softer, in front of a door: the same piece keeps playing, only the volume goes down.
+ * Challenges play a song that changes from door to door: 'challenge-<song>' at normal speed,
+ * 'challenge-<song>-fast' for games against the clock (see challengeTrack).
  */
-export type MusicTrack = 'calendar' | 'door' | 'adventure' | 'finale' | 'success' | `challenge-${number}` | `challenge-${number}-fast`;
+export type MusicTrack =
+  | 'calendar'
+  | 'calendar-quiet'
+  | 'adventure'
+  | 'finale'
+  | 'success'
+  | `challenge-${number}`
+  | `challenge-${number}-fast`;
 
 /** A note name like "G5" (or null for a rest) and its length in steps. */
 type Step = readonly [note: string | null, steps: number];
@@ -37,6 +43,10 @@ interface Melody {
   gain: number;
   /** Plays once and then stays silent (default: repeats). */
   once?: boolean;
+  /** 'bell': soft music box (default). 'pluck': short and bright, for lively pieces. */
+  instrument?: 'bell' | 'pluck';
+  /** Sleigh bells on every beat (every second step). */
+  shaker?: boolean;
   steps: readonly Step[];
 }
 
@@ -54,46 +64,12 @@ export function noteFrequency(note: string): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-/** Start screen: brisk and cheerful. 4/4, one step = one eighth note. */
-const MORGEN_KOMMT: Melody = {
-  stepSeconds: 0.15,
-  gain: 0.04,
-  steps: [
-    ['C5', 2], ['C5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['A5', 2], ['G5', 4],
-    ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 2], ['D5', 2], ['C5', 4],
-    ['G5', 2], ['G5', 2], ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 4],
-    ['G5', 2], ['G5', 2], ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 4],
-    ['C5', 2], ['C5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['A5', 2], ['G5', 4],
-    ['F5', 2], ['F5', 2], ['E5', 2], ['E5', 2], ['D5', 2], ['D5', 2], ['C5', 4],
-    [null, 8],
-  ],
-};
-
-/** Inside a door, while the entry key is open: calm. 6/8, one step = one eighth note. */
-const SILENT_NIGHT: Melody = {
-  stepSeconds: 0.32,
-  gain: 0.045,
-  steps: [
-    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
-    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
-    ['D6', 4], ['D6', 2], ['B5', 6],
-    ['C6', 4], ['C6', 2], ['G5', 6],
-    ['A5', 4], ['A5', 2], ['C6', 3], ['B5', 1], ['A5', 2],
-    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
-    ['A5', 4], ['A5', 2], ['C6', 3], ['B5', 1], ['A5', 2],
-    ['G5', 3], ['A5', 1], ['G5', 2], ['E5', 6],
-    ['D6', 4], ['D6', 2], ['F6', 3], ['D6', 1], ['B5', 2],
-    ['C6', 6], ['E6', 6],
-    ['C6', 2], ['G5', 2], ['E5', 2], ['G5', 3], ['F5', 1], ['D5', 2],
-    ['C5', 12],
-    [null, 12],
-  ],
-};
-
-/** Chorus, 4/4, one step = one eighth note. */
+/** Start screen: the chorus, bright and lively with sleigh bells. 4/4, one step = one eighth note. */
 const JINGLE_BELLS: Melody = {
-  stepSeconds: 0.17,
-  gain: 0.035,
+  stepSeconds: 0.14,
+  gain: 0.05,
+  instrument: 'pluck',
+  shaker: true,
   steps: [
     ['E5', 2], ['E5', 2], ['E5', 4],
     ['E5', 2], ['E5', 2], ['E5', 4],
@@ -151,8 +127,10 @@ const JOY_TO_THE_WORLD: Melody = {
 
 /** After a solved challenge, until the way back to the calendar. 4/4, one step = one eighth note. */
 const DECK_THE_HALLS: Melody = {
-  stepSeconds: 0.16,
-  gain: 0.045,
+  stepSeconds: 0.14,
+  gain: 0.05,
+  instrument: 'pluck',
+  shaker: true,
   steps: [
     ['G5', 3], ['F5', 1], ['E5', 2], ['D5', 2], ['C5', 2], ['D5', 2], ['E5', 2], ['C5', 2],
     ['D5', 1], ['E5', 1], ['F5', 1], ['D5', 1], ['E5', 3], ['D5', 1], ['C5', 2], ['B4', 2], ['C5', 4],
@@ -187,7 +165,7 @@ const O_TANNENBAUM: Melody = {
 };
 
 /** The songs of the challenges, in the order the doors use them. */
-const CHALLENGE_SONGS: readonly Melody[] = [JINGLE_BELLS, GOOD_KING_WENCESLAS, O_TANNENBAUM, DECK_THE_HALLS];
+const CHALLENGE_SONGS: readonly Melody[] = [GOOD_KING_WENCESLAS, O_TANNENBAUM, WE_WISH_YOU];
 
 /** Games against the clock play their song this much faster. */
 const FAST_TEMPO = 0.72;
@@ -198,18 +176,27 @@ export function challengeTrack(doorNumber: number, fast: boolean): MusicTrack {
   return fast ? `challenge-${song}-fast` : `challenge-${song}`;
 }
 
+/** The piece behind a track: 'calendar-quiet' is the calendar piece. */
+function pieceOf(track: MusicTrack): string {
+  return track === 'calendar-quiet' ? 'calendar' : track;
+}
+
+/** Volume of a track compared to its piece at full volume. */
+function volumeOf(track: MusicTrack): number {
+  return track === 'calendar-quiet' ? 0.35 : 1;
+}
+
 function melodyOf(track: MusicTrack): Melody | undefined {
   const challenge = /^challenge-(\d+)(-fast)?$/.exec(track);
   if (challenge) {
     const song = CHALLENGE_SONGS[Number(challenge[1])];
     return song && challenge[2] ? { ...song, stepSeconds: song.stepSeconds * FAST_TEMPO } : song;
   }
-  return FIXED_MELODIES[track as keyof typeof FIXED_MELODIES];
+  return FIXED_MELODIES[pieceOf(track) as keyof typeof FIXED_MELODIES];
 }
 
 const FIXED_MELODIES = {
-  calendar: MORGEN_KOMMT,
-  door: SILENT_NIGHT,
+  calendar: JINGLE_BELLS,
   adventure: WE_WISH_YOU,
   finale: JOY_TO_THE_WORLD,
   success: DECK_THE_HALLS,
@@ -221,6 +208,8 @@ const FADE_SECONDS = 0.4;
 
 interface Playback {
   track: MusicTrack;
+  /** The piece that plays; the calendar piece keeps playing when only its volume changes. */
+  piece: string;
   bus: GainNode;
   timer: number;
 }
@@ -245,6 +234,22 @@ function stopPlayback(): void {
   playback = null;
 }
 
+function playNote(audio: AudioContext, melody: Melody, frequency: number, start: number, bus: GainNode): void {
+  if (melody.instrument === 'pluck') {
+    tone(audio, { frequency, start, duration: 0.28, type: 'triangle', gain: melody.gain, destination: bus });
+    tone(audio, { frequency: frequency * 2, start, duration: 0.12, gain: melody.gain * 0.35, destination: bus });
+    return;
+  }
+  bell(audio, frequency, start, melody.gain, bus);
+}
+
+/** A short shake of sleigh bells: a few tiny bright clicks. */
+function sleighBells(audio: AudioContext, start: number, bus: GainNode): void {
+  [0, 0.035, 0.07].forEach((offset) =>
+    tone(audio, { frequency: 3600 + offset * 4000, start: start + offset, duration: 0.05, type: 'square', gain: 0.006, destination: bus }),
+  );
+}
+
 function startPlayback(track: MusicTrack): void {
   const audio = getContext();
   if (!audio) {
@@ -255,7 +260,7 @@ function startPlayback(track: MusicTrack): void {
     return;
   }
   const bus = audio.createGain();
-  bus.gain.value = 1;
+  bus.gain.value = volumeOf(track);
   bus.connect(audio.destination);
 
   let stepIndex = 0;
@@ -272,8 +277,14 @@ function startPlayback(track: MusicTrack): void {
         continue;
       }
       const [note, length] = step;
+      const start = nextNoteTime - audio.currentTime;
       if (note !== null) {
-        bell(audio, noteFrequency(note), nextNoteTime - audio.currentTime, melody.gain, bus);
+        playNote(audio, melody, noteFrequency(note), start, bus);
+      }
+      if (melody.shaker) {
+        for (let beat = 0; beat < length; beat += 2) {
+          sleighBells(audio, start + beat * melody.stepSeconds, bus);
+        }
       }
       nextNoteTime += length * melody.stepSeconds;
       stepIndex = melody.once ? stepIndex + 1 : (stepIndex + 1) % melody.steps.length;
@@ -281,7 +292,7 @@ function startPlayback(track: MusicTrack): void {
   };
 
   schedule();
-  playback = { track, bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
+  playback = { track, piece: pieceOf(track), bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
 }
 
 /** Brings the actual playback in line with the requested track and the mute switch. */
@@ -292,6 +303,13 @@ function isAppVisible(): boolean {
 function reconcile(): void {
   const wanted = isSoundEnabled() && isAppVisible() ? requested : null;
   if (playback?.track === wanted) {
+    return;
+  }
+  if (playback && wanted && playback.piece === pieceOf(wanted)) {
+    // Same piece, other volume (calendar ↔ in front of a door): keep playing, just fade the volume.
+    const { bus } = playback;
+    bus.gain.setTargetAtTime(volumeOf(wanted), bus.context.currentTime, 0.25);
+    playback = { ...playback, track: wanted };
     return;
   }
   stopPlayback();

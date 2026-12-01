@@ -55,11 +55,11 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
   const cooldownMs = remainingCooldownMs(progress.door(doorNumber), { now, role }, CALENDAR_CONFIG.retryCooldownMs);
   const coolingDown = cooldownMs > 0 && phase !== 'won';
   const playing = !coolingDown && phase === 'playing';
-  // Listening games stay silent already in the rules dialog, where their sounds can be tried out.
-  // After a win the success song plays until the way back to the calendar.
-  // The adventure's closing music is left to play out.
+  // Music only while playing: the "Bevor es losgeht" dialog and the waiting time stay silent.
+  // After a win the success song plays until the way back to the calendar;
+  // the adventure's closing music is left to play out.
   const wonTrack = challenge.music === 'adventure' ? undefined : 'success';
-  const track = phase === 'won' ? wonTrack : playing || challenge.music === 'none' ? musicTrack(challenge, doorNumber) : 'door';
+  const track = phase === 'won' ? wonTrack : playing ? musicTrack(challenge, doorNumber) : null;
   useMusic(track);
 
   const handleCheckpoint = useCallback(
