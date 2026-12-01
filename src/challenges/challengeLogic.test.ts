@@ -19,7 +19,16 @@ import { LIGHTS_OUT_MAX_MOVES, LIGHTS_OUT_SIZE, LIGHTS_OUT_START_PRESSES } from 
 import { createFromPresses, isAllOff, toggleAt } from './lightsOut/lightsOutLogic.ts';
 import { createSecret, isSolved, scoreGuess } from './mastermind/mastermindLogic.ts';
 import { closeOpenCards, countMismatches, createMemoryGame, flipCard, isMemoryComplete } from './memory/memoryLogic.ts';
-import { MINI_NONOGRAM_PATTERN } from './miniNonogram/miniNonogramLevel.ts';
+import { MINI_NONOGRAM_LEVEL, TREE_NONOGRAM_LEVEL } from './miniNonogram/miniNonogramLevel.ts';
+import { MIRROR_BEAM_LEVEL } from './mirrorBeam/mirrorBeamLevel.ts';
+import { flipMirrorAt, minimumFlips, reflect, traceBeam } from './mirrorBeam/mirrorBeamLogic.ts';
+import { MORGEN_KOMMT_SONG, SONG_SIMON_CONFIG } from './simon/simonSong.ts';
+import { SOUND_STORY_LEVEL } from './soundStory/soundStoryLevel.ts';
+import { checkTaps, planStories } from './soundStory/soundStoryLogic.ts';
+import { STORY_SOUND_NAMES } from './soundStory/soundStorySounds.ts';
+import { ZOOM_OUT_LEVEL } from './zoomOut/zoomOutLevel.ts';
+import { planRounds } from './zoomOut/zoomOutLogic.ts';
+import { ART_NAMES } from '../ui/art/artCatalog.tsx';
 import { HOUSE_EDGES, drawTo, emptyDrawing, isHouseComplete, isStuck, type DrawingState } from './nikolausHouse/nikolausLogic.ts';
 import { NIM_MAX_TAKE, NIM_START } from './nim/nimLevel.ts';
 import { isValidTake, isWinningPosition, optimalTake } from './nim/nimLogic.ts';
@@ -384,7 +393,8 @@ describe('circuit', () => {
 
 describe('mini nonogram', () => {
   it('has a unique solution', () => {
-    expect(countSolutions(cluesOf(gridFromPattern(MINI_NONOGRAM_PATTERN)))).toBe(1);
+    expect(countSolutions(cluesOf(gridFromPattern(MINI_NONOGRAM_LEVEL.pattern)))).toBe(1);
+    expect(countSolutions(cluesOf(gridFromPattern(TREE_NONOGRAM_LEVEL.pattern)))).toBe(1);
   });
 });
 
@@ -465,5 +475,71 @@ describe('star flash', () => {
         if (i !== j) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(0.16);
       }),
     );
+  });
+});
+
+describe('door 4 tree nonogram', () => {
+  it('has a single number as clue in every row and column (practice for door 24)', () => {
+    const clues = cluesOf(gridFromPattern(TREE_NONOGRAM_LEVEL.pattern));
+    [...clues.rows, ...clues.columns].forEach((clue) => expect(clue).toHaveLength(1));
+  });
+});
+
+describe('song glockenspiel', () => {
+  it('plays the first line of "Morgen kommt der Weihnachtsmann" in 10 rounds with 3 mistakes allowed', () => {
+    expect(totalRounds(SONG_SIMON_CONFIG)).toBe(10);
+    expect(SONG_SIMON_CONFIG.maxMistakes).toBe(3);
+    const sequence = createSequence(SONG_SIMON_CONFIG, createRandom(1), MORGEN_KOMMT_SONG);
+    expect(sequence).toEqual([0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0]);
+    expect(Math.max(...sequence)).toBeLessThan(SONG_SIMON_CONFIG.buttonCount);
+  });
+});
+
+describe('mirror beam', () => {
+  it('turns the light like a mirror does', () => {
+    expect(reflect('east', '/')).toBe('north');
+    expect(reflect('east', '\\')).toBe('south');
+    expect(reflect('north', '\\')).toBe('west');
+  });
+
+  it('starts unsolved, needs at least 5 flips and leaves 2 flips to spare', () => {
+    const { board, entryRow, maxFlips } = MIRROR_BEAM_LEVEL;
+    expect(traceBeam(board, entryRow).reachedStar).toBe(false);
+    const minimum = minimumFlips(board, entryRow);
+    expect(minimum).not.toBeNull();
+    expect(minimum).toBeGreaterThanOrEqual(5);
+    expect(maxFlips).toBe((minimum ?? 0) + 2);
+  });
+
+  it('stops at presents', () => {
+    const result = traceBeam(['.#*'], 0);
+    expect(result.reachedStar).toBe(false);
+    expect(result.stoppedBefore).toEqual({ row: 0, column: 1 });
+    expect(flipMirrorAt(['/'], { row: 0, column: 0 })).toEqual(['\\']);
+  });
+});
+
+describe('zoom out', () => {
+  it('shows different pictures, each with its answer among distinct options', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const rounds = planRounds(ART_NAMES, ZOOM_OUT_LEVEL, createRandom(seed));
+      expect(rounds).toHaveLength(ZOOM_OUT_LEVEL.rounds);
+      expect(new Set(rounds.map((round) => round.art)).size).toBe(rounds.length);
+      rounds.forEach((round) => {
+        expect(round.options).toContain(round.art);
+        expect(new Set(round.options).size).toBe(ZOOM_OUT_LEVEL.optionsPerRound);
+      });
+    }
+  });
+});
+
+describe('sound story', () => {
+  it('tells stories of distinct noises and checks the order', () => {
+    const stories = planStories(STORY_SOUND_NAMES, SOUND_STORY_LEVEL, createRandom(3));
+    expect(stories.map((story) => story.length)).toEqual([...SOUND_STORY_LEVEL.roundLengths]);
+    stories.forEach((story) => expect(new Set(story).size).toBe(story.length));
+    expect(checkTaps(['a', 'b'], ['a'])).toBe('continue');
+    expect(checkTaps(['a', 'b'], ['a', 'b'])).toBe('roundComplete');
+    expect(checkTaps(['a', 'b'], ['b'])).toBe('mistake');
   });
 });

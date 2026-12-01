@@ -1,22 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Countdown } from '../shared/Countdown.tsx';
+import { useCountdown } from '../shared/useCountdown.ts';
 import { cluesOf, gridFromPattern } from '../../core/nonogram/nonogram.ts';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import { nextCellState, type NonogramCellState } from '../../core/nonogram/cellState.ts';
 import { NonogramBoard } from '../../ui/NonogramBoard.tsx';
 import '../shared/challenge.css';
-import { MINI_NONOGRAM_MAX_MISTAKES, MINI_NONOGRAM_PATTERN } from './miniNonogramLevel.ts';
+import { MINI_NONOGRAM_LEVEL, TREE_NONOGRAM_LEVEL, type MiniNonogramLevel } from './miniNonogramLevel.ts';
 
-export function MiniNonogramChallenge({ onSolved, onFailed }: ChallengeProps) {
-  const solution = useMemo(() => gridFromPattern(MINI_NONOGRAM_PATTERN), []);
+/** Door 20: the 10 × 10 present. */
+export function MiniNonogramChallenge(props: ChallengeProps) {
+  return <MiniNonogramGame level={MINI_NONOGRAM_LEVEL} {...props} />;
+}
+
+/** Door 4: the little tree, single-number clues only, against the clock. */
+export function TreeNonogramChallenge(props: ChallengeProps) {
+  return <MiniNonogramGame level={TREE_NONOGRAM_LEVEL} {...props} />;
+}
+
+function MiniNonogramGame({ level, onSolved, onFailed }: ChallengeProps & { level: MiniNonogramLevel }) {
+  const solution = useMemo(() => gridFromPattern(level.pattern), [level]);
   const clues = useMemo(() => cluesOf(solution), [solution]);
-  const size = solution.length;
-  const [cells, setCells] = useState<NonogramCellState[]>(() => Array<NonogramCellState>(size * size).fill(0));
+  const rowCount = solution.length;
+  const columnCount = solution[0]?.length ?? 0;
+  const [cells, setCells] = useState<NonogramCellState[]>(() => Array<NonogramCellState>(rowCount * columnCount).fill(0));
   const [mistakes, setMistakes] = useState(0);
 
-  const belongsToPicture = (index: number) => solution[Math.floor(index / size)]?.[index % size] ?? false;
+  const belongsToPicture = (index: number) => solution[Math.floor(index / columnCount)]?.[index % columnCount] ?? false;
   const solved = cells.every((cell, index) => (cell === 1) === belongsToPicture(index));
-  const failed = mistakes >= MINI_NONOGRAM_MAX_MISTAKES;
+  const failed = mistakes >= level.maxMistakes;
+  const remainingMs = useCountdown(level.timeLimitMs ?? 0, onFailed, level.timeLimitMs !== undefined && !solved && !failed);
 
   useEffect(() => {
     if (solved) {
@@ -48,12 +62,13 @@ export function MiniNonogramChallenge({ onSolved, onFailed }: ChallengeProps) {
       <div className="challenge-status">
         <span>Tippen: leer → ausmalen → ×</span>
         <span>
-          Fehler: {mistakes} / {MINI_NONOGRAM_MAX_MISTAKES}
+          Fehler: {mistakes} / {level.maxMistakes}
         </span>
+        {level.timeLimitMs !== undefined ? <Countdown remainingMs={remainingMs} /> : null}
       </div>
       <NonogramBoard
-        rowCount={size}
-        columnCount={size}
+        rowCount={rowCount}
+        columnCount={columnCount}
         cells={cells}
         onToggle={toggle}
         disabled={solved || failed}

@@ -20,20 +20,28 @@ import { LIGHTS_OUT_MAX_MOVES } from './lightsOut/lightsOutLevel.ts';
 import { MastermindChallenge } from './mastermind/MastermindChallenge.tsx';
 import { MemoryChallenge } from './memory/MemoryChallenge.tsx';
 import { MEMORY_MAX_MISMATCHES } from './memory/memoryLevel.ts';
-import { MiniNonogramChallenge } from './miniNonogram/MiniNonogramChallenge.tsx';
-import { MINI_NONOGRAM_MAX_MISTAKES } from './miniNonogram/miniNonogramLevel.ts';
+import { MiniNonogramChallenge, TreeNonogramChallenge } from './miniNonogram/MiniNonogramChallenge.tsx';
+import { MirrorBeamChallenge } from './mirrorBeam/MirrorBeamChallenge.tsx';
+import { MIRROR_BEAM_LEVEL } from './mirrorBeam/mirrorBeamLevel.ts';
+import { MINI_NONOGRAM_LEVEL, TREE_NONOGRAM_LEVEL } from './miniNonogram/miniNonogramLevel.ts';
 import { NikolausHouseChallenge } from './nikolausHouse/NikolausHouseChallenge.tsx';
 import { NimChallenge } from './nim/NimChallenge.tsx';
 import { QueensChallenge } from './queens/QueensChallenge.tsx';
 import { SimonChallenge } from './simon/SimonChallenge.tsx';
+import { totalRounds } from './simon/simonLogic.ts';
+import { SONG_SIMON_CONFIG } from './simon/simonSong.ts';
 import { SlidingPuzzleChallenge } from './slidingPuzzle/SlidingPuzzleChallenge.tsx';
 import { SLIDING_MAX_MOVES } from './slidingPuzzle/slidingLevel.ts';
 import { SnowCatchChallenge } from './snowCatch/SnowCatchChallenge.tsx';
+import { SoundStoryChallenge } from './soundStory/SoundStoryChallenge.tsx';
+import { SOUND_STORY_LEVEL } from './soundStory/soundStoryLevel.ts';
 import { SNOW_CATCH_LEVEL } from './snowCatch/snowCatchLevel.ts';
 import { SokobanChallenge } from './sokoban/SokobanChallenge.tsx';
 import { SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { StarFlashChallenge } from './starFlash/StarFlashChallenge.tsx';
 import { TakuzuChallenge } from './takuzu/TakuzuChallenge.tsx';
+import { ZoomOutChallenge } from './zoomOut/ZoomOutChallenge.tsx';
+import { ZOOM_OUT_LEVEL } from './zoomOut/zoomOutLevel.ts';
 import { TicTacToeChallenge } from './ticTacToe/TicTacToeChallenge.tsx';
 import { WordGuessChallenge } from './wordGuess/WordGuessChallenge.tsx';
 
@@ -50,6 +58,38 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     Component: SnowCatchChallenge,
   },
   {
+    id: 'zoomOut',
+    title: 'Was wird das?',
+    howTo: 'Du siehst zuerst nur einen winzigen Ausschnitt, dann wird das Bild immer größer. Tippe an, was es ist.',
+    rule: `Erkenne alle ${ZOOM_OUT_LEVEL.rounds} Bilder in ${ZOOM_OUT_LEVEL.durationMs / 1000} Sekunden. Höchstens ${ZOOM_OUT_LEVEL.maxMistakes} falscher Tipp.`,
+    Component: ZoomOutChallenge,
+  },
+  {
+    id: 'treeNonogram',
+    title: 'Das kleine Bild',
+    howTo:
+      'Die Zahl neben einer Zeile sagt, wie viele Kästchen dort direkt nebeneinander ausgemalt sind. Die Zahl über einer Spalte sagt dasselbe von oben nach unten. Tippen: leer → ausmalen → ×.',
+    rule: `${(TREE_NONOGRAM_LEVEL.timeLimitMs ?? 0) / 60_000} Minuten. Beim ${TREE_NONOGRAM_LEVEL.maxMistakes}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
+    Component: TreeNonogramChallenge,
+  },
+  {
+    id: 'mirrorBeam',
+    title: 'Lichtstrahl',
+    howTo: 'Die Laterne schickt einen Lichtstrahl ins Feld. Tippe einen Spiegel an, um ihn zu drehen. Lenke das Licht zum Stern.',
+    rule: `Höchstens ${MIRROR_BEAM_LEVEL.maxFlips} Drehungen.`,
+    Component: MirrorBeamChallenge,
+  },
+  {
+    id: 'soundStory',
+    title: 'Klanggeschichte',
+    howTo:
+      'Hör dir zuerst alle Geräusche an. Dann erzählt eine Geschichte nur mit Geräuschen. Tippe sie danach in der Reihenfolge an, in der du sie gehört hast.',
+    rule: `${SOUND_STORY_LEVEL.roundLengths.length} Geschichten. Du darfst dich ${SOUND_STORY_LEVEL.maxMistakes}-mal vertun, danach hörst du die Geschichte noch einmal.`,
+    // Silence: the noises have to be heard.
+    music: 'none',
+    Component: SoundStoryChallenge,
+  },
+  {
     id: 'memory',
     title: 'Weihnachts-Memory',
     howTo: 'Decke zwei Karten auf. Gleiche Motive bleiben offen. Finde alle Paare.',
@@ -59,8 +99,8 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   {
     id: 'simon',
     title: 'Glockenspiel',
-    howTo: 'Die Glocken klingen in einer Reihenfolge. Tippe sie genauso nach. Jede Runde kommt ein Ton dazu.',
-    rule: 'Ein falscher Ton beendet den Versuch.',
+    howTo: 'Die Glocken spielen ein Lied. Tippe sie genauso nach. Jede Runde kommt ein Ton dazu.',
+    rule: `${totalRounds(SONG_SIMON_CONFIG)} Runden. Du darfst dich ${SONG_SIMON_CONFIG.maxMistakes ?? 0}-mal vertun, danach hörst du die Runde noch einmal.`,
     // Silence: the bells have to be heard.
     music: 'none',
     Component: SimonChallenge,
@@ -188,7 +228,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     id: 'miniNonogram',
     title: 'Bilderrätsel',
     howTo: 'Die Zahlen sagen, wie viele Felder in einer Zeile oder Spalte zusammenhängend ausgemalt sind. Male das Bild.',
-    rule: `Beim ${MINI_NONOGRAM_MAX_MISTAKES}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
+    rule: `Beim ${MINI_NONOGRAM_LEVEL.maxMistakes}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
     Component: MiniNonogramChallenge,
   },
   {

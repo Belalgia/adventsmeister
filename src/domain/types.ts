@@ -9,6 +9,32 @@ import type { ComponentType } from 'react';
  * - a reward (nonogram fragment, or the padlock code behind door 24).
  */
 
+/** The drawings of src/ui/art, by name. */
+export type ArtName =
+  | 'candyCane'
+  | 'snowman'
+  | 'bell'
+  | 'candle'
+  | 'present'
+  | 'tree'
+  | 'star'
+  | 'santaHat'
+  | 'gingerbread';
+
+export interface SnowmanLook {
+  hat: 'top' | 'bobble';
+  broom: 'left' | 'right' | 'none';
+  armsUp: boolean;
+}
+
+/** A picture that belongs to a riddle, drawn below the riddle text or on an answer button. */
+export type KeyArt =
+  /** A detail of a drawing, cut out by `viewBox` (canvas 0 0 100 100). */
+  | { kind: 'closeUp'; art: ArtName; viewBox: string }
+  | { kind: 'snowman'; look: SnowmanLook; silhouette: boolean }
+  /** An analogue clock showing hours:minutes, as seen in a mirror. */
+  | { kind: 'mirrorClock'; hours: number; minutes: number };
+
 interface EntryKeyBase {
   /**
    * The riddle itself, kept short and without story.
@@ -16,18 +42,26 @@ interface EntryKeyBase {
    * solution away. Finding out what the riddle is about is part of the riddle.
    */
   prompt: string;
+  art?: KeyArt;
 }
 
 export interface TextEntryKey extends EntryKeyBase {
   kind: 'text';
   acceptedAnswers: readonly string[];
   inputMode: 'numeric' | 'text';
+  /**
+   * Answer by tapping these symbols instead of typing (for emoji the phone keyboard hides).
+   * A reset button clears the answer.
+   */
+  symbols?: readonly string[];
 }
 
 export interface ChoiceEntryKey extends EntryKeyBase {
   kind: 'choice';
   options: readonly string[];
   correctOption: string;
+  /** A picture per option, same order as `options`. */
+  optionArt?: readonly KeyArt[];
 }
 
 export interface LampsEntryKey extends EntryKeyBase {

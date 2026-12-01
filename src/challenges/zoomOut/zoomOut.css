@@ -1,0 +1,51 @@
+.zoom-frame {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  background: #fffaf0;
+}
+
+.zoom-frame__picture {
+  width: 100%;
+  height: 100%;
+  animation: zoom-out var(--zoom-duration) cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+
+.zoom-frame__picture svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes zoom-out {
+  from {
+    transform: scale(var(--zoom-start));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.zoom-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zoom-option {
+  min-height: 52px;
+  border-radius: var(--radius-small);
+  border: 2px solid var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.zoom-option--wrong,
+.zoom-option--wrong:disabled {
+  background: rgba(240, 149, 149, 0.25);
+  border-color: var(--color-error);
+  color: var(--color-text-light);
+}

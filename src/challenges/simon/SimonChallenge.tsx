@@ -1,10 +1,8 @@
 import type { ChallengeProps } from '../../domain/types.ts';
 import { SimonGame } from './SimonGame.tsx';
-import type { SimonConfig } from './simonLogic.ts';
+import { MORGEN_KOMMT_SONG, SONG_SIMON_CONFIG } from './simonSong.ts';
 
-/** Door 2, validated unchanged: rounds of 3 to 7 bells. */
-const CONFIG: SimonConfig = { buttonCount: 4, startLength: 3, finalLength: 7 };
-
+/** Door 2: the bells play "Morgen kommt der Weihnachtsmann", a little more every round. */
 export function SimonChallenge({ onSolved, onFailed }: ChallengeProps) {
-  return <SimonGame config={CONFIG} onSolved={onSolved} onFailed={onFailed} />;
+  return <SimonGame config={SONG_SIMON_CONFIG} song={MORGEN_KOMMT_SONG} onSolved={onSolved} onFailed={onFailed} />;
 }

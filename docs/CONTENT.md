@@ -8,12 +8,12 @@ Die Spalte „Thema“ ist nur für dich.
 | Tür | Thema | Eingangsschlüssel | Lösung | Challenge | Vorgabe | Fragment |
 |---:|---|---|---|---|---|---|
 | 1 | Fangfrage | Rentier: Schwanz als Bein zählen? | 4 / vier | Schneeflocken fangen | 25 Flocken in 45 Sekunden | Z10 |
-| 2 | gerade Zahlen | 2, 4, 6, 8, ? | 10 | Glockenspiel | kein falscher Ton | S3 |
-| 3 | Verdoppeln | 3, 6, 12, 24, ? | 48 | Kugeln ausschalten | höchstens 6 Züge | Z17 |
-| 4 | binäre Suche | Fragen für 1 bis 16 | 4 | Höher oder tiefer? | 7 Versuche | S14 |
-| 5 | Fangfrage | Monate mit 28 Tagen | 12 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
-| 6 | rückwärts | NEBEL rückwärts gelesen? | LEBEN | Das Haus vom Nikolaus | nicht festfahren | Z13, S18 |
-| 7 | Quadratzahlen | 1, 4, 9, 16, ? | 25 | Schiebepuzzle | höchstens 40 Züge | Z2 |
+| 2 | Formenreihe | ⭐ 🔔 ⭐ 🔔 🔔 ⭐ 🔔 🔔 🔔 … (Formen antippen) | ⭐🔔🔔🔔🔔 | Glockenspiel („Morgen kommt der Weihnachtsmann“) | 10 Runden, 3 Fehler | S3 |
+| 3 | Nahaufnahme | Ausschnitt einer Zeichnung | Zuckerstange | Was wird das? (Zoom-out) | 6 Bilder in 60 Sekunden, 1 Fehler | Z17 |
+| 4 | Schatten | Welcher Schneemann wirft den Schatten? | C | Das kleine Bild (Nonogramm 7 × 7, nur Einzelzahlen) | 3 Minuten, 3 Fehler | S14 |
+| 5 | binäre Suche | Buch mit 1.000 Seiten, Ja/Nein-Fragen | 10 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
+| 6 | Spiegeluhr | Uhr im Spiegel | 7:30 / halb acht | Lichtstrahl | höchstens 7 Drehungen (mindestens 5 nötig) | Z13, S18 |
+| 7 | Was gehört nicht dazu | Stollen, Spekulatius, Brezel, Lebkuchen | Brezel | Klanggeschichte | 3 Geschichten, 2 Fehler | Z2 |
 | 8 | Buchstabenfolge | A, C, E, G, ? | I | Weihnachtswort | 6 Versuche | S6 |
 | 9 | Uhrzeit | 22 Uhr + 5 Stunden | 3 | Drei gewinnt | nicht verlieren | Z19 |
 | 10 | römische Zahlen | XII + XII | 24 / XXIV | Sterne zählen | keine falsche Antwort | S11 |
@@ -47,6 +47,9 @@ Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und k
 | Haus vom Nikolaus | an einer unteren Ecke starten, z. B. unten links → unten rechts → oben rechts → oben links → unten links → oben rechts → Dach → oben links → unten rechts |
 | Höher oder tiefer? | immer die Mitte des möglichen Bereichs tippen |
 | Kugeln ausschalten | die drei Kugeln auf der Diagonale von oben links nach unten rechts antippen |
+| Lichtstrahl (Tür 6) | genau diese 5 Spiegel drehen (Zeile/Spalte, oben links = Z1/S1): Z1/S4, Z2/S1, Z3/S2, Z3/S4, Z6/S2 |
+| Das kleine Bild (Tür 4) | kleiner Tannenbaum: Spitze in Spalte 4, breiteste Zeile 4, Stamm Zeilen 6 und 7 |
+| Glockenspiel (Tür 2) | Melodie „Morgen kommt der Weihnachtsmann“; Glocken von links oben nach rechts unten = C D E F G A |
 | Schiebepuzzle | geht in 12 Zügen |
 | Geschenke schieben | geht in 17 Schritten |
 | Das letzte Plätzchen | immer so nehmen, dass 13, 9, 5 oder 1 Plätzchen übrig bleiben (erster Zug: 2) |

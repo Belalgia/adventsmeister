@@ -77,17 +77,43 @@ describe('door content', () => {
       const key = DOORS[number - 1]?.entryKey;
       return key && (key.kind === 'text' || key.kind === 'nonogram') ? key.acceptedAnswers : [];
     };
+    expect(matchesAnyAnswer('⭐🔔🔔🔔🔔', answerOf(2))).toBe(true);
+    expect(matchesAnyAnswer('Zuckerstange', answerOf(3))).toBe(true);
+    expect(matchesAnyAnswer('10', answerOf(5))).toBe(true);
+    expect(matchesAnyAnswer('7:30', answerOf(6))).toBe(true);
+    expect(matchesAnyAnswer('Halb acht', answerOf(6))).toBe(true);
+    expect(matchesAnyAnswer('4:30', answerOf(6))).toBe(false);
     expect(matchesAnyAnswer('4', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('vier', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('5', answerOf(1))).toBe(false);
     expect(matchesAnyAnswer('41', answerOf(16))).toBe(true);
     expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
-    expect(matchesAnyAnswer('4', answerOf(4))).toBe(true);
-    expect(matchesAnyAnswer('Leben', answerOf(6))).toBe(true);
     expect(matchesAnyAnswer('xxiv', answerOf(10))).toBe(true);
     expect(matchesAnyAnswer('0,05', answerOf(21))).toBe(true);
     expect(matchesAnyAnswer('Weihnachtsbaum', answerOf(24))).toBe(true);
     expect(matchesAnyAnswer('Tannenbaum', answerOf(24))).toBe(false);
+  });
+
+  it('gives every picture option a picture and the right choice among the options', () => {
+    DOORS.forEach((door) => {
+      const key = door.entryKey;
+      if (key.kind === 'choice') {
+        expect(key.options).toContain(key.correctOption);
+        if (key.optionArt) {
+          expect(key.optionArt).toHaveLength(key.options.length);
+        }
+      }
+    });
+    // Door 4: exactly one snowman casts the shadow, and it is the right option.
+    const shadowKey = DOORS[3]?.entryKey;
+    if (shadowKey?.kind !== 'choice' || shadowKey.art?.kind !== 'snowman' || !shadowKey.optionArt) {
+      throw new Error('Door 4 should be the shadow riddle.');
+    }
+    const shadowLook = JSON.stringify(shadowKey.art.look);
+    const matching = shadowKey.optionArt.flatMap((art, index) =>
+      art.kind === 'snowman' && JSON.stringify(art.look) === shadowLook ? [shadowKey.options[index]] : [],
+    );
+    expect(matching).toEqual([shadowKey.correctOption]);
   });
 });
 

@@ -1,0 +1,51 @@
+.mirror-board {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+
+.mirror-board__floor {
+  fill: #0b1a2e;
+  stroke: var(--color-gold);
+  stroke-width: 0.4;
+}
+
+.mirror-board__lantern,
+.mirror-board__icon {
+  font-size: 6px;
+}
+
+.mirror-board__star {
+  opacity: 0.45;
+}
+
+.mirror-board__star--lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px #f2c14e);
+}
+
+.mirror-board__mirror {
+  cursor: pointer;
+}
+
+.mirror-board__hit {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(226, 176, 74, 0.25);
+  stroke-width: 0.2;
+}
+
+.mirror-board__mirror line {
+  stroke: #cfe0f5;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.mirror-board__beam {
+  fill: none;
+  stroke: #ffd76a;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2px #ffb43a);
+}

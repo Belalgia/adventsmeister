@@ -1,6 +1,7 @@
 import type { FinaleNotes } from '../../../core/storage/progressSchema.ts';
 import type { EntryKeyDefinition } from '../../../domain/types.ts';
 import { ChoiceKey } from './ChoiceKey.tsx';
+import { KeyArtView } from './KeyArtView.tsx';
 import type { EntryKeyCallbacks } from './entryKeyProps.ts';
 import { LampsKey } from './LampsKey.tsx';
 import { NonogramKey } from './NonogramKey.tsx';
@@ -21,6 +22,7 @@ export function EntryKeyPanel({ entryKey, finaleNotes, onFinaleNotesChange, ...c
         <span className={`entry-key__prompt serif ${entryKey.prompt.length > 40 ? 'entry-key__prompt--long' : ''}`}>
           {entryKey.prompt}
         </span>
+        {entryKey.art ? <KeyArtView art={entryKey.art} className="entry-key__art" /> : null}
       </div>
       {entryKey.kind === 'text' ? <TextKey entryKey={entryKey} {...callbacks} /> : null}
       {entryKey.kind === 'choice' ? <ChoiceKey entryKey={entryKey} {...callbacks} /> : null}

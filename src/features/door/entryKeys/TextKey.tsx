@@ -39,8 +39,38 @@ export function TextKey({ entryKey, onCorrect, onWrong, locked }: EntryKeyCallba
         }}
         placeholder="?"
         disabled={locked}
+        readOnly={entryKey.symbols !== undefined}
         aria-invalid={wrong}
       />
+      {entryKey.symbols ? (
+        <div className="entry-key__symbols">
+          {entryKey.symbols.map((symbol) => (
+            <button
+              key={symbol}
+              type="button"
+              className="entry-key__symbol"
+              onClick={() => {
+                setValue((current) => current + symbol);
+                setWrong(false);
+              }}
+              disabled={locked}
+            >
+              {symbol}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="entry-key__symbol entry-key__symbol--reset"
+            onClick={() => {
+              setValue('');
+              setWrong(false);
+            }}
+            disabled={locked}
+          >
+            Löschen
+          </button>
+        </div>
+      ) : null}
       <Button type="submit" fullWidth disabled={locked}>
         Aufschließen
       </Button>

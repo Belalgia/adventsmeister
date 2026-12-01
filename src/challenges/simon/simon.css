@@ -23,3 +23,12 @@
   transform: scale(1.05);
   box-shadow: 0 0 24px rgba(242, 193, 78, 0.85);
 }
+
+.simon-grid--six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.simon-grid--six .simon-bell {
+  font-size: 32px;
+}

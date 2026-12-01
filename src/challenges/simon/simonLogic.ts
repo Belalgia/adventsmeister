@@ -6,9 +6,25 @@ export interface SimonConfig {
   buttonCount: number;
   startLength: number;
   finalLength: number;
+  /** Mistakes the player may make; after a mistake the round is played again. Default 0. */
+  maxMistakes?: number;
 }
 
-export function createSequence(config: SimonConfig, random: RandomSource): number[] {
+/**
+ * A real song instead of a random sequence: the bells are tuned to its notes,
+ * and every round plays a little more of the melody.
+ */
+export interface SimonSong {
+  /** Frequency of each bell, lowest first. */
+  bellFrequencies: readonly number[];
+  /** The melody as bell indexes. */
+  melody: readonly number[];
+}
+
+export function createSequence(config: SimonConfig, random: RandomSource, song?: SimonSong): number[] {
+  if (song) {
+    return song.melody.slice(0, config.finalLength);
+  }
   return Array.from({ length: config.finalLength }, () => randomInt(random, 0, config.buttonCount - 1));
 }
 
