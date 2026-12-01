@@ -1,13 +1,15 @@
 .door-tile {
   position: relative;
-  aspect-ratio: 80 / 88;
+  /* Height comes from the calendar grid, so all 24 doors fit on any screen. */
+  height: 100%;
+  min-height: 0;
   border-radius: var(--radius);
   border: 2px solid var(--color-gold);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 4px 8px;
+  padding: clamp(4px, 1dvh, 10px) 4px clamp(4px, 0.9dvh, 8px);
   transition: transform 0.12s ease;
 }
 
@@ -42,7 +44,7 @@
 }
 
 .door-tile__number {
-  font-size: 24px;
+  font-size: clamp(18px, 2.9dvh, 24px);
   font-weight: 700;
   line-height: 1;
 }
@@ -50,7 +52,7 @@
 /* Doors without lock (today, past): bigger, centred number. */
 .door-tile__number--large {
   margin: auto 0;
-  font-size: 30px;
+  font-size: clamp(22px, 3.6dvh, 30px);
 }
 
 /* Today: the gold border glows permanently with a soft pulse (about every 2.5 s). */

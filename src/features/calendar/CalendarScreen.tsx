@@ -23,7 +23,7 @@ export function CalendarScreen({ recipientName, role, now, progress, onOpenDoor 
   useMusic('calendar');
 
   return (
-    <NightScene>
+    <NightScene fitScreen>
       <main className="calendar">
         <header className="calendar__header">
           <StarIcon size={28} color="var(--color-gold)" filled={false} />

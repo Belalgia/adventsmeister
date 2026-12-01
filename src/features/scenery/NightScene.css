@@ -9,3 +9,11 @@
   position: relative;
   z-index: 1;
 }
+
+.night-scene--fit {
+  height: 100dvh;
+}
+
+.night-scene--fit .night-scene__content {
+  height: 100%;
+}
