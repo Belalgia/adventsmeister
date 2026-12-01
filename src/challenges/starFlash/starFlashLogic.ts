@@ -1,4 +1,4 @@
-import { randomInt, type RandomSource } from '../../core/random.ts';
+import type { RandomSource } from '../../core/random.ts';
 
 export interface StarPosition {
   x: number;
@@ -21,8 +21,4 @@ export function placeStars(count: number, random: RandomSource, minDistance = 0.
     }
   }
   return stars;
-}
-
-export function createRounds(roundCount: number, min: number, max: number, random: RandomSource): number[] {
-  return Array.from({ length: roundCount }, () => randomInt(random, min, max));
 }

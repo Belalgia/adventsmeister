@@ -1,0 +1,35 @@
+.snowball-slope {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  touch-action: none;
+}
+
+.snowball-slope__snow {
+  fill: #e4ecf6;
+}
+
+.snowball-gate__line {
+  stroke: rgba(168, 38, 43, 0.35);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+
+.snowball-gate__pole {
+  fill: #7a4a2a;
+}
+
+.snowball-gate__flag {
+  fill: #a8262b;
+}
+
+.snowball-gate--done .snowball-gate__flag {
+  fill: #1e5a43;
+}
+
+.snowball-ball {
+  fill: #ffffff;
+  stroke: #b0c0d8;
+  stroke-width: 0.8;
+}

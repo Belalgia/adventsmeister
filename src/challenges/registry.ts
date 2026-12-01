@@ -16,10 +16,18 @@ import { JugsChallenge } from './jugs/JugsChallenge.tsx';
 import { JUGS_MAX_STEPS } from './jugs/jugsLevel.ts';
 import { LightChainChallenge } from './lightChain/LightChainChallenge.tsx';
 import { LightsOutChallenge } from './lightsOut/LightsOutChallenge.tsx';
-import { LIGHTS_OUT_MAX_MOVES } from './lightsOut/lightsOutLevel.ts';
+import { LIGHTS_OUT_LEVEL } from './lightsOut/lightsOutLevel.ts';
 import { MastermindChallenge } from './mastermind/MastermindChallenge.tsx';
 import { MemoryChallenge } from './memory/MemoryChallenge.tsx';
 import { MEMORY_MAX_MISMATCHES } from './memory/memoryLevel.ts';
+import { FrostChallenge } from './frost/FrostChallenge.tsx';
+import { FROST_LEVEL } from './frost/frostLevel.ts';
+import { Match3Challenge } from './match3/Match3Challenge.tsx';
+import { MATCH3_LEVEL, MATCH3_PIECES } from './match3/match3Level.ts';
+import { PaperSnowflakeChallenge } from './paperSnowflake/PaperSnowflakeChallenge.tsx';
+import { PAPER_SNOWFLAKE_MAX_MISTAKES, PAPER_SNOWFLAKE_QUARTERS } from './paperSnowflake/paperSnowflakeLevel.ts';
+import { SnowballChallenge } from './snowball/SnowballChallenge.tsx';
+import { SNOWBALL_COURSE } from './snowball/snowballLevel.ts';
 import { MiniNonogramChallenge, TreeNonogramChallenge } from './miniNonogram/MiniNonogramChallenge.tsx';
 import { MirrorBeamChallenge } from './mirrorBeam/MirrorBeamChallenge.tsx';
 import { MIRROR_BEAM_LEVEL } from './mirrorBeam/mirrorBeamLevel.ts';
@@ -39,6 +47,7 @@ import { SNOW_CATCH_LEVEL } from './snowCatch/snowCatchLevel.ts';
 import { SokobanChallenge } from './sokoban/SokobanChallenge.tsx';
 import { SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { StarFlashChallenge } from './starFlash/StarFlashChallenge.tsx';
+import { STAR_FLASH_LEVEL } from './starFlash/starFlashLevel.ts';
 import { TakuzuChallenge } from './takuzu/TakuzuChallenge.tsx';
 import { ZoomOutChallenge } from './zoomOut/ZoomOutChallenge.tsx';
 import { ZOOM_OUT_LEVEL } from './zoomOut/zoomOutLevel.ts';
@@ -90,6 +99,35 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     Component: SoundStoryChallenge,
   },
   {
+    id: 'frost',
+    title: 'Gefrorenes Fenster',
+    howTo:
+      'Das Fenster ist zugefroren. Wisch mit dem Finger frei, was dahinter ist. Der Föhn taut ein großes Stück auf einmal frei. Aber Vorsicht: Das Eis wächst nach.',
+    rule: `Erkenne ${FROST_LEVEL.rounds} Bilder in ${FROST_LEVEL.durationMs / 1000} Sekunden. Höchstens ${FROST_LEVEL.maxMistakes} falscher Tipp, ${FROST_LEVEL.dryerUses}-mal Föhn pro Bild.`,
+    Component: FrostChallenge,
+  },
+  {
+    id: 'match3',
+    title: 'Plätzchenblech',
+    howTo: 'Tausche zwei Nachbarn, sodass drei oder mehr Gleiche in einer Reihe stehen. Wischen oder nacheinander antippen.',
+    rule: `Sammle ${MATCH3_LEVEL.target} ${MATCH3_PIECES[MATCH3_LEVEL.targetKind]} in ${MATCH3_LEVEL.maxMoves} Zügen.`,
+    Component: Match3Challenge,
+  },
+  {
+    id: 'paperSnowflake',
+    title: 'Schneeflocke ausschneiden',
+    howTo: 'Ein Blatt wurde zweimal gefaltet und dann ausgeschnitten. Welches Muster siehst du, wenn du es wieder aufklappst?',
+    rule: `${PAPER_SNOWFLAKE_QUARTERS.length} Blätter. Höchstens ${PAPER_SNOWFLAKE_MAX_MISTAKES} falsche Antwort.`,
+    Component: PaperSnowflakeChallenge,
+  },
+  {
+    id: 'snowball',
+    title: 'Schneeball durch Tore',
+    howTo: 'Der Schneeball rollt von allein den Hang hinunter und wird dabei größer. Lenke ihn mit dem Finger nach links und rechts durch alle Tore.',
+    rule: `Alle ${SNOWBALL_COURSE.gates.length} Tore ohne Pfosten zu berühren. Du hast ${SNOWBALL_COURSE.tries} Versuche.`,
+    Component: SnowballChallenge,
+  },
+  {
     id: 'memory',
     title: 'Weihnachts-Memory',
     howTo: 'Decke zwei Karten auf. Gleiche Motive bleiben offen. Finde alle Paare.',
@@ -109,7 +147,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     id: 'lightsOut',
     title: 'Kugeln ausschalten',
     howTo: 'Ein Tipp schaltet eine Kugel und ihre direkten Nachbarn um. Schalte alle Kugeln aus.',
-    rule: `Du hast höchstens ${LIGHTS_OUT_MAX_MOVES} Züge.`,
+    rule: `${(LIGHTS_OUT_LEVEL.timeLimitMs ?? 0) / 1000} Sekunden und höchstens ${LIGHTS_OUT_LEVEL.maxMoves} Züge.`,
     Component: LightsOutChallenge,
   },
   {
@@ -143,7 +181,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   {
     id: 'wordGuess',
     title: 'Weihnachtswort',
-    howTo: 'Errate das Wort mit 5 Buchstaben. Grün: richtiger Buchstabe am richtigen Platz. Gold: Buchstabe kommt vor, aber woanders.',
+    howTo: 'Errate das weihnachtliche Wort mit 7 Buchstaben. Grün: richtiger Buchstabe am richtigen Platz. Gold: Buchstabe kommt vor, aber woanders.',
     rule: 'Du hast 6 Versuche.',
     Component: WordGuessChallenge,
   },
@@ -157,8 +195,8 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   {
     id: 'starFlash',
     title: 'Sterne zählen',
-    howTo: 'Die Sterne leuchten nur ganz kurz auf. Zähle sie. Drei Runden.',
-    rule: 'Eine falsche Antwort beendet den Versuch.',
+    howTo: 'Die Sterne leuchten nur ganz kurz auf. Zähle sie.',
+    rule: `${STAR_FLASH_LEVEL.rounds} Runden mit ${STAR_FLASH_LEVEL.minStars} bis ${STAR_FLASH_LEVEL.maxStars} Sternen. Du darfst dich ${STAR_FLASH_LEVEL.maxMistakes}-mal verzählen, dann kommt die Runde nochmal.`,
     Component: StarFlashChallenge,
   },
   {

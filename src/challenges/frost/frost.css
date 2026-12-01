@@ -1,0 +1,42 @@
+.frost-window {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 6px solid #7a4a2a;
+  background: #fffaf0;
+}
+
+.frost-window > svg,
+.frost-window__ice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.frost-window__ice {
+  touch-action: none;
+  cursor: pointer;
+}
+
+.frost-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.frost-tool {
+  min-height: 44px;
+  border-radius: var(--radius-small);
+  border: 2px solid var(--color-gold);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--color-text-light);
+  font-size: 15px;
+}
+
+.frost-tool--active {
+  background: var(--color-gold);
+  color: var(--color-text-dark);
+  font-weight: 700;
+}

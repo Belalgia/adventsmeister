@@ -7,12 +7,15 @@
 
 .wg-row {
   display: grid;
-  grid-template-columns: repeat(5, 48px);
-  gap: 6px;
+  /* 7 letters still fit next to each other on a small phone. */
+  grid-template-columns: repeat(var(--word-length, 5), minmax(0, 44px));
+  gap: 5px;
+  width: 100%;
+  justify-content: center;
 }
 
 .wg-cell {
-  height: 48px;
+  aspect-ratio: 1;
   border-radius: var(--radius-small);
   border: 2px solid rgba(226, 176, 74, 0.45);
   display: flex;

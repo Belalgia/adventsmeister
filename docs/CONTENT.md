@@ -14,13 +14,13 @@ Die Spalte „Thema“ ist nur für dich.
 | 5 | binäre Suche | Buch mit 1.000 Seiten, Ja/Nein-Fragen | 10 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
 | 6 | Spiegeluhr | Uhr im Spiegel | 7:30 / halb acht | Lichtstrahl | höchstens 7 Drehungen (mindestens 5 nötig) | Z13, S18 |
 | 7 | Was gehört nicht dazu | Stollen, Spekulatius, Brezel, Lebkuchen | Brezel | Klanggeschichte | 3 Geschichten, 2 Fehler | Z2 |
-| 8 | Buchstabenfolge | A, C, E, G, ? | I | Weihnachtswort | 6 Versuche | S6 |
-| 9 | Uhrzeit | 22 Uhr + 5 Stunden | 3 | Drei gewinnt | nicht verlieren | Z19 |
-| 10 | römische Zahlen | XII + XII | 24 / XXIV | Sterne zählen | keine falsche Antwort | S11 |
-| 11 | Binärzahlen | Lampen für 6 | 4 und 2 an | Lichterkette | 60 Sekunden | Z8, S1 |
-| 12 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Das letzte Plätzchen | nicht verlieren | Z15, S16 |
-| 13 | Zweierpotenzen | 1, 2, 4, 8, 16, ? | 32 | Geschenketurm | höchstens 20 Züge | Z4, S7 |
-| 14 | versteckte Zahl | WEIHNACHTSBAUM | 8 / ACHT | Geschenke schieben | höchstens 35 Schritte | Z11, S20 |
+| 8 | Wimmelbild | Lebkuchenherzen auf dem Teller zählen | 9 | Sterne zählen | 6 Runden, 10 bis 15 Sterne, 2 Fehler | S6 |
+| 9 | optische Täuschung | Welche goldene Kerze ist größer? | Gleich groß | Gefrorenes Fenster (Frost wegwischen, Finger und Föhn) | 4 Bilder in 75 Sekunden, 1 Fehler | Z19 |
+| 10 | Streichholz | 6+4=4, ein Streichholz umlegen | 0+4=4 oder 8-4=4 | Plätzchenblech (Match-3 mit Fall-Animation) | 18 ⭐ in 20 Zügen | S11 |
+| 11 | Wer bin ich | vier Beine, fliegt, Geweih, rote Nase | Rentier | Weihnachtswort (LAMETTA) | 6 Versuche | Z8, S1 |
+| 12 | Würfelnetz | Was liegt dem ⭐ gegenüber? | 🎁 | Schneeflocke ausschneiden | 3 Blätter, 1 Fehler | Z15, S16 |
+| 13 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Kugeln ausschalten 4 × 4 | 90 Sekunden, 8 Züge (3 reichen) | Z4, S7 |
+| 14 | Fibonacci | 21, 34, 55, 89, ? | 144 | Schneeball durch Tore | 9 Tore, 3 Versuche | Z11, S20 |
 | 15 | Sortieren | 7 3 9 1 aufsteigend | 1379 | Die Wichtel aus der dunklen Höhle | kein unsicherer Platz | Z1, S13 |
 | 16 | Primzahlen | 23, 29, 31, 37, ? | 41 | Kugeln sortieren | genau 6 Tausche | Z18, S4 |
 | 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Das Geheimrad | höchstens 10 Drehungen | Z7, S10 |
@@ -46,7 +46,7 @@ Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und k
 |---|---|
 | Haus vom Nikolaus | an einer unteren Ecke starten, z. B. unten links → unten rechts → oben rechts → oben links → unten links → oben rechts → Dach → oben links → unten rechts |
 | Höher oder tiefer? | immer die Mitte des möglichen Bereichs tippen |
-| Kugeln ausschalten | die drei Kugeln auf der Diagonale von oben links nach unten rechts antippen |
+| Kugeln ausschalten (Tür 13) | Kugeln 1, 11 und 13 antippen (zeilenweise von 1 gezählt) |
 | Lichtstrahl (Tür 6) | genau diese 5 Spiegel drehen (Zeile/Spalte, oben links = Z1/S1): Z1/S4, Z2/S1, Z3/S2, Z3/S4, Z6/S2 |
 | Das kleine Bild (Tür 4) | kleiner Tannenbaum: Spitze in Spalte 4, breiteste Zeile 4, Stamm Zeilen 6 und 7 |
 | Glockenspiel (Tür 2) | Melodie „Morgen kommt der Weihnachtsmann“; Glocken von links oben nach rechts unten = C D E F G A |

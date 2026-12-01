@@ -1,0 +1,49 @@
+.paper-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.paper-folded {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.paper-folded .paper-sheet {
+  width: 44%;
+  border: 2px solid var(--color-gold);
+}
+
+.paper-folded__legend {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.paper-folded__fold {
+  color: #f09595;
+  font-weight: 700;
+}
+
+.paper-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.paper-option {
+  padding: 6px;
+  border-radius: var(--radius-small);
+  border: 2px solid var(--color-gold);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.paper-option--wrong,
+.paper-option--wrong:disabled {
+  border-color: var(--color-error);
+  opacity: 0.5;
+}

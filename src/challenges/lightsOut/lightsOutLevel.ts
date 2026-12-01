@@ -1,7 +1,18 @@
-export const LIGHTS_OUT_SIZE = 3;
+export interface LightsOutLevel {
+  size: number;
+  /** The start position is created by pressing these cells, so it is always solvable. */
+  startPresses: readonly number[];
+  maxMoves: number;
+  timeLimitMs?: number;
+}
 
-/** The start position is created by pressing these cells, so it is solvable in exactly 3 moves. */
-export const LIGHTS_OUT_START_PRESSES: readonly number[] = [0, 4, 8];
-
-/** Moves allowed: twice the optimum. */
-export const LIGHTS_OUT_MAX_MOVES = 6;
+/**
+ * Door 13: 4 × 4 like in the adventure, but a different start.
+ * The shortest solution has 3 moves (proven by challengeLogic.test.ts), 8 are allowed, 90 seconds.
+ */
+export const LIGHTS_OUT_LEVEL: LightsOutLevel = {
+  size: 4,
+  startPresses: [1, 6, 8, 11, 14],
+  maxMoves: 8,
+  timeLimitMs: 90_000,
+};

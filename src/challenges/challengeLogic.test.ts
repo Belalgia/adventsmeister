@@ -15,7 +15,7 @@ import { canMoveDisc, createTowers, isHanoiSolved, minimumMoves, moveDisc } from
 import { createHigherLower, feedbackFor, guessesLeft, isValidGuess, remainingRange } from './higherLower/higherLowerLogic.ts';
 import { JUGS_CAPACITIES, JUGS_MAX_STEPS, JUGS_TARGET } from './jugs/jugsLevel.ts';
 import { applyJugAction, minimumJugActions, reachesTarget } from './jugs/jugsLogic.ts';
-import { LIGHTS_OUT_MAX_MOVES, LIGHTS_OUT_SIZE, LIGHTS_OUT_START_PRESSES } from './lightsOut/lightsOutLevel.ts';
+import { LIGHTS_OUT_LEVEL } from './lightsOut/lightsOutLevel.ts';
 import { createFromPresses, isAllOff, toggleAt } from './lightsOut/lightsOutLogic.ts';
 import { createSecret, isSolved, scoreGuess } from './mastermind/mastermindLogic.ts';
 import { closeOpenCards, countMismatches, createMemoryGame, flipCard, isMemoryComplete } from './memory/memoryLogic.ts';
@@ -39,6 +39,13 @@ import { SLIDING_MAX_MOVES, SLIDING_SIZE, SLIDING_START } from './slidingPuzzle/
 import { isSolvedTiles, moveTile, optimalMoveCount, solvedTiles } from './slidingPuzzle/slidingLogic.ts';
 import { SOKOBAN_LEVEL, SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { isSolvable, isSokobanSolved, move, parseLevel, shortestSolutionLength } from './sokoban/sokobanLogic.ts';
+import { STAR_FLASH_LEVEL } from './starFlash/starFlashLevel.ts';
+import { MATCH3_LEVEL } from './match3/match3Level.ts';
+import { collapse, collected, createBoard, findMatches, hasValidMove, isValidSwap, resolveCascade, swap, type Board as Match3Board } from './match3/match3Logic.ts';
+import { PAPER_SNOWFLAKE_QUARTERS } from './paperSnowflake/paperSnowflakeLevel.ts';
+import { createRound, unfold } from './paperSnowflake/paperSnowflakeLogic.ts';
+import { SNOWBALL_COURSE } from './snowball/snowballLevel.ts';
+import { fitsThrough, radiusAt, startState, step } from './snowball/snowballLogic.ts';
 import { placeStars } from './starFlash/starFlashLogic.ts';
 import { TAKUZU_PUZZLE, TAKUZU_SIZE, TAKUZU_SOLUTION } from './takuzu/takuzuLevel.ts';
 import { countTakuzuSolutions, faultyLines, isTakuzuSolved, parseTakuzu } from './takuzu/takuzuLogic.ts';
@@ -102,10 +109,21 @@ describe('lights out', () => {
     const start = createFromPresses(3, [0, 4, 8]);
     expect(isAllOff(start)).toBe(false);
     expect(isAllOff([0, 4, 8].reduce((grid, press) => toggleAt(grid, 3, press), start))).toBe(true);
-    // On 3×3 every position has exactly one solution, so the level needs exactly its 3 presses.
-    expect(LIGHTS_OUT_SIZE).toBe(3);
-    expect(LIGHTS_OUT_START_PRESSES).toHaveLength(3);
-    expect(LIGHTS_OUT_MAX_MOVES).toBe(2 * LIGHTS_OUT_START_PRESSES.length);
+  });
+
+  it('door 13: the 4 × 4 level needs 3 moves at best and allows 8', () => {
+    const { size, startPresses, maxMoves } = LIGHTS_OUT_LEVEL;
+    const start = createFromPresses(size, startPresses);
+    const cellCount = size * size;
+    let best = Number.POSITIVE_INFINITY;
+    for (let mask = 0; mask < 2 ** cellCount; mask += 1) {
+      const presses = Array.from({ length: cellCount }, (_, index) => index).filter((index) => (mask >> index) & 1);
+      if (presses.length < best && isAllOff(presses.reduce((grid, press) => toggleAt(grid, size, press), start))) {
+        best = presses.length;
+      }
+    }
+    expect(best).toBe(3);
+    expect(maxMoves).toBe(8);
   });
 });
 
@@ -541,5 +559,119 @@ describe('sound story', () => {
     expect(checkTaps(['a', 'b'], ['a'])).toBe('continue');
     expect(checkTaps(['a', 'b'], ['a', 'b'])).toBe('roundComplete');
     expect(checkTaps(['a', 'b'], ['b'])).toBe('mistake');
+  });
+});
+
+describe('door 8 star counting', () => {
+  it('always places 15 stars without overlap', () => {
+    for (let seed = 1; seed <= 50; seed += 1) {
+      expect(placeStars(STAR_FLASH_LEVEL.maxStars, createRandom(seed), STAR_FLASH_LEVEL.minDistance)).toHaveLength(15);
+    }
+  });
+});
+
+describe('match 3', () => {
+  const boardOf = (rows: string[]): Match3Board => ({
+    size: rows.length,
+    kinds: 5,
+    cells: rows.join('').split('').map((kind, index) => ({ id: index + 1000, kind: Number(kind) })),
+  });
+
+  it('finds lines of three or more in rows and columns', () => {
+    const board = boardOf(['000', '123', '143']);
+    expect(findMatches(board)).toEqual([0, 1, 2]);
+    expect(findMatches(boardOf(['012', '023', '014']))).toEqual([0, 3, 6]);
+  });
+
+  it('only allows swaps that make a line, and lets pieces fall', () => {
+    const board = boardOf(['010', '102', '343']);
+    expect(isValidSwap(board, 0, 1)).toBe(false);
+    expect(isValidSwap(board, 0, 3)).toBe(false);
+    expect(isValidSwap(board, 1, 4)).toBe(true);
+    expect(isValidSwap(boardOf(['010', '102', '034']), 3, 4)).toBe(true);
+    const fallen = collapse(boardOf(['123', '000', '412']), [3, 4, 5], createRandom(1));
+    expect(fallen.board.cells.slice(3).map((piece) => piece.kind)).toEqual([1, 2, 3, 4, 1, 2]);
+    expect(fallen.drops).toHaveLength(3);
+  });
+
+  it('starts without lines but with a move, and the level is reachable for a greedy player', () => {
+    let reached = 0;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const random = createRandom(seed);
+      let board = createBoard(MATCH3_LEVEL.size, MATCH3_LEVEL.kinds, random);
+      expect(findMatches(board)).toEqual([]);
+      expect(hasValidMove(board)).toBe(true);
+      let stars = 0;
+      for (let move = 0; move < MATCH3_LEVEL.maxMoves; move += 1) {
+        let best: { a: number; b: number; score: number } | null = null;
+        for (let a = 0; a < board.cells.length; a += 1) {
+          for (const b of [a + 1, a + MATCH3_LEVEL.size]) {
+            const rightEdge = b === a + 1 && a % MATCH3_LEVEL.size === MATCH3_LEVEL.size - 1;
+            if (b >= board.cells.length || rightEdge || !isValidSwap(board, a, b)) {
+              continue;
+            }
+            const swapped = swap(board, a, b);
+            const score = collected(resolveCascade(swapped, createRandom(seed * 100 + move)), swapped, MATCH3_LEVEL.targetKind);
+            if (!best || score > best.score) {
+              best = { a, b, score };
+            }
+          }
+        }
+        if (!best) {
+          board = createBoard(MATCH3_LEVEL.size, MATCH3_LEVEL.kinds, random);
+          continue;
+        }
+        const swapped = swap(board, best.a, best.b);
+        const steps = resolveCascade(swapped, random);
+        stars += collected(steps, swapped, MATCH3_LEVEL.targetKind);
+        board = steps[steps.length - 1]?.board ?? swapped;
+        if (!hasValidMove(board)) {
+          board = createBoard(MATCH3_LEVEL.size, MATCH3_LEVEL.kinds, random);
+        }
+      }
+      if (stars >= MATCH3_LEVEL.target) {
+        reached += 1;
+      }
+    }
+    expect(reached / 40).toBeGreaterThanOrEqual(0.85);
+  });
+});
+
+describe('paper snowflake', () => {
+  it('mirrors the cuts across both folds', () => {
+    expect(unfold(['#.', '..'])).toEqual(['#..#', '....', '....', '#..#']);
+  });
+
+  it('always offers four different patterns with the right one among them', () => {
+    PAPER_SNOWFLAKE_QUARTERS.forEach((quarter, index) => {
+      const round = createRound(quarter, createRandom(index + 1));
+      expect(new Set(round.options.map((option) => option.join('/'))).size).toBe(4);
+      expect(round.options[round.correct]).toEqual(unfold(quarter));
+    });
+  });
+});
+
+describe('snowball', () => {
+  it('lets the ball through every gate when steered straight to the middle of the next one', () => {
+    let state = startState();
+    for (let frame = 0; frame < 2000 && state.status === 'rolling'; frame += 1) {
+      const next = SNOWBALL_COURSE.gates[state.passed];
+      state = step(SNOWBALL_COURSE, state, next?.center ?? 0.5, 1 / 60);
+    }
+    expect(state.status).toBe('finished');
+  });
+
+  it('keeps every gate wider than the ball, with room to spare', () => {
+    SNOWBALL_COURSE.gates.forEach((gate) => {
+      expect(fitsThrough(gate, gate.center, radiusAt(SNOWBALL_COURSE, gate.at) + 0.04)).toBe(true);
+    });
+  });
+
+  it('stops at a gate the ball does not fit through', () => {
+    let state = startState();
+    for (let frame = 0; frame < 600 && state.status === 'rolling'; frame += 1) {
+      state = step(SNOWBALL_COURSE, state, 0, 1 / 60);
+    }
+    expect(state.status).toBe('missed');
   });
 });

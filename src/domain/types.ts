@@ -33,7 +33,15 @@ export type KeyArt =
   | { kind: 'closeUp'; art: ArtName; viewBox: string }
   | { kind: 'snowman'; look: SnowmanLook; silhouette: boolean }
   /** An analogue clock showing hours:minutes, as seen in a mirror. */
-  | { kind: 'mirrorClock'; hours: number; minutes: number };
+  | { kind: 'mirrorClock'; hours: number; minutes: number }
+  /** A plate of Christmas cookies with exactly `hearts` gingerbread hearts among other cookies. */
+  | { kind: 'cookiePlate'; hearts: number; others: number; seed: number }
+  /** Two candles of equal height, one among tall and one among small candles. */
+  | { kind: 'candleIllusion' }
+  /** An equation laid out of matchsticks, e.g. "6+4=4". Digits, "+", "-" and "=". */
+  | { kind: 'matchsticks'; equation: string }
+  /** The net of a cube in a cross shape: top, then left, front, right, back, then bottom. */
+  | { kind: 'cubeNet'; faces: readonly [string, string, string, string, string, string] };
 
 interface EntryKeyBase {
   /**

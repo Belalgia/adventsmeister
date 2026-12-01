@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import '../shared/challenge.css';
 import './wordGuess.css';
 import { isWordValid, keyboardHints, scoreWord } from './wordGuessLogic.ts';
 
-const TARGET = 'KERZE';
+/** Door 11: 7 letters, 6 guesses. */
+const TARGET = 'LAMETTA';
 const LENGTH = TARGET.length;
 const MAX_GUESSES = 6;
 const KEY_ROWS = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'];
@@ -62,7 +63,7 @@ export function WordGuessChallenge({ onSolved, onFailed }: ChallengeProps) {
         <span>Versuche übrig: {MAX_GUESSES - guesses.length}</span>
         <span>Gesucht: ein Weihnachtswort</span>
       </div>
-      <div className="wg-board" aria-label="Rateraster">
+      <div className="wg-board" aria-label="Rateraster" style={{ '--word-length': LENGTH } as CSSProperties}>
         {rows.map((row, rowIndex) => (
           <div key={rowIndex} className="wg-row">
             {row.map((cell, index) => (

@@ -1,6 +1,8 @@
 import type { KeyArt } from '../../../domain/types.ts';
 import { ART } from '../../../ui/art/artCatalog.tsx';
 import { ArtCanvas, Snowman } from '../../../ui/art/christmasArt.tsx';
+import { CandleIllusion, CookiePlate, CubeNet, Matchsticks } from './riddleArt.tsx';
+import { matchstickViewBox } from './riddleArtLayout.ts';
 
 /** A clock face with hands at hours:minutes, mirrored left to right like in a mirror. */
 function MirrorClock({ hours, minutes }: { hours: number; minutes: number }) {
@@ -57,6 +59,30 @@ export function KeyArtView({ art, className }: { art: KeyArt; className?: string
       return (
         <ArtCanvas label="Uhr im Spiegel" className={className}>
           <MirrorClock hours={art.hours} minutes={art.minutes} />
+        </ArtCanvas>
+      );
+    case 'cookiePlate':
+      return (
+        <ArtCanvas label="Plätzchenteller" className={className}>
+          <CookiePlate hearts={art.hearts} others={art.others} seed={art.seed} />
+        </ArtCanvas>
+      );
+    case 'candleIllusion':
+      return (
+        <ArtCanvas label="Kerzen A und B" className={className}>
+          <CandleIllusion />
+        </ArtCanvas>
+      );
+    case 'matchsticks':
+      return (
+        <ArtCanvas viewBox={matchstickViewBox(art.equation)} label="Rechnung aus Streichhölzern" className={`${className ?? ''} entry-key__art--wide`}>
+          <Matchsticks equation={art.equation} />
+        </ArtCanvas>
+      );
+    case 'cubeNet':
+      return (
+        <ArtCanvas label="Würfelnetz" className={className}>
+          <CubeNet faces={art.faces} />
         </ArtCanvas>
       );
   }

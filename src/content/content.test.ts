@@ -5,6 +5,7 @@ import { cluesOf, countSolutions, gridFromPattern } from '../core/nonogram/nonog
 import { DOOR_ORDER, doorColor } from './calendarLayout.ts';
 import { caesarShift } from '../core/cipher/caesar.ts';
 import { DOORS } from './doors.ts';
+import { layoutCookiePlate } from '../features/door/entryKeys/riddleArtLayout.ts';
 import { FINALE_CLUES, FINALE_PATTERN } from './finale.ts';
 
 describe('door content', () => {
@@ -83,15 +84,30 @@ describe('door content', () => {
     expect(matchesAnyAnswer('7:30', answerOf(6))).toBe(true);
     expect(matchesAnyAnswer('Halb acht', answerOf(6))).toBe(true);
     expect(matchesAnyAnswer('4:30', answerOf(6))).toBe(false);
+    expect(matchesAnyAnswer('9', answerOf(8))).toBe(true);
+    expect(matchesAnyAnswer('0+4=4', answerOf(10))).toBe(true);
+    expect(matchesAnyAnswer('8 - 4 = 4', answerOf(10))).toBe(true);
+    expect(matchesAnyAnswer('rentier', answerOf(11))).toBe(true);
+    expect(matchesAnyAnswer('2', answerOf(13))).toBe(true);
+    expect(matchesAnyAnswer('144', answerOf(14))).toBe(true);
     expect(matchesAnyAnswer('4', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('vier', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('5', answerOf(1))).toBe(false);
     expect(matchesAnyAnswer('41', answerOf(16))).toBe(true);
     expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
-    expect(matchesAnyAnswer('xxiv', answerOf(10))).toBe(true);
     expect(matchesAnyAnswer('0,05', answerOf(21))).toBe(true);
     expect(matchesAnyAnswer('Weihnachtsbaum', answerOf(24))).toBe(true);
     expect(matchesAnyAnswer('Tannenbaum', answerOf(24))).toBe(false);
+  });
+
+  it('draws exactly as many cookies as the plate riddle says', () => {
+    const key = DOORS[7]?.entryKey;
+    if (key?.art?.kind !== 'cookiePlate' || key.kind !== 'text') {
+      throw new Error('Door 8 should be the cookie plate.');
+    }
+    const cookies = layoutCookiePlate(key.art.hearts, key.art.others, key.art.seed);
+    expect(cookies).toHaveLength(key.art.hearts + key.art.others);
+    expect(String(cookies.filter((cookie) => cookie.isHeart).length)).toBe(key.acceptedAnswers[0]);
   });
 
   it('gives every picture option a picture and the right choice among the options', () => {

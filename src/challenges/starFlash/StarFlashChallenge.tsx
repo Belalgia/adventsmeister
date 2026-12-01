@@ -1,31 +1,32 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { createRandom, seedFromClock } from '../../core/random.ts';
+import { createRandom, randomInt, seedFromClock } from '../../core/random.ts';
 import type { ChallengeProps } from '../../domain/types.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
 import { StarIcon } from '../../ui/icons.tsx';
 import '../shared/challenge.css';
 import './starFlash.css';
-import { createRounds, placeStars } from './starFlashLogic.ts';
-
-const ROUNDS = 3;
-const FLASH_MS = 1600;
+import { STAR_FLASH_LEVEL as LEVEL } from './starFlashLevel.ts';
+import { placeStars } from './starFlashLogic.ts';
 
 type Phase = 'ready' | 'flash' | 'answer' | 'done';
 
 export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
   const random = useMemo(() => createRandom(seedFromClock()), []);
-  const [counts] = useState(() => createRounds(ROUNDS, 6, 13, random));
+  const newCount = () => randomInt(random, LEVEL.minStars, LEVEL.maxStars);
+  const [count, setCount] = useState(newCount);
   const [round, setRound] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [lastWrong, setLastWrong] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>('ready');
   const [answer, setAnswer] = useState('');
-  const stars = useMemo(() => placeStars(counts[round] ?? 0, random), [counts, round, random]);
+  const stars = useMemo(() => placeStars(count, random, LEVEL.minDistance), [count, random]);
 
   useEffect(() => {
     if (phase !== 'flash') {
       return undefined;
     }
-    const timer = window.setTimeout(() => setPhase('answer'), FLASH_MS);
+    const timer = window.setTimeout(() => setPhase('answer'), LEVEL.flashMs);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
@@ -34,18 +35,30 @@ export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
     if (phase !== 'answer' || answer.trim() === '') {
       return;
     }
-    if (Number(answer) !== counts[round]) {
-      setPhase('done');
-      onFailed();
+    setAnswer('');
+    if (Number(answer) !== count) {
+      const nextMistakes = mistakes + 1;
+      setMistakes(nextMistakes);
+      if (nextMistakes > LEVEL.maxMistakes) {
+        setPhase('done');
+        onFailed();
+        return;
+      }
+      // The same round again with a new sky.
+      playSound('wrongKey');
+      setLastWrong(count);
+      setCount(newCount());
+      setPhase('ready');
       return;
     }
     playSound('tap');
-    setAnswer('');
-    if (round + 1 >= ROUNDS) {
+    setLastWrong(null);
+    if (round + 1 >= LEVEL.rounds) {
       setPhase('done');
       onSolved();
     } else {
       setRound(round + 1);
+      setCount(newCount());
       setPhase('ready');
     }
   }
@@ -54,7 +67,7 @@ export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
     <div className="challenge">
       <div className="challenge-status">
         <span>
-          Runde {round + 1} / {ROUNDS}
+          Runde {round + 1} / {LEVEL.rounds} · Fehler {mistakes} / {LEVEL.maxMistakes}
         </span>
         <span>{phase === 'flash' ? 'Zähl schnell!' : ''}</span>
       </div>
@@ -66,7 +79,11 @@ export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
               </span>
             ))
           : null}
-        {phase === 'ready' ? <p className="starflash-hint">Bereit? Die Sterne leuchten nur kurz.</p> : null}
+        {phase === 'ready' ? (
+          <p className="starflash-hint">
+            {lastWrong === null ? 'Bereit? Die Sterne leuchten nur kurz.' : `Es waren ${lastWrong}. Gleich nochmal!`}
+          </p>
+        ) : null}
         {phase === 'answer' ? <p className="starflash-hint">Wie viele Sterne waren es?</p> : null}
       </div>
       {phase === 'ready' ? (
