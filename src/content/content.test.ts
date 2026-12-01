@@ -46,7 +46,7 @@ describe('door content', () => {
 
   it('keeps the validated entry keys', () => {
     const prompts = DOORS.map((door) => door.entryKey.prompt);
-    expect(prompts[16]).toBe('Das Wort geht hier einen Schritt zu weit: AJNUTUFSO');
+    expect(prompts[16]).toBe('Das Wort geht hier eindeutig einen Schritt zu weit: AJNUTUFSO');
     expect(caesarShift('ZIMTSTERN', 1)).toBe('AJNUTUFSO');
   });
 
@@ -92,7 +92,6 @@ describe('door content', () => {
     expect(matchesAnyAnswer('144', answerOf(14))).toBe(true);
     expect(matchesAnyAnswer('12', answerOf(15))).toBe(true);
     expect(matchesAnyAnswer('500.500', answerOf(16))).toBe(true);
-    expect(matchesAnyAnswer('40', answerOf(18))).toBe(true);
     expect(matchesAnyAnswer('b2', answerOf(19))).toBe(true);
     expect(matchesAnyAnswer('XVI', answerOf(20))).toBe(true);
     expect(matchesAnyAnswer('4', answerOf(1))).toBe(true);
@@ -115,10 +114,13 @@ describe('door content', () => {
     const sequence = arrows.prompt.replace(/[^→←↑↓]/g, '');
     expect(walkArrows(arrows.art.start, sequence)).toBe(arrows.acceptedAnswers[0]);
     const lamps = DOORS[17]?.entryKey;
-    if (lamps?.kind !== 'text' || lamps.art?.kind !== 'lampChain') {
+    if (lamps?.kind !== 'lamps') {
       throw new Error('Door 18 should be the lamp riddle.');
     }
-    expect(String(parseInt(lamps.art.lamps, 2))).toBe(lamps.acceptedAnswers[0]);
+    // 8 lamps, worth 128 down to 1, without numbers on them; 40 = lamps 3 and 5 on.
+    expect(lamps.placeValues).toEqual([128, 64, 32, 16, 8, 4, 2, 1]);
+    expect(lamps.target).toBe(40);
+    expect(lamps.hideValues).toBe(true);
   });
 
   it('draws exactly as many cookies as the plate riddle says', () => {

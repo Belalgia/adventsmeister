@@ -12,13 +12,20 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  * - "Jingle Bells" (James Lord Pierpont, 1857)
  * - "We Wish You a Merry Christmas" (traditional English carol)
  * - "Joy to the World" (Lowell Mason after Händel, 1839), once, at the very end of the adventure
+ * - "Deck the Halls" (Welsh traditional), after a solved challenge
+ * - "Good King Wenceslas" (Piae Cantiones, 1582) and "O Tannenbaum" (traditional, 1824), in the challenges
  *
  * Exactly one track plays at a time. Screens request a track with `useMusic`; the mute switch
  * stops and restarts it. Music plays only while the app is visible: it stops when the app goes
  * to the background or the screen locks, and comes back when the app is opened again.
  */
 
-export type MusicTrack = 'calendar' | 'door' | 'challenge' | 'adventure' | 'finale';
+/**
+ * 'calendar', 'door', 'adventure', 'finale' and 'success' are fixed pieces. Challenges play a song that
+ * changes from door to door: 'challenge-<song>' at normal speed, 'challenge-<song>-fast' for games
+ * against the clock (see challengeTrack).
+ */
+export type MusicTrack = 'calendar' | 'door' | 'adventure' | 'finale' | 'success' | `challenge-${number}` | `challenge-${number}-fast`;
 
 /** A note name like "G5" (or null for a rest) and its length in steps. */
 type Step = readonly [note: string | null, steps: number];
@@ -142,13 +149,71 @@ const JOY_TO_THE_WORLD: Melody = {
   ],
 };
 
-const MELODIES: Record<MusicTrack, Melody> = {
+/** After a solved challenge, until the way back to the calendar. 4/4, one step = one eighth note. */
+const DECK_THE_HALLS: Melody = {
+  stepSeconds: 0.16,
+  gain: 0.045,
+  steps: [
+    ['G5', 3], ['F5', 1], ['E5', 2], ['D5', 2], ['C5', 2], ['D5', 2], ['E5', 2], ['C5', 2],
+    ['D5', 1], ['E5', 1], ['F5', 1], ['D5', 1], ['E5', 3], ['D5', 1], ['C5', 2], ['B4', 2], ['C5', 4],
+    ['G5', 3], ['F5', 1], ['E5', 2], ['D5', 2], ['C5', 2], ['D5', 2], ['E5', 2], ['C5', 2],
+    ['D5', 1], ['E5', 1], ['F5', 1], ['D5', 1], ['E5', 3], ['D5', 1], ['C5', 2], ['B4', 2], ['C5', 4],
+    [null, 8],
+  ],
+};
+
+/** A challenge song. 4/4, one step = one eighth note. */
+const GOOD_KING_WENCESLAS: Melody = {
+  stepSeconds: 0.2,
+  gain: 0.04,
+  steps: [
+    ['G5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['G5', 2], ['G5', 2], ['D5', 4],
+    ['E5', 2], ['D5', 2], ['E5', 2], ['F#5', 2], ['G5', 4], ['G5', 4],
+    ['G5', 2], ['G5', 2], ['G5', 2], ['A5', 2], ['G5', 2], ['G5', 2], ['D5', 4],
+    ['E5', 2], ['D5', 2], ['E5', 2], ['F#5', 2], ['G5', 4], ['G5', 4],
+    [null, 8],
+  ],
+};
+
+/** A challenge song. 3/4, one step = one eighth note. */
+const O_TANNENBAUM: Melody = {
+  stepSeconds: 0.2,
+  gain: 0.04,
+  steps: [
+    ['D5', 2], ['G5', 3], ['G5', 1], ['G5', 4], ['A5', 2], ['B5', 3], ['B5', 1], ['B5', 4],
+    ['B5', 2], ['A5', 2], ['B5', 2], ['C6', 4], ['F#5', 2], ['A5', 4], ['G5', 2],
+    [null, 6],
+  ],
+};
+
+/** The songs of the challenges, in the order the doors use them. */
+const CHALLENGE_SONGS: readonly Melody[] = [JINGLE_BELLS, GOOD_KING_WENCESLAS, O_TANNENBAUM, DECK_THE_HALLS];
+
+/** Games against the clock play their song this much faster. */
+const FAST_TEMPO = 0.72;
+
+/** The challenge song of a door: neighbouring doors never share one; `fast` for timed games. */
+export function challengeTrack(doorNumber: number, fast: boolean): MusicTrack {
+  const song = (doorNumber - 1) % CHALLENGE_SONGS.length;
+  return fast ? `challenge-${song}-fast` : `challenge-${song}`;
+}
+
+function melodyOf(track: MusicTrack): Melody | undefined {
+  const challenge = /^challenge-(\d+)(-fast)?$/.exec(track);
+  if (challenge) {
+    const song = CHALLENGE_SONGS[Number(challenge[1])];
+    return song && challenge[2] ? { ...song, stepSeconds: song.stepSeconds * FAST_TEMPO } : song;
+  }
+  return FIXED_MELODIES[track as keyof typeof FIXED_MELODIES];
+}
+
+const FIXED_MELODIES = {
   calendar: MORGEN_KOMMT,
   door: SILENT_NIGHT,
-  challenge: JINGLE_BELLS,
   adventure: WE_WISH_YOU,
   finale: JOY_TO_THE_WORLD,
-};
+  success: DECK_THE_HALLS,
+} as const;
 
 const LOOKAHEAD_SECONDS = 0.8;
 const SCHEDULER_INTERVAL_MS = 200;
@@ -185,7 +250,10 @@ function startPlayback(track: MusicTrack): void {
   if (!audio) {
     return;
   }
-  const melody = MELODIES[track];
+  const melody = melodyOf(track);
+  if (!melody) {
+    return;
+  }
   const bus = audio.createGain();
   bus.gain.value = 1;
   bus.connect(audio.destination);

@@ -56,7 +56,10 @@ export function KnightTourChallenge({ onSolved, onFailed }: ChallengeProps) {
           Zurück: {undos} / {LEVEL.maxUndos}
         </span>
       </div>
-      <div className="knight-board challenge-board" style={{ gridTemplateColumns: `repeat(${LEVEL.size}, minmax(0, 1fr))` }}>
+      <div className="knight-board challenge-board" style={{
+          gridTemplateColumns: `repeat(${LEVEL.size}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${LEVEL.size}, minmax(0, 1fr))`,
+        }}>
         {Array.from({ length: LEVEL.size * LEVEL.size }, (_, index) => {
           const square = { row: Math.floor(index / LEVEL.size), column: index % LEVEL.size };
           const step = tour.findIndex((visited) => sameSquare(visited, square));

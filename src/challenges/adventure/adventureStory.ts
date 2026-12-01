@@ -119,16 +119,16 @@ export const ACTS: readonly Act[] = [
     place: 'Eisfluss',
     steps: [
       scene(
-        'Der Schlitten ist zu klein für alle Wichtel. Also geht es zu Fuß durch den Frostwald. An einer Kreuzung steht ein Wegweiser, aber die Schrift darauf ist völlig durcheinander.',
+        'Der Schlitten ist zu klein für alle Wichtel. Also geht es zu Fuß durch den Frostwald. An einer Kreuzung steht ein Wegweiser, aber statt Buchstaben stehen nur seltsame Zeichen darauf.',
       ),
       fipsExplains(
-        'Das war bestimmt Griesgram! Er hat alle Buchstaben verschoben. Weißt du noch, Tür 17?',
-        'Dreh das Rad, bis die Schrift wieder lesbar ist. Aber nicht zu oft.',
-        'Jeder Buchstabe wurde im Alphabet um gleich viele Stellen weitergeschoben. Mit dem Rad schiebst du alle zusammen zurück. Mein Tipp: Schau dir ein kurzes Wort an und überleg, wie weit es verschoben ist, bevor du drehst. Die Drehungen sind begrenzt.',
+        'Griesgrams Geheimschrift! Jedes Zeichen ist ein Buchstabe. Das Schild nach links zeigt zurück, dorthin, wo wir gerade herkommen.',
+        'Trag unten zu jedem Zeichen den passenden Buchstaben ein, bis das rechte Schild einen Sinn ergibt.',
+        'Jedes Zeichen steht immer für denselben Buchstaben. Das linke Schild zeigt zur Eisburg, da kommen wir her. Daraus kennst du schon ein paar Zeichen. Die übrigen findest du, wenn du überlegst, welche Wörter auf dem rechten Schild Sinn ergeben. Mein Tipp: Fang mit dem ersten Wort an, wir wollen ja zum Fluss.',
       ),
-      game('signpost', 'Der verdrehte Wegweiser'),
+      game('signpost', 'Griesgrams Geheimschrift'),
       scene(
-        'Nach Norden, zum Eisfluss! Dort führt nur eine alte, wackelige Hängebrücke hinüber. Es ist stockdunkel, und ihr habt eine einzige Laterne.',
+        'Hinter der alten Eiche liegt der Eisfluss. Hinüber führt nur eine wackelige Hängebrücke. Es ist stockdunkel, und ihr habt eine einzige Laterne.',
       ),
       fipsExplains(
         'Die Brücke trägt höchstens zwei auf einmal, und ohne Laterne traut sich keiner drauf. Die Schnellsten sind Pip und Lotte, ich bin mittel, und Opa Tannzapf ist … gemütlich.',
@@ -193,8 +193,8 @@ export const ACTS: readonly Act[] = [
       scene('Die Geschenke sind fertig! Jetzt muss alles in den Schlitten. Aber der Laderaum ist knapp bemessen.', SANTA),
       fipsExplains(
         'Es muss wirklich alles hinein, ohne Lücke. Sonst fällt unterwegs etwas heraus!',
-        'Wähle ein Geschenk, dreh es, wenn nötig, und tippe die Stelle im Laderaum an.',
-        'Tippe ein Geschenk an, dann mit „Drehen“ in die richtige Lage bringen und auf das Feld tippen, wo seine linke obere Ecke hin soll. Ein Geschenk im Laderaum nimmst du wieder heraus, indem du es antippst. Mein Tipp: Erst die sperrigen Pakete in die Ecken, die kleinen zum Schluss.',
+        'Wähle ein Geschenk, dreh es, wenn nötig, und tippe das Feld an, wo sein Punkt hin soll.',
+        'Tippe ein Geschenk an, bring es mit „Drehen“ in die richtige Lage und tippe dann das Feld an, wo sein markierter Punkt hin soll. Ein Geschenk im Laderaum nimmst du wieder heraus, indem du es antippst, und „Zurücknehmen“ holt das letzte zurück. Mein Tipp: Erst die sperrigen Pakete in die Ecken, die kleinen zum Schluss.',
       ),
       game('packing', 'Geschenke verladen'),
       scene('Und jetzt der schnellste Weg! In dieser Nacht zählt jede Minute.', SANTA),

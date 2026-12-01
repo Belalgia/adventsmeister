@@ -2,13 +2,15 @@ import './LampRow.css';
 
 interface LampRowProps {
   placeValues: readonly number[];
+  /** Hide the numbers above the bulbs. */
+  hideValues?: boolean;
   lampsOn: readonly boolean[];
   onToggle: (index: number) => void;
   disabled?: boolean;
 }
 
 /** A Christmas light chain whose bulbs carry place values (binary numbers). */
-export function LampRow({ placeValues, lampsOn, onToggle, disabled = false }: LampRowProps) {
+export function LampRow({ placeValues, hideValues = false, lampsOn, onToggle, disabled = false }: LampRowProps) {
   return (
     <div className="lamp-row">
       <svg className="lamp-row__wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
@@ -18,13 +20,13 @@ export function LampRow({ placeValues, lampsOn, onToggle, disabled = false }: La
         const on = lampsOn[index] ?? false;
         return (
           <div key={value} className="lamp-row__slot">
-            <span className="lamp-row__value serif">{value}</span>
+            {hideValues ? null : <span className="lamp-row__value serif">{value}</span>}
             <button
               type="button"
               className={`lamp-row__bulb ${on ? 'lamp-row__bulb--on' : ''}`}
               onClick={() => onToggle(index)}
               aria-pressed={on}
-              aria-label={`Lampe mit Wert ${value}, ${on ? 'an' : 'aus'}`}
+              aria-label={hideValues ? `Lampe ${index + 1}, ${on ? 'an' : 'aus'}` : `Lampe mit Wert ${value}, ${on ? 'an' : 'aus'}`}
               disabled={disabled}
             />
           </div>

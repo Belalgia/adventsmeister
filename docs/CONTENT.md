@@ -10,21 +10,21 @@ Die Spalte „Thema“ ist nur für dich.
 | 1 | Fangfrage | Rentier: Schwanz als Bein zählen? | 4 / vier | Schneeflocken fangen | 25 Flocken in 45 Sekunden | Z10 |
 | 2 | Formenreihe | ⭐ 🔔 ⭐ 🔔 🔔 ⭐ 🔔 🔔 🔔 … (Formen antippen) | ⭐🔔🔔🔔🔔 | Glockenspiel („Morgen kommt der Weihnachtsmann“) | 10 Runden, 3 Fehler | S3 |
 | 3 | Nahaufnahme | Ausschnitt einer Zeichnung | Zuckerstange | Was wird das? (Zoom-out) | 6 Bilder in 60 Sekunden, 1 Fehler | Z17 |
-| 4 | Schatten | Welcher Schneemann wirft den Schatten? | C | Das kleine Bild (Nonogramm 7 × 7, nur Einzelzahlen) | 3 Minuten, 3 Fehler | S14 |
-| 5 | binäre Suche | Buch mit 1.000 Seiten, Ja/Nein-Fragen | 10 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
+| 4 | Schatten | Welcher Schneemann wirft den Schatten? | C | Das kleine Bild (Nonogramm 7 × 7, nur Einzelzahlen, Tippen malt oder leert) | 3 Minuten | S14 |
+| 5 | binäre Suche | Buch mit 1.000 Seiten: wie oft höchstens umschlagen? | 10 | Kugel-Code knacken | 10 Versuche | Z5, S9 |
 | 6 | Spiegeluhr | Uhr im Spiegel | 7:30 / halb acht | Lichtstrahl | höchstens 7 Drehungen (mindestens 5 nötig) | Z13, S18 |
 | 7 | Was gehört nicht dazu | Stollen, Spekulatius, Brezel, Lebkuchen | Brezel | Klanggeschichte | 3 Geschichten, 2 Fehler | Z2 |
-| 8 | Wimmelbild | Lebkuchenherzen auf dem Teller zählen | 9 | Sterne zählen | 6 Runden, 10 bis 15 Sterne, 2 Fehler | S6 |
+| 8 | Wimmelbild | Lebkuchenherzen auf dem Teller zählen | 9 | Sterne zählen (Runde 1 bis 8 Sterne, dann steigend 10 bis 15) | 6 Runden, 2 Fehler | S6 |
 | 9 | optische Täuschung | Welche goldene Kerze ist größer? | Gleich groß | Gefrorenes Fenster (Frost wegwischen, Finger und Föhn) | 4 Bilder in 75 Sekunden, 1 Fehler | Z19 |
-| 10 | Streichholz | 6+4=4, ein Streichholz umlegen | 0+4=4 oder 8-4=4 | Plätzchenblech (Match-3 mit Fall-Animation) | 18 ⭐ in 20 Zügen | S11 |
+| 10 | Streichholz | 6+4=4, ein Streichholz umlegen | 0+4=4 oder 8-4=4 | Plätzchenblech (Match-3 mit Fall-Animation) | 14 ⭐ in 15 Zügen | S11 |
 | 11 | Wer bin ich | vier Beine, fliegt, Geweih, rote Nase | Rentier | Weihnachtswort (LAMETTA) | 6 Versuche | Z8, S1 |
 | 12 | Würfelnetz | Was liegt dem ⭐ gegenüber? | 🎁 | Schneeflocke ausschneiden | 3 Blätter, 1 Fehler | Z15, S16 |
-| 13 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Kugeln ausschalten 4 × 4 | 90 Sekunden, 8 Züge (3 reichen) | Z4, S7 |
+| 13 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Kugeln ausschalten 4 × 4 (mindestens 7 Züge nötig) | 2 Minuten | Z4, S7 |
 | 14 | Fibonacci | 21, 34, 55, 89, ? | 144 | Schneeball durch Tore | 9 Tore, 3 Versuche | Z11, S20 |
 | 15 | Dreiecke zählen | Tannenbaum aus Dreiecken | 12 | Baum schmücken (Fehler nach Regeln finden) | 3 Bäume, 2 Fehlgriffe | Z1, S13 |
 | 16 | Gauß | 1 + 2 + … + 1.000 | 500500 | Rentierpfad (Zip 6 × 6) | 3 Minuten | Z18, S4 |
-| 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Kakao für alle (Rohre drehen) | 18 Drehungen (14 nötig) | Z7, S10 |
-| 18 | Binärzahl | Lichterkette mit 8 Lampen, ohne Zahlen | 40 | Kodieren (Lauflängen-Code) | 7 Zeilen, 2 Fehler | Z14, S2 |
+| 17 | Caesar +1 | Das Wort geht hier eindeutig einen Schritt zu weit: AJNUTUFSO | ZIMTSTERN | Kakao für alle (Rohre drehen) | 18 Drehungen (14 nötig) | Z7, S10 |
+| 18 | Binärzahl | 8 Lampen ohne Zahlen selbst anschalten: binäres Alter | Lampen 3 und 5 an (40) | Kodieren (Lauflängen-Code) | 7 Zeilen, 2 Fehler | Z14, S2 |
 | 19 | Pfeilfolge | Start C3, → → ↑ ↑ ← ↓ ← ← | B2 | Eis-Rutsch-Labyrinth | 12 Züge (9 nötig) | Z9, S17 |
 | 20 | römische Zahlen | XIV + IX − VII | 16 / XVI | Rentiersprung (Springertour 5 × 5) | 12-mal zurücknehmen | Z20, S8 |
 | 21 | Waage | 🎁 = 🔔🔔🔔, 🔔🔔 = ⭐⭐⭐⭐ | 6 | Sterne und Schneeflocken (Takuzu) | 3 Minuten | Z6, S15 |
@@ -50,7 +50,7 @@ Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und k
 | Rentiersprung (Tür 20) | A1 C2 E1 D3 E5 C4 A5 B3 C1 A2 B4 D5 E3 D1 B2 A4 C5 E4 D2 B1 A3 B5 C3 E2 D4 (Spalten A–E, Zeilen 1–5 von oben) |
 | Rentierpfad (Tür 16) | Zeile/Spalte ab 1: 3/4 4/4 4/3 3/3 3/2 3/1 4/1 4/2 5/2 5/1 6/1 6/2 6/3 5/3 5/4 6/4 6/5 6/6 5/6 5/5 4/5 4/6 3/6 3/5 2/5 2/6 1/6 1/5 1/4 2/4 2/3 1/3 1/2 1/1 2/1 2/2 |
 | Weihnachtskrimi (Tür 23) | Mia war es (nur bei ihr lügt genau einer: Hanne). Lügen je Verdacht: Bruno 2, Fritzi 2, Hanne 3, Kalle 3, Mia 1 |
-| Kugeln ausschalten (Tür 13) | Kugeln 1, 11 und 13 antippen (zeilenweise von 1 gezählt) |
+| Kugeln ausschalten (Tür 13) | Kugeln 1, 2, 4, 5, 6, 9, 12 antippen (zeilenweise von 1 gezählt) |
 | Lichtstrahl (Tür 6) | genau diese 5 Spiegel drehen (Zeile/Spalte, oben links = Z1/S1): Z1/S4, Z2/S1, Z3/S2, Z3/S4, Z6/S2 |
 | Das kleine Bild (Tür 4) | kleiner Tannenbaum: Spitze in Spalte 4, breiteste Zeile 4, Stamm Zeilen 6 und 7 |
 | Glockenspiel (Tür 2) | Melodie „Morgen kommt der Weihnachtsmann“; Glocken von links oben nach rechts unten = C D E F G A |
@@ -84,13 +84,13 @@ Der Schlosscode darf deshalb nur die Ziffern 1 bis 9 enthalten (`npm run vault` 
 |---|---|---|
 | 1 Die Befreiung (Eisburg) | Griesgrams Kerker (Escape Room, 2 Fehlversuche) | Teppich: Zettel „Zähle nur, was leuchtet“. Brennende Kerzen: Rot 3, Grün 1, Gold 4 → Truhe 3-1-4 → Schlüssel → Tür |
 | | Mützen-Höhle (12 Wichtel) | jeden Neuen an die Grenze zwischen Schwarz und Weiß stellen |
-| 2 Der Weg nach Hause (Eisfluss) | Verdrehter Wegweiser (Caesar, 11 Drehungen) | 9-mal nach rechts → NACH NORDEN ZUM EISFLUSS |
+| 2 Der Weg nach Hause (Eisfluss) | Griesgrams Geheimschrift (3-mal prüfen) | linkes Schild = EISBURG; rechtes Schild: EISFLUSS HINTER DER EICHE |
 | | Brücke bei Nacht (1/3/6/8/12, 29 Brücken-Minuten, 4 Minuten) | 1+3 hin, 1 zurück, 8+12 hin, 3 zurück, 1+3 hin, 1 zurück, 1+6 hin = 29 |
 | | Plätzchen-Duell gegen Knorz (23, 1 bis 4) | erst 2 nehmen, dann immer auf 5 ergänzen (21, 16, 11, 6, 1 übrig lassen) |
 | 3 Die Werkstatt | Schaltkasten (3 Versuche, 4 Minuten) | A aus, B aus, C an, D an, E aus, F an |
 | | Wichtel-Fließband (24 Spielzeuge, 3 Fehler) | Rot: 🧸 🪀, Grün: 🚂 🎨, Gold: ⚽ 🪁 |
 | | Glühwein 4 l / 9 l → 6 l (10 Schritte) | 9 l füllen → in 4 l → 4 l leeren → in 4 l → 4 l leeren → 1 l in 4 l → 9 l füllen → in 4 l gießen |
-| 4 Die letzte Reise (Himmel) | Geschenke verladen (5 × 4, 3 Minuten) | Zeile/Spalte der linken oberen Ecke ab 1: Rot 1/1 (T nach unten), Gold 1/4, Grün 2/1 (L), Blau 2/2 (T nach oben), Lila 3/4, Klein 4/3 |
+| 4 Die letzte Reise (Himmel) | Geschenke verladen (5 × 4, 3 Minuten, Pakete kommen zufällig gedreht) | Laderaum zeilenweise: Rot Rot Rot Gold Gold / Grün Rot Blau Gold Gold / Grün Blau Blau Blau Lila / Grün Grün Klein Lila Lila |
 | | Die schnellste Route (2 Versuche) | Nordpol → Polarlicht → Tannenwald → Zuhause = 13 Minuten |
 | | Der Funkspruch (Vigenère, Schlüssel STERN, 3 Versuche) | LADET MICH EIN |
 | | Durch den Sturm (11 Lücken, 3 Versuche) | immer zur Mitte der nächsten Lücke lenken |

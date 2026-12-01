@@ -109,8 +109,11 @@ grün ist.
 Alle Effekte und die Musik werden zur Laufzeit mit der Web Audio API synthetisiert
 (`services/sound/`). Es gibt keine Audiodateien und damit keine Lizenzfragen. Die Musik spielt
 gemeinfreie Melodien als Spieluhr: „Morgen kommt der Weihnachtsmann“ (Kalender), „Stille Nacht“
-(in einer Tür), „Jingle Bells“ (Challenges) und „We Wish You a Merry Christmas“ (Abenteuer). Die Musik
-läuft nur, solange die App sichtbar ist (`visibilitychange`). Beim Glockenspiel bleibt es still, weil man die Töne
+(in einer Tür), in den Challenges je nach Tür „Jingle Bells“, „Good King Wenceslas“, „O Tannenbaum“ oder
+„Deck the Halls“ (benachbarte Türen nie gleich, bei Spielen auf Zeit schneller), „Deck the Halls“ nach
+einer geschafften Challenge, „We Wish You a Merry Christmas“ im Abenteuer und einmalig „Joy to the World“
+zum Schluss. Die Musik läuft nur, solange die App sichtbar ist (`visibilitychange`). Geschichte und
+Rätseltexte erscheinen wie mit der Schreibmaschine (`ui/Typewriter.tsx`, ein Tipp zeigt alles). Beim Glockenspiel bleibt es still, weil man die Töne
 hören muss. Der Lautsprecher-Knopf oben rechts schaltet alles stumm; die Einstellung liegt pro Gerät
 unter `adventsmeister:settings:sound`, getrennt vom Fortschritt. Der Audio-Kontext startet erst nach der
 ersten Berührung (Vorgabe von iOS).

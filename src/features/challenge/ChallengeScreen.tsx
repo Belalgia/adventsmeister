@@ -2,8 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { CALENDAR_CONFIG } from '../../config/calendarConfig.ts';
 import { remainingCooldownMs } from '../../core/calendar/doorRules.ts';
 import type { AccessRole } from '../../core/crypto/secretVault.ts';
-import type { ChallengeContext, ChallengeDefinition, ChallengeMusic } from '../../domain/types.ts';
-import { useMusic, type MusicTrack } from '../../services/sound/musicService.ts';
+import type { ChallengeContext, ChallengeDefinition } from '../../domain/types.ts';
+import { challengeTrack, useMusic, type MusicTrack } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
 import { useNow } from '../../state/useNow.ts';
@@ -24,11 +24,15 @@ interface ChallengeScreenProps {
 
 type Phase = 'rules' | 'playing' | 'won' | 'failed';
 
-function musicTrack(music: ChallengeMusic | undefined): MusicTrack | null {
-  if (music === 'none') {
+/** undefined: the challenge picks its music itself (the adventure switches between its pieces). */
+function musicTrack(challenge: ChallengeDefinition, doorNumber: number): MusicTrack | null | undefined {
+  if (challenge.music === 'none') {
     return null;
   }
-  return music ?? 'challenge';
+  if (challenge.music === 'adventure') {
+    return undefined;
+  }
+  return challengeTrack(doorNumber, challenge.timed === true);
 }
 
 function formatDuration(ms: number): string {
@@ -51,7 +55,12 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
   const cooldownMs = remainingCooldownMs(progress.door(doorNumber), { now, role }, CALENDAR_CONFIG.retryCooldownMs);
   const coolingDown = cooldownMs > 0 && phase !== 'won';
   const playing = !coolingDown && phase === 'playing';
-  useMusic(playing ? musicTrack(challenge.music) : 'door');
+  // Listening games stay silent already in the rules dialog, where their sounds can be tried out.
+  // After a win the success song plays until the way back to the calendar.
+  // The adventure's closing music is left to play out.
+  const wonTrack = challenge.music === 'adventure' ? undefined : 'success';
+  const track = phase === 'won' ? wonTrack : playing || challenge.music === 'none' ? musicTrack(challenge, doorNumber) : 'door';
+  useMusic(track);
 
   const handleCheckpoint = useCallback(
     (checkpoint: number) => progress.saveCheckpoint(doorNumber, checkpoint),
@@ -130,6 +139,7 @@ export function ChallengeScreen({ doorNumber, challenge, role, progress, reward,
           <p>
             <strong>Vorgabe:</strong> {challenge.rule}
           </p>
+          {challenge.Preview ? <challenge.Preview /> : null}
           <p>Du hast einen Versuch. Klappt es nicht, kannst du es nach einer kurzen Wartezeit erneut probieren.</p>
         </Dialog>
       ) : null}

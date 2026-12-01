@@ -1,5 +1,4 @@
 import { BridgeGame } from '../bridge/BridgeGame.tsx';
-import { CaesarWheelGame } from '../caesarWheel/CaesarWheelGame.tsx';
 import { CaveHatsGame } from '../caveHats/CaveHatsGame.tsx';
 import { CircuitGame } from '../circuit/CircuitGame.tsx';
 import { JugsGame } from '../jugs/JugsGame.tsx';
@@ -17,7 +16,7 @@ import {
   ADVENTURE_PACKING,
   ADVENTURE_RADIO,
   ADVENTURE_ROUTE,
-  ADVENTURE_SIGNPOST,
+  ADVENTURE_SECRET_SCRIPT,
   ADVENTURE_STORM,
 } from './adventureLevels.ts';
 import type { GameKind } from './adventureStory.ts';
@@ -26,6 +25,7 @@ import { EscapeRoomGame } from './games/EscapeRoomGame.tsx';
 import { PackingGame } from './games/PackingGame.tsx';
 import { RadioGame } from './games/RadioGame.tsx';
 import { RouteGame } from './games/RouteGame.tsx';
+import { SecretScriptGame } from './games/SecretScriptGame.tsx';
 
 interface AdventureGameProps {
   kind: GameKind;
@@ -42,14 +42,7 @@ export function AdventureGame({ kind, onSolved, onFailed }: AdventureGameProps) 
     case 'cave':
       return <CaveHatsGame elves={ADVENTURE_CAVE.elves} minPerColor={ADVENTURE_CAVE.minPerColor} {...results} />;
     case 'signpost':
-      return (
-        <CaesarWheelGame
-          ciphertext={ADVENTURE_SIGNPOST.ciphertext}
-          plaintext={ADVENTURE_SIGNPOST.plaintext}
-          maxTurns={ADVENTURE_SIGNPOST.maxTurns}
-          {...results}
-        />
-      );
+      return <SecretScriptGame level={ADVENTURE_SECRET_SCRIPT} {...results} />;
     case 'bridge':
       return (
         <BridgeGame times={ADVENTURE_BRIDGE.times} limit={ADVENTURE_BRIDGE.limit} timeLimitMs={ADVENTURE_BRIDGE.timeLimitMs} {...results} />

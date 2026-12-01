@@ -55,7 +55,7 @@ import { SONG_SIMON_CONFIG } from './simon/simonSong.ts';
 import { SlidingPuzzleChallenge } from './slidingPuzzle/SlidingPuzzleChallenge.tsx';
 import { SLIDING_MAX_MOVES } from './slidingPuzzle/slidingLevel.ts';
 import { SnowCatchChallenge } from './snowCatch/SnowCatchChallenge.tsx';
-import { SoundStoryChallenge } from './soundStory/SoundStoryChallenge.tsx';
+import { SoundStoryChallenge, SoundStoryPreview } from './soundStory/SoundStoryChallenge.tsx';
 import { SOUND_STORY_LEVEL } from './soundStory/soundStoryLevel.ts';
 import { SNOW_CATCH_LEVEL } from './snowCatch/snowCatchLevel.ts';
 import { SokobanChallenge } from './sokoban/SokobanChallenge.tsx';
@@ -75,6 +75,7 @@ import { WordGuessChallenge } from './wordGuess/WordGuessChallenge.tsx';
 const CHALLENGES: readonly ChallengeDefinition[] = [
   {
     id: 'snowCatch',
+    timed: true,
     title: 'Schneeflocken fangen',
     howTo: 'Tippe die fallenden Schneeflocken an, bevor sie den Boden berühren.',
     rule: `Fange ${SNOW_CATCH_LEVEL.target} Schneeflocken in ${SNOW_CATCH_LEVEL.durationMs / 1000} Sekunden.`,
@@ -82,6 +83,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'zoomOut',
+    timed: true,
     title: 'Was wird das?',
     howTo: 'Du siehst zuerst nur einen winzigen Ausschnitt, dann wird das Bild immer größer. Tippe an, was es ist.',
     rule: `Erkenne alle ${ZOOM_OUT_LEVEL.rounds} Bilder in ${ZOOM_OUT_LEVEL.durationMs / 1000} Sekunden. Höchstens ${ZOOM_OUT_LEVEL.maxMistakes} falscher Tipp.`,
@@ -89,10 +91,11 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'treeNonogram',
+    timed: true,
     title: 'Das kleine Bild',
     howTo:
-      'Die Zahl neben einer Zeile sagt, wie viele Kästchen dort direkt nebeneinander ausgemalt sind. Die Zahl über einer Spalte sagt dasselbe von oben nach unten. Tippen: leer → ausmalen → ×.',
-    rule: `${(TREE_NONOGRAM_LEVEL.timeLimitMs ?? 0) / 60_000} Minuten. Beim ${TREE_NONOGRAM_LEVEL.maxMistakes}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
+      'Die Zahl neben einer Zeile sagt, wie viele Kästchen dort direkt nebeneinander ausgemalt sind. Die Zahl über einer Spalte sagt dasselbe von oben nach unten. Ein Tipp malt aus, ein zweiter macht das Kästchen wieder leer.',
+    rule: `Du hast ${(TREE_NONOGRAM_LEVEL.timeLimitMs ?? 0) / 60_000} Minuten.`,
     Component: TreeNonogramChallenge,
   },
   {
@@ -106,14 +109,16 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     id: 'soundStory',
     title: 'Klanggeschichte',
     howTo:
-      'Hör dir zuerst alle Geräusche an. Dann erzählt eine Geschichte nur mit Geräuschen. Tippe sie danach in der Reihenfolge an, in der du sie gehört hast.',
+      'Eine Geschichte wird nur mit Geräuschen erzählt. Tippe die Geräusche danach in der Reihenfolge an, in der du sie gehört hast.',
     rule: `${SOUND_STORY_LEVEL.roundLengths.length} Geschichten. Du darfst dich ${SOUND_STORY_LEVEL.maxMistakes}-mal vertun, danach hörst du die Geschichte noch einmal.`,
     // Silence: the noises have to be heard.
     music: 'none',
+    Preview: SoundStoryPreview,
     Component: SoundStoryChallenge,
   },
   {
     id: 'frost',
+    timed: true,
     title: 'Gefrorenes Fenster',
     howTo:
       'Das Fenster ist zugefroren. Wisch mit dem Finger frei, was dahinter ist. Der Föhn taut ein großes Stück auf einmal frei. Aber Vorsicht: Das Eis wächst nach.',
@@ -150,6 +155,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'reindeerPath',
+    timed: true,
     title: 'Rentierpfad',
     howTo:
       'Zieh mit dem Finger einen Weg, der durch jedes Feld genau einmal führt. Er beginnt bei 1 und kommt an den Zahlen der Reihe nach vorbei.',
@@ -188,6 +194,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'mystery',
+    timed: true,
     title: 'Der Weihnachtskrimi',
     howTo:
       'Füll die Tabelle aus: Wäre der Satz wahr oder falsch, wenn dieser Wichtel der Dieb wäre? Tippen wechselt zwischen wahr, falsch und leer. Stimmt die Tabelle, darfst du den Dieb nennen.',
@@ -212,9 +219,10 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'lightsOut',
+    timed: true,
     title: 'Kugeln ausschalten',
     howTo: 'Ein Tipp schaltet eine Kugel und ihre direkten Nachbarn um. Schalte alle Kugeln aus.',
-    rule: `${(LIGHTS_OUT_LEVEL.timeLimitMs ?? 0) / 1000} Sekunden und höchstens ${LIGHTS_OUT_LEVEL.maxMoves} Züge.`,
+    rule: `Du hast ${(LIGHTS_OUT_LEVEL.timeLimitMs ?? 0) / 60_000} Minuten.`,
     Component: LightsOutChallenge,
   },
   {
@@ -263,7 +271,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     id: 'starFlash',
     title: 'Sterne zählen',
     howTo: 'Die Sterne leuchten nur ganz kurz auf. Zähle sie.',
-    rule: `${STAR_FLASH_LEVEL.rounds} Runden mit ${STAR_FLASH_LEVEL.minStars} bis ${STAR_FLASH_LEVEL.maxStars} Sternen. Du darfst dich ${STAR_FLASH_LEVEL.maxMistakes}-mal verzählen, dann kommt die Runde nochmal.`,
+    rule: `${STAR_FLASH_LEVEL.rounds} Runden. Du darfst dich ${STAR_FLASH_LEVEL.maxMistakes}-mal verzählen, dann kommt die Runde nochmal.`,
     Component: StarFlashChallenge,
   },
   {
@@ -317,6 +325,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'takuzu',
+    timed: true,
     title: 'Sterne und Schneeflocken',
     howTo: 'Fülle das Raster: In jeder Zeile und Spalte gleich viele ★ und ❄, nie drei gleiche nebeneinander, und keine zwei Zeilen oder Spalten sind gleich.',
     rule: 'Du hast 3 Minuten.',
@@ -333,7 +342,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     id: 'miniNonogram',
     title: 'Bilderrätsel',
     howTo: 'Die Zahlen sagen, wie viele Felder in einer Zeile oder Spalte zusammenhängend ausgemalt sind. Male das Bild.',
-    rule: `Beim ${MINI_NONOGRAM_LEVEL.maxMistakes}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
+    rule: `Beim ${MINI_NONOGRAM_LEVEL.maxMistakes ?? 0}. Feld, das nicht zum Bild gehört, ist der Versuch vorbei.`,
     Component: MiniNonogramChallenge,
   },
   {
@@ -345,6 +354,7 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
   },
   {
     id: 'queens',
+    timed: true,
     title: 'Weihnachtsmützen',
     howTo: 'Setze 9 Mützen: eine pro Zeile, eine pro Spalte, eine pro Farbfeld. Mützen dürfen sich nicht berühren, auch nicht diagonal. Tippen: X · Doppeltipp: Mütze · Streichen: viele X.',
     rule: 'Du hast 3 Minuten.',

@@ -1,4 +1,3 @@
-import { caesarShift } from '../../core/cipher/caesar.ts';
 import { createRandom } from '../../core/random.ts';
 import { fastestCrossing } from '../bridge/bridgeLogic.ts';
 import { createHats, insertAt, isGrouped, safeGaps } from '../caveHats/caveHatsLogic.ts';
@@ -17,7 +16,7 @@ import {
   ADVENTURE_PACKING,
   ADVENTURE_RADIO,
   ADVENTURE_ROUTE,
-  ADVENTURE_SIGNPOST,
+  ADVENTURE_SECRET_SCRIPT,
   ADVENTURE_STORM,
 } from './adventureLevels.ts';
 import { actStatus, codeWord, lettersOfCode, personalize, positionOfCheckpoint, revealedLetters } from './adventureLogic.ts';
@@ -27,6 +26,7 @@ import { chestCode, ESCAPE_START, tryChestCode, tryDoor } from './games/escapeRo
 import { fits, isPacked, normalize, rotate, type Placement } from './games/packingLogic.ts';
 import { decrypt, encrypt, sameMessage } from './games/radioLogic.ts';
 import { minutesBetween, routeMinutes, shortestMinutes } from './games/routeLogic.ts';
+import { decodeWith, isDecoded, symbolOf, symbolsOnSigns } from './games/secretScriptLogic.ts';
 
 function allScenes(): Scene[] {
   return [...ACTS.flatMap((act) => act.steps.flatMap((step) => (step.type === 'scene' ? [step.scene] : []))), ...EPILOGUE];
@@ -51,10 +51,24 @@ describe('adventure act 1: the liberation', () => {
 });
 
 describe('adventure act 2: the way home', () => {
-  it('decodes the signpost by turning right within the turns', () => {
-    expect(caesarShift(ADVENTURE_SIGNPOST.ciphertext, -9)).toBe(ADVENTURE_SIGNPOST.plaintext);
-    expect(ADVENTURE_SIGNPOST.maxTurns).toBeGreaterThanOrEqual(9);
-    expect(ADVENTURE_SIGNPOST.maxTurns).toBeLessThan(26 - 9);
+  it('uses 26 different symbols; the known sign teaches 5 of the 12 letters of the message', () => {
+    const level = ADVENTURE_SECRET_SCRIPT;
+    expect(new Set(level.symbols).size).toBe(26);
+    const needed = new Set(level.message.replaceAll(' ', ''));
+    const known = new Set(level.knownWord);
+    expect(needed.size).toBe(12);
+    expect([...needed].filter((letter) => known.has(letter))).toHaveLength(5);
+    expect(symbolsOnSigns(level)).toHaveLength(14);
+  });
+
+  it('accepts the message only when every symbol is right', () => {
+    const level = ADVENTURE_SECRET_SCRIPT;
+    const right = new Map([...new Set(level.message.replaceAll(' ', ''))].map((letter) => [symbolOf(level, letter), letter]));
+    expect(isDecoded(level, right)).toBe(true);
+    const wrong = new Map(right);
+    wrong.set(symbolOf(level, 'C'), 'K');
+    expect(isDecoded(level, wrong)).toBe(false);
+    expect(decodeWith(level, new Map())).toBe('········ ······ ··· ·····');
   });
 
   it('has an exactly reachable bridge limit and a winnable cookie duel', () => {

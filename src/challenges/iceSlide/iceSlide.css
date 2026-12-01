@@ -9,6 +9,10 @@
 }
 
 .ice-cell {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;

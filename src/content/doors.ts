@@ -72,7 +72,7 @@ export const DOORS: readonly DoorDefinition[] = [
     entryKey: {
       kind: 'text',
       prompt:
-        'Ein Buch hat 1.000 Seiten. Jemand denkt sich eine davon aus. Du darfst nur Fragen stellen, die man mit Ja oder Nein beantwortet. Wie viele Fragen brauchst du höchstens, um die Seite sicher zu finden?',
+        'Ein Buch hat 1.000 Seiten. Wie oft musst du höchstens umschlagen, um eine bestimmte Seite garantiert zu finden?',
       acceptedAnswers: ['10', 'zehn'],
       inputMode: 'numeric',
     },
@@ -208,7 +208,7 @@ export const DOORS: readonly DoorDefinition[] = [
     number: 17,
     entryKey: {
       kind: 'text',
-      prompt: 'Das Wort geht hier einen Schritt zu weit: AJNUTUFSO',
+      prompt: 'Das Wort geht hier eindeutig einen Schritt zu weit: AJNUTUFSO',
       acceptedAnswers: ['ZIMTSTERN'],
       inputMode: 'text',
     },
@@ -218,11 +218,11 @@ export const DOORS: readonly DoorDefinition[] = [
   {
     number: 18,
     entryKey: {
-      kind: 'text',
-      prompt: 'Jede Lampe zählt doppelt so viel wie ihre rechte Nachbarin. Die ganz rechts zählt 1. Welche Zahl leuchtet hier?',
-      art: { kind: 'lampChain', lamps: '00101000' },
-      acceptedAnswers: ['40', 'vierzig'],
-      inputMode: 'numeric',
+      kind: 'lamps',
+      prompt: 'Schalte das Licht nach deinem binären Alter an.',
+      placeValues: [128, 64, 32, 16, 8, 4, 2, 1],
+      target: 40,
+      hideValues: true,
     },
     challengeId: 'runLength',
     reward: fragments('Z14', 'S2'),

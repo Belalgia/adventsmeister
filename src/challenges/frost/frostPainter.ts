@@ -61,8 +61,11 @@ export function coverWithFrost(canvas: HTMLCanvasElement, texture: HTMLCanvasEle
   context.restore();
 }
 
-/** Wipes a soft-edged round hole at (x, y) in canvas pixels. */
-export function wipe(canvas: HTMLCanvasElement, x: number, y: number, radius: number): void {
+/**
+ * Wipes at (x, y) in canvas pixels. `strength` 1 cuts a clear hole; a smaller strength only thins
+ * the ice a little, so the finger has to rub the same spot many times (the ice has several layers).
+ */
+export function wipe(canvas: HTMLCanvasElement, x: number, y: number, radius: number, strength = 1): void {
   const context = canvas.getContext('2d');
   if (!context) {
     return;
@@ -72,6 +75,7 @@ export function wipe(canvas: HTMLCanvasElement, x: number, y: number, radius: nu
   gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
   context.save();
   context.globalCompositeOperation = 'destination-out';
+  context.globalAlpha = strength;
   context.fillStyle = gradient;
   context.beginPath();
   context.arc(x, y, radius, 0, Math.PI * 2);

@@ -1,4 +1,3 @@
-import { caesarShift } from '../../core/cipher/caesar.ts';
 import type { CircuitLevel } from '../circuit/circuitLevel.ts';
 import { and, not, or, sw } from '../circuit/circuitLogic.ts';
 import type { JugCapacities } from '../jugs/jugsLogic.ts';
@@ -8,6 +7,7 @@ import type { EscapeRoomLevel } from './games/escapeRoomLogic.ts';
 import type { PackingLevel } from './games/packingLogic.ts';
 import { encrypt } from './games/radioLogic.ts';
 import type { RouteLevel } from './games/routeLogic.ts';
+import type { SecretScriptLevel } from './games/secretScriptLogic.ts';
 
 /**
  * The twelve games of the door 24 adventure, act by act.
@@ -32,13 +32,17 @@ export const ADVENTURE_CAVE = { elves: 12, minPerColor: 4 } as const;
 
 /* ---------- Act 2: Der Weg nach Hause ---------- */
 
-/** The signpost in the frost forest, shifted by 9: turning right 9 times decodes it. */
-const SIGNPOST_TEXT = 'NACH NORDEN ZUM EISFLUSS';
-export const ADVENTURE_SIGNPOST = {
-  plaintext: SIGNPOST_TEXT,
-  ciphertext: caesarShift(SIGNPOST_TEXT, 9),
-  maxTurns: 11,
-} as const;
+/**
+ * The signpost in the frost forest, in Griesgram's secret script. The sign pointing back says EISBURG
+ * (the story tells where they came from); that gives 5 of the 12 letters of the message.
+ * The other 7 follow from its words. 3 checks.
+ */
+export const ADVENTURE_SECRET_SCRIPT: SecretScriptLevel = {
+  symbols: ['✦', '❄', '☾', '✿', '◆', '☀', '✧', '♣', '☃', '♥', '✶', '⚑', '☘', '♪', '⌘', '✚', '◇', '☂', '♠', '✪', '☁', '⚘', '✸', '◐', '✺', '♞'],
+  knownWord: 'EISBURG',
+  message: 'EISFLUSS HINTER DER EICHE',
+  maxChecks: 3,
+};
 
 /** Five crossing the ice river; the fastest crossing takes exactly 29 bridge minutes. */
 export const ADVENTURE_BRIDGE = {

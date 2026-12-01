@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { playSound } from '../../services/sound/soundService.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Typewriter } from '../../ui/Typewriter.tsx';
 import { personalize } from './adventureLogic.ts';
 import type { Scene, StoryChoice } from './adventureStory.ts';
 
@@ -21,11 +22,15 @@ export function SceneCard({ scene, name, letter = '', continueLabel, onContinue 
   return (
     <article className="adventure-scene">
       {scene.speaker ? <span className="adventure-scene__speaker">{scene.speaker}</span> : null}
-      <p className="adventure-scene__text serif">{personalize(scene.text, name, letter)}</p>
+      <p className="adventure-scene__text serif">
+        <Typewriter text={personalize(scene.text, name, letter)} />
+      </p>
       {choice ? (
         <>
           <p className="adventure-scene__answer">„{choice.label}“</p>
-          <p className="adventure-scene__text serif">{personalize(choice.reply, name, letter)}</p>
+          <p className="adventure-scene__text serif">
+            <Typewriter text={personalize(choice.reply, name, letter)} />
+          </p>
         </>
       ) : null}
       <div className="adventure-scene__actions">

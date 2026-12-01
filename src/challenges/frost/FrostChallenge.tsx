@@ -66,11 +66,11 @@ export function FrostChallenge({ onSolved, onFailed }: ChallengeProps) {
     return () => window.clearInterval(timer);
   }, [running]);
 
-  const wipeAt = useCallback((event: PointerEvent<HTMLCanvasElement>, radiusShare: number) => {
+  const wipeAt = useCallback((event: PointerEvent<HTMLCanvasElement>, radiusShare: number, strength: number) => {
     const canvas = event.currentTarget;
     const bounds = canvas.getBoundingClientRect();
     const scale = canvas.width / bounds.width;
-    wipe(canvas, (event.clientX - bounds.left) * scale, (event.clientY - bounds.top) * scale, radiusShare * canvas.width);
+    wipe(canvas, (event.clientX - bounds.left) * scale, (event.clientY - bounds.top) * scale, radiusShare * canvas.width, strength);
   }, []);
 
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
@@ -81,7 +81,7 @@ export function FrostChallenge({ onSolved, onFailed }: ChallengeProps) {
     if (tool === 'dryer') {
       if (dryerLeft > 0) {
         playSound('fragmentSparkle');
-        wipeAt(event, LEVEL.dryerRadius);
+        wipeAt(event, LEVEL.dryerRadius, 1);
         setDryerLeft(dryerLeft - 1);
         if (dryerLeft - 1 === 0) {
           setTool('finger');
@@ -89,12 +89,12 @@ export function FrostChallenge({ onSolved, onFailed }: ChallengeProps) {
       }
       return;
     }
-    wipeAt(event, LEVEL.fingerRadius);
+    wipeAt(event, LEVEL.fingerRadius, LEVEL.fingerStrength);
   }
 
   function handlePointerMove(event: PointerEvent<HTMLCanvasElement>) {
     if (running && tool === 'finger' && event.buttons !== 0) {
-      wipeAt(event, LEVEL.fingerRadius);
+      wipeAt(event, LEVEL.fingerRadius, LEVEL.fingerStrength);
     }
   }
 

@@ -10,18 +10,16 @@ import { SOUND_STORY_LEVEL as LEVEL } from './soundStoryLevel.ts';
 import { checkTaps, planStories } from './soundStoryLogic.ts';
 import { playStorySound, STORY_SOUND_NAMES, STORY_SOUNDS, type StorySound } from './soundStorySounds.ts';
 
-type Phase = 'learn' | 'listening' | 'input' | 'done';
+type Phase = 'ready' | 'listening' | 'input' | 'done';
 
 /** Listen to a little story of noises, then tap the noises in the order you heard them. */
 export function SoundStoryChallenge({ onSolved, onFailed }: ChallengeProps) {
   const stories = useMemo(() => planStories(STORY_SOUND_NAMES, LEVEL, createRandom(seedFromClock())), []);
   const soundEnabled = useSoundEnabled();
-  const [phase, setPhase] = useState<Phase>('learn');
+  const [phase, setPhase] = useState<Phase>('ready');
   const [round, setRound] = useState(0);
   const [taps, setTaps] = useState<StorySound[]>([]);
   const [mistakes, setMistakes] = useState(0);
-  /** The card that lights up while you try it out (learning phase only). */
-  const [playing, setPlaying] = useState<StorySound | null>(null);
   const timers = useRef<number[]>([]);
 
   const clearTimers = useCallback(() => {
@@ -47,18 +45,7 @@ export function SoundStoryChallenge({ onSolved, onFailed }: ChallengeProps) {
     [clearTimers, stories],
   );
 
-  function preview(sound: StorySound) {
-    setPlaying(sound);
-    playStorySound(sound);
-    clearTimers();
-    timers.current.push(window.setTimeout(() => setPlaying(null), 1_200));
-  }
-
   function tap(sound: StorySound) {
-    if (phase === 'learn') {
-      preview(sound);
-      return;
-    }
     if (phase !== 'input') {
       return;
     }
@@ -93,8 +80,8 @@ export function SoundStoryChallenge({ onSolved, onFailed }: ChallengeProps) {
 
   const story = stories[round] ?? [];
   const statusText =
-    phase === 'learn'
-      ? 'Tippe die Karten an und hör sie dir an.'
+    phase === 'ready'
+      ? 'Bereit? Die Geschichte spielt nur einmal.'
       : phase === 'listening'
         ? 'Gut zuhören …'
         : phase === 'input'
@@ -115,9 +102,9 @@ export function SoundStoryChallenge({ onSolved, onFailed }: ChallengeProps) {
           <button
             key={sound}
             type="button"
-            className={`sound-card ${playing === sound ? 'sound-card--playing' : ''}`}
+            className="sound-card"
             onClick={() => tap(sound)}
-            disabled={phase === 'listening' || phase === 'done'}
+            disabled={phase !== 'input'}
           >
             <span className="sound-card__icon" aria-hidden="true">
               {STORY_SOUNDS[sound].icon}
@@ -126,13 +113,48 @@ export function SoundStoryChallenge({ onSolved, onFailed }: ChallengeProps) {
           </button>
         ))}
       </div>
-      {phase === 'learn' ? (
+      {phase === 'ready' ? (
         <div className="challenge-actions">
           <Button onClick={() => listen(0)} disabled={!soundEnabled}>
             Geschichte anhören
           </Button>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Shown in "Bevor es losgeht": every noise can be heard as often as you like before the attempt starts. */
+export function SoundStoryPreview() {
+  const [playing, setPlaying] = useState<StorySound | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function preview(sound: StorySound) {
+    setPlaying(sound);
+    playStorySound(sound);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPlaying(null), 1_200);
+  }
+
+  return (
+    <div className="sound-story__preview">
+      <p>Tippe die Karten an und hör dir die Geräusche in Ruhe an:</p>
+      <div className="sound-story__cards">
+        {STORY_SOUND_NAMES.map((sound) => (
+          <button
+            key={sound}
+            type="button"
+            className={`sound-card ${playing === sound ? 'sound-card--playing' : ''}`}
+            onClick={() => preview(sound)}
+          >
+            <span className="sound-card__icon" aria-hidden="true">
+              {STORY_SOUNDS[sound].icon}
+            </span>
+            <span className="sound-card__label">{STORY_SOUNDS[sound].label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

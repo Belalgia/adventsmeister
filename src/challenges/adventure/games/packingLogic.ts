@@ -49,3 +49,17 @@ export function fits(level: PackingLevel, placements: readonly Placement[], cand
 export function isPacked(level: PackingLevel, placements: readonly Placement[]): boolean {
   return placements.length === level.presents.length;
 }
+
+/**
+ * The cell the player taps to put a present down: its leftmost cell in the top row.
+ * Tapping a field puts exactly this part of the present there, so the present lands where the finger is.
+ */
+export function grabCell(shape: Shape): readonly [number, number] {
+  return normalize(shape)[0] ?? [0, 0];
+}
+
+/** Where the shape's own (0, 0) goes when its grab cell is put on (row, column). */
+export function placementAt(present: number, shape: Shape, row: number, column: number): Placement {
+  const [grabRow, grabColumn] = grabCell(shape);
+  return { present, shape, row: row - grabRow, column: column - grabColumn };
+}

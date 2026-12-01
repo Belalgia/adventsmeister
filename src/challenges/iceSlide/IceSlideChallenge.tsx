@@ -75,7 +75,7 @@ export function IceSlideChallenge({ onSolved, onFailed }: ChallengeProps) {
       </div>
       <div
         className="ice-board challenge-board"
-        style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${SIZE}, minmax(0, 1fr))` }}
         onPointerDown={(event) => {
           swipeStart.current = { x: event.clientX, y: event.clientY };
         }}

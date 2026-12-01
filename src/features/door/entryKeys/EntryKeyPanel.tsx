@@ -1,5 +1,6 @@
 import type { FinaleNotes } from '../../../core/storage/progressSchema.ts';
 import type { EntryKeyDefinition } from '../../../domain/types.ts';
+import { Typewriter } from '../../../ui/Typewriter.tsx';
 import { ChoiceKey } from './ChoiceKey.tsx';
 import { KeyArtView } from './KeyArtView.tsx';
 import type { EntryKeyCallbacks } from './entryKeyProps.ts';
@@ -20,7 +21,7 @@ export function EntryKeyPanel({ entryKey, finaleNotes, onFinaleNotesChange, ...c
     <div className="entry-key">
       <div className="entry-key__plaque">
         <span className={`entry-key__prompt serif ${entryKey.prompt.length > 40 ? 'entry-key__prompt--long' : ''}`}>
-          {entryKey.prompt}
+          <Typewriter text={entryKey.prompt} />
         </span>
         {entryKey.art ? <KeyArtView art={entryKey.art} className="entry-key__art" /> : null}
       </div>

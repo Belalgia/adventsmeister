@@ -29,7 +29,7 @@ function MiniNonogramGame({ level, onSolved, onFailed }: ChallengeProps & { leve
 
   const belongsToPicture = (index: number) => solution[Math.floor(index / columnCount)]?.[index % columnCount] ?? false;
   const solved = cells.every((cell, index) => (cell === 1) === belongsToPicture(index));
-  const failed = mistakes >= level.maxMistakes;
+  const failed = level.maxMistakes !== undefined && mistakes >= level.maxMistakes;
   const remainingMs = useCountdown(level.timeLimitMs ?? 0, onFailed, level.timeLimitMs !== undefined && !solved && !failed);
 
   useEffect(() => {
@@ -44,6 +44,11 @@ function MiniNonogramGame({ level, onSolved, onFailed }: ChallengeProps & { leve
   }, [solved, failed, onSolved, onFailed]);
 
   function toggle(index: number) {
+    if (level.paintOnly) {
+      playSound('tap');
+      setCells(cells.map((cell, cellIndex) => (cellIndex === index ? (cell === 1 ? 0 : 1) : cell)));
+      return;
+    }
     const current = cells[index] ?? 0;
     const next = nextCellState(current);
     playSound('tap');
@@ -60,10 +65,12 @@ function MiniNonogramGame({ level, onSolved, onFailed }: ChallengeProps & { leve
   return (
     <div className="challenge">
       <div className="challenge-status">
-        <span>Tippen: leer → ausmalen → ×</span>
-        <span>
-          Fehler: {mistakes} / {level.maxMistakes}
-        </span>
+        <span>{level.paintOnly ? 'Tippen: ausmalen oder wieder leeren' : 'Tippen: leer → ausmalen → ×'}</span>
+        {level.maxMistakes !== undefined ? (
+          <span>
+            Fehler: {mistakes} / {level.maxMistakes}
+          </span>
+        ) : null}
         {level.timeLimitMs !== undefined ? <Countdown remainingMs={remainingMs} /> : null}
       </div>
       <NonogramBoard

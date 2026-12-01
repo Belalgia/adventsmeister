@@ -85,6 +85,8 @@ export interface LampsEntryKey extends EntryKeyBase {
   /** Place values of the lamps from left to right, e.g. [8, 4, 2, 1]. */
   placeValues: readonly number[];
   target: number;
+  /** Lamps without their numbers: knowing what each one is worth is part of the riddle. */
+  hideValues?: boolean;
 }
 
 export interface NonogramEntryKey extends EntryKeyBase {
@@ -150,5 +152,9 @@ export interface ChallengeDefinition {
   rule?: string;
   /** Defaults to 'challenge'. */
   music?: ChallengeMusic;
+  /** Played against the clock: the music runs faster. */
+  timed?: boolean;
+  /** Something to try out in the "Bevor es losgeht" dialog, before the attempt starts (e.g. hearing the noises). */
+  Preview?: ComponentType;
   Component: ComponentType<ChallengeProps>;
 }

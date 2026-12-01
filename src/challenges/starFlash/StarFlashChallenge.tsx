@@ -7,14 +7,19 @@ import { StarIcon } from '../../ui/icons.tsx';
 import '../shared/challenge.css';
 import './starFlash.css';
 import { STAR_FLASH_LEVEL as LEVEL } from './starFlashLevel.ts';
-import { placeStars } from './starFlashLogic.ts';
+import { placeStars, planStarCounts } from './starFlashLogic.ts';
 
 type Phase = 'ready' | 'flash' | 'answer' | 'done';
 
 export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
   const random = useMemo(() => createRandom(seedFromClock()), []);
-  const newCount = () => randomInt(random, LEVEL.minStars, LEVEL.maxStars);
-  const [count, setCount] = useState(newCount);
+  const [plan] = useState(() => planStarCounts(LEVEL.rounds, LEVEL.firstRound, LEVEL.laterRounds, random));
+  /** A wrong count replays the round with a new number from the same range. */
+  const newCountFor = (roundIndex: number) =>
+    roundIndex === 0
+      ? randomInt(random, LEVEL.firstRound.min, LEVEL.firstRound.max)
+      : randomInt(random, LEVEL.laterRounds.min, LEVEL.laterRounds.max);
+  const [count, setCount] = useState(() => plan[0] ?? LEVEL.firstRound.max);
   const [round, setRound] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [lastWrong, setLastWrong] = useState<number | null>(null);
@@ -47,7 +52,7 @@ export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
       // The same round again with a new sky.
       playSound('wrongKey');
       setLastWrong(count);
-      setCount(newCount());
+      setCount(newCountFor(round));
       setPhase('ready');
       return;
     }
@@ -58,7 +63,7 @@ export function StarFlashChallenge({ onSolved, onFailed }: ChallengeProps) {
       onSolved();
     } else {
       setRound(round + 1);
-      setCount(newCount());
+      setCount(plan[round + 1] ?? LEVEL.laterRounds.max);
       setPhase('ready');
     }
   }

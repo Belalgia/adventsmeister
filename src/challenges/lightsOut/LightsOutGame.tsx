@@ -10,7 +10,8 @@ interface LightsOutGameProps {
   size: number;
   /** The start position is made by pressing these cells, so it is always solvable. */
   startPresses: readonly number[];
-  maxMoves: number;
+  /** Moves allowed; without it the number of moves is free. */
+  maxMoves?: number;
   /** Optional time limit; without it the game has no clock. */
   timeLimitMs?: number;
   onSolved: () => void;
@@ -23,7 +24,7 @@ export function LightsOutGame({ size, startPresses, maxMoves, timeLimitMs, onSol
   const [grid, setGrid] = useState(start);
   const [moves, setMoves] = useState(0);
   const solved = isAllOff(grid);
-  const outOfMoves = !solved && moves >= maxMoves;
+  const outOfMoves = !solved && maxMoves !== undefined && moves >= maxMoves;
   const remainingMs = useCountdown(timeLimitMs ?? 0, onFailed, timeLimitMs !== undefined && !solved && !outOfMoves);
 
   useEffect(() => {
@@ -47,7 +48,8 @@ export function LightsOutGame({ size, startPresses, maxMoves, timeLimitMs, onSol
     <div className="challenge">
       <div className="challenge-status">
         <span>
-          Züge: {moves} / {maxMoves}
+          Züge: {moves}
+          {maxMoves !== undefined ? ` / ${maxMoves}` : ''}
         </span>
         {timeLimitMs !== undefined ? (
           <Countdown remainingMs={remainingMs} />

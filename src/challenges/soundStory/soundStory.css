@@ -49,7 +49,20 @@
 }
 
 .sound-card__label {
-  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.sound-story__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sound-story__preview p {
+  margin: 0;
 }

@@ -59,7 +59,7 @@ import { PAPER_SNOWFLAKE_QUARTERS } from './paperSnowflake/paperSnowflakeLevel.t
 import { createRound, unfold } from './paperSnowflake/paperSnowflakeLogic.ts';
 import { SNOWBALL_COURSE } from './snowball/snowballLevel.ts';
 import { fitsThrough, radiusAt, startState, step } from './snowball/snowballLogic.ts';
-import { placeStars } from './starFlash/starFlashLogic.ts';
+import { placeStars, planStarCounts } from './starFlash/starFlashLogic.ts';
 import { TAKUZU_PUZZLE, TAKUZU_SIZE, TAKUZU_SOLUTION } from './takuzu/takuzuLevel.ts';
 import { countTakuzuSolutions, faultyLines, isTakuzuSolved, parseTakuzu } from './takuzu/takuzuLogic.ts';
 import { bestElfMove, emptyBoard, outcomeOf, place, type Board } from './ticTacToe/ticTacToeLogic.ts';
@@ -124,8 +124,8 @@ describe('lights out', () => {
     expect(isAllOff([0, 4, 8].reduce((grid, press) => toggleAt(grid, 3, press), start))).toBe(true);
   });
 
-  it('door 13: the 4 × 4 level needs 3 moves at best and allows 8', () => {
-    const { size, startPresses, maxMoves } = LIGHTS_OUT_LEVEL;
+  it('door 13: the 4 × 4 level needs 7 moves at best', () => {
+    const { size, startPresses } = LIGHTS_OUT_LEVEL;
     const start = createFromPresses(size, startPresses);
     const cellCount = size * size;
     let best = Number.POSITIVE_INFINITY;
@@ -135,8 +135,7 @@ describe('lights out', () => {
         best = presses.length;
       }
     }
-    expect(best).toBe(3);
-    expect(maxMoves).toBe(8);
+    expect(best).toBe(7);
   });
 });
 
@@ -576,9 +575,16 @@ describe('sound story', () => {
 });
 
 describe('door 8 star counting', () => {
-  it('always places 15 stars without overlap', () => {
+  it('always places 15 stars without overlap and lets the counts rise after an easy first round', () => {
     for (let seed = 1; seed <= 50; seed += 1) {
-      expect(placeStars(STAR_FLASH_LEVEL.maxStars, createRandom(seed), STAR_FLASH_LEVEL.minDistance)).toHaveLength(15);
+      expect(placeStars(STAR_FLASH_LEVEL.laterRounds.max, createRandom(seed), STAR_FLASH_LEVEL.minDistance)).toHaveLength(15);
+      const counts = planStarCounts(6, STAR_FLASH_LEVEL.firstRound, STAR_FLASH_LEVEL.laterRounds, createRandom(seed));
+      expect(counts[0]).toBeLessThanOrEqual(8);
+      counts.slice(1).forEach((count, index) => {
+        expect(count).toBeGreaterThanOrEqual(10);
+        expect(count).toBeLessThanOrEqual(15);
+        expect(count).toBeGreaterThanOrEqual(index === 0 ? 10 : (counts[index] ?? 0));
+      });
     }
   });
 });

@@ -28,7 +28,7 @@ export function LampsKey({ entryKey, onCorrect, onWrong, locked }: EntryKeyCallb
   return (
     <div className="entry-key__form">
       <div className="entry-key__lamps">
-        <LampRow placeValues={entryKey.placeValues} lampsOn={lamps} onToggle={toggle} disabled={locked} />
+        <LampRow placeValues={entryKey.placeValues} hideValues={entryKey.hideValues} lampsOn={lamps} onToggle={toggle} disabled={locked} />
       </div>
       <Button fullWidth onClick={submit} disabled={locked}>
         Aufschließen

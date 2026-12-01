@@ -22,3 +22,15 @@ export function placeStars(count: number, random: RandomSource, minDistance = 0.
   }
   return stars;
 }
+
+/** Star counts for all rounds: the first from `first`, the others from `later`, rising from round to round. */
+export function planStarCounts(
+  rounds: number,
+  first: { min: number; max: number },
+  later: { min: number; max: number },
+  random: RandomSource,
+): number[] {
+  const pick = (range: { min: number; max: number }) => range.min + Math.floor(random() * (range.max - range.min + 1));
+  const rest = Array.from({ length: rounds - 1 }, () => pick(later)).sort((a, b) => a - b);
+  return [pick(first), ...rest];
+}
