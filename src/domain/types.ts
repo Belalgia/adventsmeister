@@ -47,7 +47,9 @@ export type KeyArt =
   /** A chain of lamps, '1' = lit, from left to right, without any labels. */
   | { kind: 'lampChain'; lamps: string }
   /** A grid with columns A, B, C … and rows 1, 2, 3 …, and a star on the start field. */
-  | { kind: 'arrowGrid'; size: number; start: { row: number; column: number } };
+  | { kind: 'arrowGrid'; size: number; start: { row: number; column: number } }
+  /** Balanced scales, one per entry: what lies on the left pan weighs as much as the right pan. */
+  | { kind: 'balances'; scales: readonly (readonly [left: string, right: string])[] };
 
 interface EntryKeyBase {
   /**

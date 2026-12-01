@@ -1,0 +1,78 @@
+.mystery-story {
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  background: var(--color-cream);
+  color: var(--color-text-dark);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.mystery-story p {
+  margin: 0 0 8px;
+}
+
+.mystery-statements {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.mystery-table-wrap {
+  overflow-x: auto;
+}
+
+.mystery-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.mystery-table th,
+.mystery-table td {
+  padding: 2px;
+  border: 1px solid rgba(226, 176, 74, 0.35);
+  text-align: center;
+}
+
+.mystery-table th[scope='row'] {
+  width: 24%;
+  text-align: left;
+  font-weight: 600;
+}
+
+.mystery-table__corner {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.mystery-cell {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--color-text-light);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mystery-cell--true {
+  background: #1e5a43;
+}
+
+.mystery-cell--false {
+  background: #a8262b;
+}
+
+.mystery-table__sum td {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-gold-glow);
+}
+
+.mystery-accuse {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}

@@ -1,7 +1,7 @@
 import type { KeyArt } from '../../../domain/types.ts';
 import { ART } from '../../../ui/art/artCatalog.tsx';
 import { ArtCanvas, Snowman } from '../../../ui/art/christmasArt.tsx';
-import { ArrowGrid, CandleIllusion, CookiePlate, CubeNet, LampChain, Matchsticks, TriangleTree } from './riddleArt.tsx';
+import { ArrowGrid, Balances, CandleIllusion, CookiePlate, CubeNet, LampChain, Matchsticks, TriangleTree } from './riddleArt.tsx';
 import { matchstickViewBox } from './riddleArtLayout.ts';
 
 /** A clock face with hands at hours:minutes, mirrored left to right like in a mirror. */
@@ -101,6 +101,12 @@ export function KeyArtView({ art, className }: { art: KeyArt; className?: string
       return (
         <ArtCanvas label="Raster mit Startfeld" className={className}>
           <ArrowGrid size={art.size} start={art.start} />
+        </ArtCanvas>
+      );
+    case 'balances':
+      return (
+        <ArtCanvas label="Waagen im Gleichgewicht" className={className}>
+          <Balances scales={art.scales} />
         </ArtCanvas>
       );
   }

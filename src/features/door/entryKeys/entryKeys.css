@@ -17,6 +17,8 @@
 }
 
 .entry-key__prompt {
+  /* Riddles with several lines (equations) keep their line breaks. */
+  white-space: pre-line;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.25;

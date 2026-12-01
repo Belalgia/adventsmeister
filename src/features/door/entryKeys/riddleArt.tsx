@@ -280,3 +280,39 @@ export function ArrowGrid({ size, start }: { size: number; start: { row: number;
     </g>
   );
 }
+
+/** Smaller symbols when many share one pan, so they never spill over its edge. */
+function panFontSize(symbols: string): number {
+  const count = [...new Intl.Segmenter().segment(symbols)].length;
+  return Math.min(8, 30 / Math.max(count, 1));
+}
+
+/** Balanced scales stacked from top to bottom, with symbols on both pans. */
+export function Balances({ scales }: { scales: readonly (readonly [string, string])[] }) {
+  const height = 100 / scales.length;
+  return (
+    <g>
+      {scales.map(([left, right], index) => {
+        const top = index * height;
+        const beamY = top + height * 0.38;
+        const panY = top + height * 0.62;
+        return (
+          <g key={index}>
+            <polygon points={`50,${beamY} 44,${top + height * 0.92} 56,${top + height * 0.92}`} fill="#7A4A2A" />
+            <line x1="12" y1={beamY} x2="88" y2={beamY} stroke="#7A4A2A" strokeWidth="2" strokeLinecap="round" />
+            <line x1="25" y1={beamY} x2="25" y2={panY} stroke="#7A4A2A" strokeWidth="0.8" />
+            <line x1="75" y1={beamY} x2="75" y2={panY} stroke="#7A4A2A" strokeWidth="0.8" />
+            <path d={`M8 ${panY} Q25 ${panY + 7} 42 ${panY} Z`} fill="#E2B04A" />
+            <path d={`M58 ${panY} Q75 ${panY + 7} 92 ${panY} Z`} fill="#E2B04A" />
+            <text x="25" y={panY - 3} textAnchor="middle" fontSize={panFontSize(left)}>
+              {left}
+            </text>
+            <text x="75" y={panY - 3} textAnchor="middle" fontSize={panFontSize(right)}>
+              {right}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}

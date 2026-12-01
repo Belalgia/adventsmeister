@@ -27,19 +27,21 @@ export interface RegionColor {
 }
 
 /**
- * Nine Christmas colours, based on the calendar palette, each clearly distinguishable
- * (validated 30.11.2026).
+ * Nine light Christmas colours (round 2: lighter, so the grid, the X marks and the red hats stand out).
+ * Each is a pale version of the validated palette and still clearly different from the others.
+ * All take dark ink.
  */
+const INK = '#2A1810';
 export const QUEENS_COLORS: readonly RegionColor[] = [
-  { fill: '#A8262B', ink: '#F3E9D2' }, // Weihnachtsrot
-  { fill: '#1E5A43', ink: '#F3E9D2' }, // Tannengrün
-  { fill: '#E2B04A', ink: '#3A1E12' }, // Gold
-  { fill: '#EFE3C8', ink: '#3A1E12' }, // Creme
-  { fill: '#2B3F6B', ink: '#F3E9D2' }, // Nachtblau
-  { fill: '#A9C6E8', ink: '#1C2B44' }, // Eisblau
-  { fill: '#7A4A2A', ink: '#F3E9D2' }, // Zimtbraun
-  { fill: '#8DBF5A', ink: '#1F3310' }, // Mistelgrün
-  { fill: '#6E3A7A', ink: '#F3E9D2' }, // Beerenviolett
+  { fill: '#EE9A9C', ink: INK }, // Weihnachtsrot, hell
+  { fill: '#86C2A4', ink: INK }, // Tannengrün, hell
+  { fill: '#F5D480', ink: INK }, // Gold, hell
+  { fill: '#FFF7E3', ink: INK }, // Creme
+  { fill: '#98ABD8', ink: INK }, // Nachtblau, hell
+  { fill: '#D2E6F8', ink: INK }, // Eisblau
+  { fill: '#D2A47C', ink: INK }, // Zimtbraun, hell
+  { fill: '#C6E59C', ink: INK }, // Mistelgrün, hell
+  { fill: '#CBA6D8', ink: INK }, // Beerenviolett, hell
 ];
 
 /** Time for one attempt: 3 minutes. */

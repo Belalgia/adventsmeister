@@ -40,6 +40,8 @@ import { isSolvedTiles, moveTile, optimalMoveCount, solvedTiles } from './slidin
 import { SOKOBAN_LEVEL, SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { isSolvable, isSokobanSolved, move, parseLevel, shortestSolutionLength } from './sokoban/sokobanLogic.ts';
 import { STAR_FLASH_LEVEL } from './starFlash/starFlashLevel.ts';
+import { MYSTERY_CASE } from './mystery/mysteryLevel.ts';
+import { possibleThieves, statementText, truthTable, wrongCells, type CellEntry } from './mystery/mysteryLogic.ts';
 import { ICE_SLIDE_MAP, ICE_SLIDE_MAX_MOVES } from './iceSlide/iceSlideLevel.ts';
 import { find, minimumMoves as minimumIcePushes, slide } from './iceSlide/iceSlideLogic.ts';
 import { KNIGHT_TOUR_LEVEL } from './knightTour/knightTourLevel.ts';
@@ -754,5 +756,29 @@ describe('knight tour', () => {
     const tour = findTour(KNIGHT_TOUR_LEVEL.size, KNIGHT_TOUR_LEVEL.start);
     expect(tour).toHaveLength(KNIGHT_TOUR_LEVEL.size ** 2);
     tour?.slice(1).forEach((square, index) => expect(isKnightJump(tour[index] ?? square, square)).toBe(true));
+  });
+});
+
+describe('christmas mystery', () => {
+  it('has exactly one suspect who fits "exactly one lies"', () => {
+    expect(possibleThieves(MYSTERY_CASE)).toEqual([4]);
+    // Every other suspect would need at least two lies, so no column is a close call.
+    const table = truthTable(MYSTERY_CASE);
+    const liesPerSuspect = MYSTERY_CASE.suspects.map((_, thief) => table.filter((row) => !row[thief]).length);
+    expect(liesPerSuspect).toEqual([2, 2, 3, 3, 1]);
+  });
+
+  it('counts empty and wrong cells and reads statements naturally', () => {
+    const table = truthTable(MYSTERY_CASE);
+    const correct: CellEntry[][] = table.map((row) => row.map((value) => (value ? 'true' : 'false')));
+    expect(wrongCells(MYSTERY_CASE, correct)).toBe(0);
+    const oneWrong = correct.map((row) => [...row]);
+    const firstRow = oneWrong[0];
+    if (firstRow) {
+      firstRow[0] = firstRow[0] === 'true' ? 'false' : 'true';
+    }
+    expect(wrongCells(MYSTERY_CASE, oneWrong)).toBe(1);
+    expect(statementText(MYSTERY_CASE, 2)).toBe('„Mia war es nicht.“');
+    expect(statementText(MYSTERY_CASE, 1)).toBe('„Hanne lügt.“');
   });
 });

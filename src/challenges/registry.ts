@@ -40,6 +40,8 @@ import { RunLengthChallenge } from './runLength/RunLengthChallenge.tsx';
 import { RUN_LENGTH_MAX_MISTAKES, RUN_LENGTH_PICTURE } from './runLength/runLengthLevel.ts';
 import { TreeDecorChallenge } from './treeDecor/TreeDecorChallenge.tsx';
 import { TREE_DECOR_MAX_WRONG_TAPS, TREE_DECOR_TREES } from './treeDecor/treeDecorLevel.ts';
+import { MysteryChallenge } from './mystery/MysteryChallenge.tsx';
+import { MYSTERY_CASE } from './mystery/mysteryLevel.ts';
 import { MiniNonogramChallenge, TreeNonogramChallenge } from './miniNonogram/MiniNonogramChallenge.tsx';
 import { MirrorBeamChallenge } from './mirrorBeam/MirrorBeamChallenge.tsx';
 import { MIRROR_BEAM_LEVEL } from './mirrorBeam/mirrorBeamLevel.ts';
@@ -183,6 +185,14 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
       'Das Rentier springt wie ein Springer beim Schach: zwei Felder geradeaus und eins zur Seite. Es soll jedes Feld genau einmal betreten.',
     rule: `Alle ${KNIGHT_TOUR_LEVEL.size * KNIGHT_TOUR_LEVEL.size} Felder. Du darfst höchstens ${KNIGHT_TOUR_LEVEL.maxUndos}-mal einen Sprung zurücknehmen.`,
     Component: KnightTourChallenge,
+  },
+  {
+    id: 'mystery',
+    title: 'Der Weihnachtskrimi',
+    howTo:
+      'Füll die Tabelle aus: Wäre der Satz wahr oder falsch, wenn dieser Wichtel der Dieb wäre? Tippen wechselt zwischen wahr, falsch und leer. Stimmt die Tabelle, darfst du den Dieb nennen.',
+    rule: `${MYSTERY_CASE.timeLimitMs / 60_000} Minuten. Die Tabelle darfst du ${MYSTERY_CASE.maxChecks}-mal prüfen, den Dieb nennst du nur einmal.`,
+    Component: MysteryChallenge,
   },
   {
     id: 'memory',

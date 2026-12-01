@@ -254,16 +254,28 @@ export const DOORS: readonly DoorDefinition[] = [
     number: 21,
     entryKey: {
       kind: 'text',
-      prompt: 'Schlitten und Glocke kosten zusammen 1,10 €. Der Schlitten kostet 1 € mehr als die Glocke. Wie viele Cent kostet die Glocke?',
-      acceptedAnswers: ['5', '5 cent', '0,05', '0.05'],
+      prompt: 'Beide Waagen sind im Gleichgewicht. Wie viele ⭐ wiegt ein 🎁?',
+      art: {
+        kind: 'balances',
+        scales: [
+          ['🎁', '🔔🔔🔔'],
+          ['🔔🔔', '⭐⭐⭐⭐'],
+        ],
+      },
+      acceptedAnswers: ['6', 'sechs'],
       inputMode: 'numeric',
     },
-    challengeId: 'jugs',
+    challengeId: 'takuzu',
     reward: fragments('Z6', 'S15'),
   },
   {
     number: 22,
-    entryKey: { kind: 'text', prompt: '1, 8, 27, ?', acceptedAnswers: ['64'], inputMode: 'numeric' },
+    entryKey: {
+      kind: 'text',
+      prompt: 'Schlitten und Glocke kosten zusammen 1,10 €. Der Schlitten kostet 1 € mehr als die Glocke. Wie viele Cent kostet die Glocke?',
+      acceptedAnswers: ['5', '5 cent', '0,05', '0.05'],
+      inputMode: 'numeric',
+    },
     challengeId: 'queens',
     reward: fragments('Z3', 'Z12', 'S5'),
   },
@@ -271,11 +283,12 @@ export const DOORS: readonly DoorDefinition[] = [
     number: 23,
     entryKey: {
       kind: 'text',
-      prompt: 'Die Schneedecke verdoppelt sich jeden Tag. Nach 24 Tagen ist die Wiese ganz bedeckt. An welchem Tag war sie halb bedeckt?',
-      acceptedAnswers: ['23', 'tag 23', 'am 23'],
+      // Trap at the end: multiplication comes before addition (10 + 5 × 4 = 30, not 60).
+      prompt: '🎄 + 🎄 + 🎄 = 30\n🎄 + 🔔 + 🔔 = 20\n🔔 + ⭐ + ⭐ = 13\n🎄 + 🔔 × ⭐ = ?',
+      acceptedAnswers: ['30', 'dreißig'],
       inputMode: 'numeric',
     },
-    challengeId: 'bridge',
+    challengeId: 'mystery',
     reward: fragments('Z16', 'S12', 'S19'),
   },
   {

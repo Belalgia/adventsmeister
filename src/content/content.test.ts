@@ -99,7 +99,10 @@ describe('door content', () => {
     expect(matchesAnyAnswer('vier', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('5', answerOf(1))).toBe(false);
     expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
-    expect(matchesAnyAnswer('0,05', answerOf(21))).toBe(true);
+    expect(matchesAnyAnswer('6', answerOf(21))).toBe(true);
+    expect(matchesAnyAnswer('0,05', answerOf(22))).toBe(true);
+    expect(matchesAnyAnswer('30', answerOf(23))).toBe(true);
+    expect(matchesAnyAnswer('60', answerOf(23))).toBe(false);
     expect(matchesAnyAnswer('Weihnachtsbaum', answerOf(24))).toBe(true);
     expect(matchesAnyAnswer('Tannenbaum', answerOf(24))).toBe(false);
   });

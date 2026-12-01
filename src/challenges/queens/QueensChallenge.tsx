@@ -33,6 +33,9 @@ interface DragState {
   moved: boolean;
 }
 
+const REGION_EDGE = '2.5px solid #2A1810';
+const CELL_EDGE = '1px solid rgba(42, 24, 16, 0.3)';
+
 export function QueensChallenge({ onSolved, onFailed }: ChallengeProps) {
   const [cells, setCells] = useState<QueensCell[]>(() => Array<QueensCell>(size * size).fill('empty'));
   const [message, setMessage] = useState('');
@@ -142,7 +145,13 @@ export function QueensChallenge({ onSolved, onFailed }: ChallengeProps) {
               key={index}
               className="queens-cell"
               data-queens-index={index}
-              style={{ background: color?.fill, color: color?.ink }}
+              style={{
+                background: color?.fill,
+                color: color?.ink,
+                // Thick dark lines where two regions meet, thin lines inside a region.
+                borderRight: column < size - 1 && regions[row]?.[column + 1] !== region ? REGION_EDGE : CELL_EDGE,
+                borderBottom: row < size - 1 && regions[row + 1]?.[column] !== region ? REGION_EDGE : CELL_EDGE,
+              }}
               role="gridcell"
               aria-label={`Zeile ${row + 1}, Spalte ${column + 1}: ${cell === 'crown' ? 'Mütze' : cell === 'mark' ? 'X' : 'leer'}`}
             >
