@@ -40,6 +40,17 @@ import { isSolvedTiles, moveTile, optimalMoveCount, solvedTiles } from './slidin
 import { SOKOBAN_LEVEL, SOKOBAN_MAX_STEPS } from './sokoban/sokobanLevel.ts';
 import { isSolvable, isSokobanSolved, move, parseLevel, shortestSolutionLength } from './sokoban/sokobanLogic.ts';
 import { STAR_FLASH_LEVEL } from './starFlash/starFlashLevel.ts';
+import { ICE_SLIDE_MAP, ICE_SLIDE_MAX_MOVES } from './iceSlide/iceSlideLevel.ts';
+import { find, minimumMoves as minimumIcePushes, slide } from './iceSlide/iceSlideLogic.ts';
+import { KNIGHT_TOUR_LEVEL } from './knightTour/knightTourLevel.ts';
+import { findTour, isKnightJump } from './knightTour/knightTourLogic.ts';
+import { PIPES_LEVEL } from './pipes/pipesLevel.ts';
+import { minimumTurns, traceFlow } from './pipes/pipesLogic.ts';
+import { REINDEER_PATH_LEVEL } from './reindeerPath/reindeerPathLevel.ts';
+import { canExtend, isComplete, type Cell as PathCell } from './reindeerPath/reindeerPathLogic.ts';
+import { encodeRow } from './runLength/runLengthLogic.ts';
+import { TREE_DECOR_MISTAKES_PER_TREE, TREE_DECOR_TREES } from './treeDecor/treeDecorLevel.ts';
+import { findMistakes } from './treeDecor/treeDecorLogic.ts';
 import { MATCH3_LEVEL } from './match3/match3Level.ts';
 import { collapse, collected, createBoard, findMatches, hasValidMove, isValidSwap, resolveCascade, swap, type Board as Match3Board } from './match3/match3Logic.ts';
 import { PAPER_SNOWFLAKE_QUARTERS } from './paperSnowflake/paperSnowflakeLevel.ts';
@@ -673,5 +684,75 @@ describe('snowball', () => {
       state = step(SNOWBALL_COURSE, state, 0, 1 / 60);
     }
     expect(state.status).toBe('missed');
+  });
+});
+
+describe('tree decorating', () => {
+  it('has exactly 3 broken rules on every tree, a star on top and rows growing by one', () => {
+    TREE_DECOR_TREES.forEach((tree) => {
+      expect(findMistakes(tree)).toHaveLength(TREE_DECOR_MISTAKES_PER_TREE);
+      expect(tree[0]).toBe('*');
+      tree.forEach((row, index) => expect(row).toHaveLength(index + 1));
+    });
+  });
+});
+
+describe('reindeer path', () => {
+  // A full path the level was built from; any other valid path is fine as well.
+  const SOLUTION: [number, number][] = [
+    [2, 3], [3, 3], [3, 2], [2, 2], [2, 1], [2, 0], [3, 0], [3, 1], [4, 1], [4, 0], [5, 0], [5, 1],
+    [5, 2], [4, 2], [4, 3], [5, 3], [5, 4], [5, 5], [4, 5], [4, 4], [3, 4], [3, 5], [2, 5], [2, 4],
+    [1, 4], [1, 5], [0, 5], [0, 4], [0, 3], [1, 3], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0], [1, 1],
+  ];
+
+  it('can be drawn completely along the reference path', () => {
+    const path: PathCell[] = [];
+    SOLUTION.forEach(([row, column]) => {
+      expect(canExtend(REINDEER_PATH_LEVEL, path, { row, column })).toBe(true);
+      path.push({ row, column });
+    });
+    expect(isComplete(REINDEER_PATH_LEVEL, path)).toBe(true);
+  });
+
+  it('refuses to skip a number or to start elsewhere', () => {
+    expect(canExtend(REINDEER_PATH_LEVEL, [], { row: 0, column: 0 })).toBe(false);
+    // From 1 straight to the field of number 3 is not allowed.
+    expect(canExtend(REINDEER_PATH_LEVEL, [{ row: 4, column: 2 }], { row: 5, column: 2 })).toBe(false);
+  });
+});
+
+describe('pipes', () => {
+  it('starts dry, needs at least 14 turns and allows 4 more', () => {
+    expect(traceFlow(PIPES_LEVEL, PIPES_LEVEL.pipes).reachesCup).toBe(false);
+    const minimum = minimumTurns(PIPES_LEVEL, PIPES_LEVEL.pipes);
+    expect(minimum).toBe(14);
+    expect(PIPES_LEVEL.maxTurns).toBe((minimum ?? 0) + 4);
+  });
+});
+
+describe('run length coding', () => {
+  it('counts runs starting with white', () => {
+    expect(encodeRow('.##...#.')).toEqual([1, 2, 3, 1, 1]);
+    expect(encodeRow('##..')).toEqual([0, 2, 2]);
+    expect(encodeRow('........')).toEqual([8]);
+  });
+});
+
+describe('ice slide', () => {
+  it('needs at least 9 pushes and allows 12', () => {
+    expect(minimumIcePushes(ICE_SLIDE_MAP)).toBe(9);
+    expect(ICE_SLIDE_MAX_MOVES).toBe(12);
+  });
+
+  it('slides until a rock or the edge', () => {
+    expect(slide(ICE_SLIDE_MAP, find(ICE_SLIDE_MAP, 'S'), 'up')).toEqual({ row: 5, column: 0 });
+  });
+});
+
+describe('knight tour', () => {
+  it('has a complete tour from the start field', () => {
+    const tour = findTour(KNIGHT_TOUR_LEVEL.size, KNIGHT_TOUR_LEVEL.start);
+    expect(tour).toHaveLength(KNIGHT_TOUR_LEVEL.size ** 2);
+    tour?.slice(1).forEach((square, index) => expect(isKnightJump(tour[index] ?? square, square)).toBe(true));
   });
 });

@@ -1,0 +1,67 @@
+.pipes-frame {
+  position: relative;
+  padding: 0 34px;
+}
+
+.pipes-frame__pot,
+.pipes-frame__cup {
+  position: absolute;
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* The pot pours in at the first row on the left, the cup waits at the last row on the right. */
+.pipes-frame__pot {
+  left: 0;
+  top: calc(10% - 14px);
+}
+
+.pipes-frame__cup {
+  right: 0;
+  bottom: calc(10% - 14px);
+  opacity: 0.6;
+}
+
+.pipes-frame__cup--full {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px #f2c14e);
+}
+
+.pipes-grid {
+  display: grid;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-gold);
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  background: #2b1a10;
+}
+
+.pipe-tile {
+  padding: 0;
+  border: 1px solid rgba(226, 176, 74, 0.15);
+  background: none;
+}
+
+.pipe-tile__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pipe-tile__pipe {
+  stroke: #b0c0d8;
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.pipe-tile__empty {
+  stroke: #4a3a30;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.pipe-tile__cocoa {
+  stroke: #8a4a1e;
+  stroke-width: 16;
+  stroke-linecap: round;
+}

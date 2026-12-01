@@ -37,3 +37,15 @@ export function layoutCookiePlate(hearts: number, others: number, seed: number):
 export function matchstickViewBox(equation: string): string {
   return `0 0 ${equation.length * 16 + 2} 28`;
 }
+
+/** Follows arrows (→ ← ↑ ↓) from a start field; returns the field name like "B2". */
+export function walkArrows(start: { row: number; column: number }, arrows: string): string {
+  const steps: Record<string, [number, number]> = { '→': [0, 1], '←': [0, -1], '↑': [-1, 0], '↓': [1, 0] };
+  let { row, column } = start;
+  for (const arrow of arrows) {
+    const [rowStep, columnStep] = steps[arrow] ?? [0, 0];
+    row += rowStep;
+    column += columnStep;
+  }
+  return `${String.fromCharCode(65 + column)}${row + 1}`;
+}

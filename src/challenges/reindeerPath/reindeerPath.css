@@ -1,0 +1,64 @@
+.zip-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  overflow: hidden;
+  background: #e4ecf6;
+  touch-action: none;
+  user-select: none;
+}
+
+.zip-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(43, 63, 107, 0.15);
+}
+
+.zip-cell--visited {
+  background: rgba(168, 38, 43, 0.12);
+}
+
+.zip-cell__number {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #3a1e12;
+  color: var(--color-gold-glow);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: min(5vw, 20px);
+}
+
+.zip-board__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.zip-board__path polyline {
+  fill: none;
+  stroke: #a8262b;
+  stroke-width: 0.32;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.zip-hint {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-muted);
+}

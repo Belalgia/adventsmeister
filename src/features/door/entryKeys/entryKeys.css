@@ -160,3 +160,9 @@
   padding: 10px 6px;
   background: #3a2414;
 }
+
+.entry-key__art--chain {
+  width: 100%;
+  aspect-ratio: auto;
+  background: #0b1a2e;
+}

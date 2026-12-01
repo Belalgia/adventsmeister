@@ -21,12 +21,12 @@ Die Spalte „Thema“ ist nur für dich.
 | 12 | Würfelnetz | Was liegt dem ⭐ gegenüber? | 🎁 | Schneeflocke ausschneiden | 3 Blätter, 1 Fehler | Z15, S16 |
 | 13 | Fangfrage | 5 Kerzen, 2 ausgepustet | 2 | Kugeln ausschalten 4 × 4 | 90 Sekunden, 8 Züge (3 reichen) | Z4, S7 |
 | 14 | Fibonacci | 21, 34, 55, 89, ? | 144 | Schneeball durch Tore | 9 Tore, 3 Versuche | Z11, S20 |
-| 15 | Sortieren | 7 3 9 1 aufsteigend | 1379 | Die Wichtel aus der dunklen Höhle | kein unsicherer Platz | Z1, S13 |
-| 16 | Primzahlen | 23, 29, 31, 37, ? | 41 | Kugeln sortieren | genau 6 Tausche | Z18, S4 |
-| 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Das Geheimrad | höchstens 10 Drehungen | Z7, S10 |
-| 18 | Aussagenlogik | wahr UND NICHT falsch | wahr | Sterne und Schneeflocken | 3 Minuten | Z14, S2 |
-| 19 | Dreieckszahlen | 1, 3, 6, 10, ? | 15 | Der Schaltkreis | 3 × Strom einschalten | Z9, S17 |
-| 20 | Quersumme | Quersumme von 2026 | 10 | Bilderrätsel (10 × 10, Geschenk) | beim 3. Fehler vorbei | Z20, S8 |
+| 15 | Dreiecke zählen | Tannenbaum aus Dreiecken | 12 | Baum schmücken (Fehler nach Regeln finden) | 3 Bäume, 2 Fehlgriffe | Z1, S13 |
+| 16 | Gauß | 1 + 2 + … + 1.000 | 500500 | Rentierpfad (Zip 6 × 6) | 3 Minuten | Z18, S4 |
+| 17 | Caesar +1 | AJNUTUFSO | ZIMTSTERN | Kakao für alle (Rohre drehen) | 18 Drehungen (14 nötig) | Z7, S10 |
+| 18 | Binärzahl | Lichterkette mit 8 Lampen, ohne Zahlen | 40 | Kodieren (Lauflängen-Code) | 7 Zeilen, 2 Fehler | Z14, S2 |
+| 19 | Pfeilfolge | Start C3, → → ↑ ↑ ← ↓ ← ← | B2 | Eis-Rutsch-Labyrinth | 12 Züge (9 nötig) | Z9, S17 |
+| 20 | römische Zahlen | XIV + IX − VII | 16 / XVI | Rentiersprung (Springertour 5 × 5) | 12-mal zurücknehmen | Z20, S8 |
 | 21 | Fangfrage | Schlitten und Glocke | 5 (Cent) | Glühwein abmessen | höchstens 8 Schritte | Z6, S15 |
 | 22 | Kubikzahlen | 1, 8, 27, ? | 64 | Weihnachtsmützen (Queens 9 × 9) | 3 Minuten | Z3, Z12, S5 |
 | 23 | Fangfrage | Schneedecke | 23 | Die Brücke bei Nacht | 17 Brücken-Minuten, 3 Minuten | Z16, S12, S19 |
@@ -46,6 +46,9 @@ Tür 24 zeigt nur die Beschriftungen Z1–Z20 und S1–S20, keine Hinweise und k
 |---|---|
 | Haus vom Nikolaus | an einer unteren Ecke starten, z. B. unten links → unten rechts → oben rechts → oben links → unten links → oben rechts → Dach → oben links → unten rechts |
 | Höher oder tiefer? | immer die Mitte des möglichen Bereichs tippen |
+| Eis-Rutsch-Labyrinth (Tür 19) | hoch, rechts, hoch, links, runter, links, runter, links, runter |
+| Rentiersprung (Tür 20) | A1 C2 E1 D3 E5 C4 A5 B3 C1 A2 B4 D5 E3 D1 B2 A4 C5 E4 D2 B1 A3 B5 C3 E2 D4 (Spalten A–E, Zeilen 1–5 von oben) |
+| Rentierpfad (Tür 16) | Zeile/Spalte ab 1: 3/4 4/4 4/3 3/3 3/2 3/1 4/1 4/2 5/2 5/1 6/1 6/2 6/3 5/3 5/4 6/4 6/5 6/6 5/6 5/5 4/5 4/6 3/6 3/5 2/5 2/6 1/6 1/5 1/4 2/4 2/3 1/3 1/2 1/1 2/1 2/2 |
 | Kugeln ausschalten (Tür 13) | Kugeln 1, 11 und 13 antippen (zeilenweise von 1 gezählt) |
 | Lichtstrahl (Tür 6) | genau diese 5 Spiegel drehen (Zeile/Spalte, oben links = Z1/S1): Z1/S4, Z2/S1, Z3/S2, Z3/S4, Z6/S2 |
 | Das kleine Bild (Tür 4) | kleiner Tannenbaum: Spitze in Spalte 4, breiteste Zeile 4, Stamm Zeilen 6 und 7 |

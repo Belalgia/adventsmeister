@@ -199,3 +199,84 @@ export function CubeNet({ faces }: { faces: readonly string[] }) {
     </g>
   );
 }
+
+/** The triangle tree: 12 triangles hide in it (two lines from the top, one across). */
+export function TriangleTree() {
+  return (
+    <g stroke="#123A2B" strokeWidth="1.4" strokeLinejoin="round">
+      <rect x="44" y="80" width="12" height="12" fill="#7A4A2A" stroke="none" />
+      <polygon points="50,8 10,80 90,80" fill="#1E5A43" />
+      <line x1="50" y1="8" x2="37" y2="80" stroke="#E2B04A" />
+      <line x1="50" y1="8" x2="63" y2="80" stroke="#E2B04A" />
+      <line x1="26.7" y1="50" x2="73.3" y2="50" stroke="#E2B04A" />
+      <polygon points="50,8 10,80 90,80" fill="none" stroke="#E2B04A" />
+    </g>
+  );
+}
+
+/** Lamps in a row on a wire, lit ones glow. No numbers: reading them is the riddle. */
+export function LampChain({ lamps }: { lamps: string }) {
+  const count = lamps.length;
+  const spacing = 92 / count;
+  return (
+    <g>
+      <path d={`M2 30 Q50 42 98 30`} stroke="#2F5A2C" strokeWidth="1.2" fill="none" />
+      {[...lamps].map((state, index) => {
+        const x = 4 + spacing * (index + 0.5);
+        const lit = state === '1';
+        return (
+          <g key={index}>
+            <rect x={x - 2} y="33" width="4" height="4" fill="#3A3A3A" />
+            {lit ? <circle cx={x} cy="44" r="8" fill="#F2C14E" opacity="0.35" /> : null}
+            <ellipse cx={x} cy="44" rx="3.6" ry="6" fill={lit ? '#F2C14E' : '#5C6470'} stroke={lit ? '#FFE7A3' : '#3D434C'} strokeWidth="0.8" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** A labelled grid (columns A, B, C …, rows 1, 2, 3 …) with a star on the start field. */
+export function ArrowGrid({ size, start }: { size: number; start: { row: number; column: number } }) {
+  const cell = 84 / size;
+  const origin = 12;
+  return (
+    <g fontFamily="Georgia, serif" fontSize="6" fill="#3A1E12">
+      {Array.from({ length: size }, (_, index) => (
+        <g key={index}>
+          <text x={origin + cell * (index + 0.5)} y="8" textAnchor="middle">
+            {String.fromCharCode(65 + index)}
+          </text>
+          <text x="6" y={origin + cell * (index + 0.5) + 2} textAnchor="middle">
+            {index + 1}
+          </text>
+        </g>
+      ))}
+      {Array.from({ length: size * size }, (_, index) => {
+        const row = Math.floor(index / size);
+        const column = index % size;
+        return (
+          <rect
+            key={index}
+            x={origin + column * cell}
+            y={origin + row * cell}
+            width={cell}
+            height={cell}
+            fill="#FFFAF0"
+            stroke="#3A1E12"
+            strokeWidth="0.5"
+          />
+        );
+      })}
+      <text
+        x={origin + cell * (start.column + 0.5)}
+        y={origin + cell * (start.row + 0.5)}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={cell * 0.7}
+      >
+        ⭐
+      </text>
+    </g>
+  );
+}

@@ -1,0 +1,47 @@
+.ice-board {
+  display: grid;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-gold);
+  overflow: hidden;
+  background: linear-gradient(135deg, #cfe3f5, #a9c6e8);
+  touch-action: none;
+}
+
+.ice-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(7vw, 28px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.ice-cell--rock {
+  background: rgba(43, 63, 107, 0.25);
+}
+
+.ice-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 8px;
+  justify-content: center;
+}
+
+.ice-pad__up {
+  grid-area: up;
+}
+
+.ice-pad__left {
+  grid-area: left;
+}
+
+.ice-pad__down {
+  grid-area: down;
+}
+
+.ice-pad__right {
+  grid-area: right;
+}

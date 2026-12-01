@@ -28,6 +28,18 @@ import { PaperSnowflakeChallenge } from './paperSnowflake/PaperSnowflakeChalleng
 import { PAPER_SNOWFLAKE_MAX_MISTAKES, PAPER_SNOWFLAKE_QUARTERS } from './paperSnowflake/paperSnowflakeLevel.ts';
 import { SnowballChallenge } from './snowball/SnowballChallenge.tsx';
 import { SNOWBALL_COURSE } from './snowball/snowballLevel.ts';
+import { IceSlideChallenge } from './iceSlide/IceSlideChallenge.tsx';
+import { ICE_SLIDE_MAX_MOVES } from './iceSlide/iceSlideLevel.ts';
+import { KnightTourChallenge } from './knightTour/KnightTourChallenge.tsx';
+import { KNIGHT_TOUR_LEVEL } from './knightTour/knightTourLevel.ts';
+import { PipesChallenge } from './pipes/PipesChallenge.tsx';
+import { PIPES_LEVEL } from './pipes/pipesLevel.ts';
+import { ReindeerPathChallenge } from './reindeerPath/ReindeerPathChallenge.tsx';
+import { REINDEER_PATH_LEVEL } from './reindeerPath/reindeerPathLevel.ts';
+import { RunLengthChallenge } from './runLength/RunLengthChallenge.tsx';
+import { RUN_LENGTH_MAX_MISTAKES, RUN_LENGTH_PICTURE } from './runLength/runLengthLevel.ts';
+import { TreeDecorChallenge } from './treeDecor/TreeDecorChallenge.tsx';
+import { TREE_DECOR_MAX_WRONG_TAPS, TREE_DECOR_TREES } from './treeDecor/treeDecorLevel.ts';
 import { MiniNonogramChallenge, TreeNonogramChallenge } from './miniNonogram/MiniNonogramChallenge.tsx';
 import { MirrorBeamChallenge } from './mirrorBeam/MirrorBeamChallenge.tsx';
 import { MIRROR_BEAM_LEVEL } from './mirrorBeam/mirrorBeamLevel.ts';
@@ -126,6 +138,51 @@ const CHALLENGES: readonly ChallengeDefinition[] = [
     howTo: 'Der Schneeball rollt von allein den Hang hinunter und wird dabei größer. Lenke ihn mit dem Finger nach links und rechts durch alle Tore.',
     rule: `Alle ${SNOWBALL_COURSE.gates.length} Tore ohne Pfosten zu berühren. Du hast ${SNOWBALL_COURSE.tries} Versuche.`,
     Component: SnowballChallenge,
+  },
+  {
+    id: 'treeDecor',
+    title: 'Baum schmücken',
+    howTo: 'Beim Schmücken sind Fehler passiert. Tippe jeden Schmuck an, der gegen eine der Regeln verstößt.',
+    rule: `${TREE_DECOR_TREES.length} Bäume. Höchstens ${TREE_DECOR_MAX_WRONG_TAPS} Fehlgriffe.`,
+    Component: TreeDecorChallenge,
+  },
+  {
+    id: 'reindeerPath',
+    title: 'Rentierpfad',
+    howTo:
+      'Zieh mit dem Finger einen Weg, der durch jedes Feld genau einmal führt. Er beginnt bei 1 und kommt an den Zahlen der Reihe nach vorbei.',
+    rule: `${REINDEER_PATH_LEVEL.timeLimitMs / 60_000} Minuten.`,
+    Component: ReindeerPathChallenge,
+  },
+  {
+    id: 'pipes',
+    title: 'Kakao für alle',
+    howTo: 'Tippe ein Rohr an, um es zu drehen. Der heiße Kakao soll von der Kanne oben links bis in die Tasse unten rechts fließen.',
+    rule: `Höchstens ${PIPES_LEVEL.maxTurns} Drehungen.`,
+    Component: PipesChallenge,
+  },
+  {
+    id: 'runLength',
+    title: 'Kodieren',
+    howTo:
+      'Schreib jede Zeile des Bildes als Zahlencode: abwechselnd, wie viele weiße und wie viele grüne Kästchen nebeneinander liegen, immer mit Weiß beginnend. Beispiel: □■■□□□■□ ist 1 2 3 1 1. Beginnt die Zeile grün, steht vorne eine 0.',
+    rule: `${RUN_LENGTH_PICTURE.length} Zeilen. Du darfst dich ${RUN_LENGTH_MAX_MISTAKES}-mal vertun.`,
+    Component: RunLengthChallenge,
+  },
+  {
+    id: 'iceSlide',
+    title: 'Eis-Rutsch-Labyrinth',
+    howTo: 'Schubs den Schlitten mit den Pfeilen oder per Wischen. Er rutscht, bis er an einen Stein oder Rand stößt. Bring ihn in die Hütte.',
+    rule: `Höchstens ${ICE_SLIDE_MAX_MOVES} Züge.`,
+    Component: IceSlideChallenge,
+  },
+  {
+    id: 'knightTour',
+    title: 'Rentiersprung',
+    howTo:
+      'Das Rentier springt wie ein Springer beim Schach: zwei Felder geradeaus und eins zur Seite. Es soll jedes Feld genau einmal betreten.',
+    rule: `Alle ${KNIGHT_TOUR_LEVEL.size * KNIGHT_TOUR_LEVEL.size} Felder. Du darfst höchstens ${KNIGHT_TOUR_LEVEL.maxUndos}-mal einen Sprung zurücknehmen.`,
+    Component: KnightTourChallenge,
   },
   {
     id: 'memory',

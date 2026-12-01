@@ -5,7 +5,7 @@ import { cluesOf, countSolutions, gridFromPattern } from '../core/nonogram/nonog
 import { DOOR_ORDER, doorColor } from './calendarLayout.ts';
 import { caesarShift } from '../core/cipher/caesar.ts';
 import { DOORS } from './doors.ts';
-import { layoutCookiePlate } from '../features/door/entryKeys/riddleArtLayout.ts';
+import { layoutCookiePlate, walkArrows } from '../features/door/entryKeys/riddleArtLayout.ts';
 import { FINALE_CLUES, FINALE_PATTERN } from './finale.ts';
 
 describe('door content', () => {
@@ -90,14 +90,32 @@ describe('door content', () => {
     expect(matchesAnyAnswer('rentier', answerOf(11))).toBe(true);
     expect(matchesAnyAnswer('2', answerOf(13))).toBe(true);
     expect(matchesAnyAnswer('144', answerOf(14))).toBe(true);
+    expect(matchesAnyAnswer('12', answerOf(15))).toBe(true);
+    expect(matchesAnyAnswer('500.500', answerOf(16))).toBe(true);
+    expect(matchesAnyAnswer('40', answerOf(18))).toBe(true);
+    expect(matchesAnyAnswer('b2', answerOf(19))).toBe(true);
+    expect(matchesAnyAnswer('XVI', answerOf(20))).toBe(true);
     expect(matchesAnyAnswer('4', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('vier', answerOf(1))).toBe(true);
     expect(matchesAnyAnswer('5', answerOf(1))).toBe(false);
-    expect(matchesAnyAnswer('41', answerOf(16))).toBe(true);
     expect(matchesAnyAnswer('Zimtstern', answerOf(17))).toBe(true);
     expect(matchesAnyAnswer('0,05', answerOf(21))).toBe(true);
     expect(matchesAnyAnswer('Weihnachtsbaum', answerOf(24))).toBe(true);
     expect(matchesAnyAnswer('Tannenbaum', answerOf(24))).toBe(false);
+  });
+
+  it('matches the arrow riddle and the lamp riddle with their pictures', () => {
+    const arrows = DOORS[18]?.entryKey;
+    if (arrows?.kind !== 'text' || arrows.art?.kind !== 'arrowGrid') {
+      throw new Error('Door 19 should be the arrow riddle.');
+    }
+    const sequence = arrows.prompt.replace(/[^→←↑↓]/g, '');
+    expect(walkArrows(arrows.art.start, sequence)).toBe(arrows.acceptedAnswers[0]);
+    const lamps = DOORS[17]?.entryKey;
+    if (lamps?.kind !== 'text' || lamps.art?.kind !== 'lampChain') {
+      throw new Error('Door 18 should be the lamp riddle.');
+    }
+    expect(String(parseInt(lamps.art.lamps, 2))).toBe(lamps.acceptedAnswers[0]);
   });
 
   it('draws exactly as many cookies as the plate riddle says', () => {

@@ -1,7 +1,7 @@
 import type { KeyArt } from '../../../domain/types.ts';
 import { ART } from '../../../ui/art/artCatalog.tsx';
 import { ArtCanvas, Snowman } from '../../../ui/art/christmasArt.tsx';
-import { CandleIllusion, CookiePlate, CubeNet, Matchsticks } from './riddleArt.tsx';
+import { ArrowGrid, CandleIllusion, CookiePlate, CubeNet, LampChain, Matchsticks, TriangleTree } from './riddleArt.tsx';
 import { matchstickViewBox } from './riddleArtLayout.ts';
 
 /** A clock face with hands at hours:minutes, mirrored left to right like in a mirror. */
@@ -83,6 +83,24 @@ export function KeyArtView({ art, className }: { art: KeyArt; className?: string
       return (
         <ArtCanvas label="Würfelnetz" className={className}>
           <CubeNet faces={art.faces} />
+        </ArtCanvas>
+      );
+    case 'triangleTree':
+      return (
+        <ArtCanvas label="Tannenbaum aus Dreiecken" className={className}>
+          <TriangleTree />
+        </ArtCanvas>
+      );
+    case 'lampChain':
+      return (
+        <ArtCanvas viewBox="0 24 100 32" label="Lichterkette" className={`${className ?? ''} entry-key__art--chain`}>
+          <LampChain lamps={art.lamps} />
+        </ArtCanvas>
+      );
+    case 'arrowGrid':
+      return (
+        <ArtCanvas label="Raster mit Startfeld" className={className}>
+          <ArrowGrid size={art.size} start={art.start} />
         </ArtCanvas>
       );
   }

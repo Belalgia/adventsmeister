@@ -41,7 +41,13 @@ export type KeyArt =
   /** An equation laid out of matchsticks, e.g. "6+4=4". Digits, "+", "-" and "=". */
   | { kind: 'matchsticks'; equation: string }
   /** The net of a cube in a cross shape: top, then left, front, right, back, then bottom. */
-  | { kind: 'cubeNet'; faces: readonly [string, string, string, string, string, string] };
+  | { kind: 'cubeNet'; faces: readonly [string, string, string, string, string, string] }
+  /** A tree drawn as a big triangle, cut by two lines from the top and one across. */
+  | { kind: 'triangleTree' }
+  /** A chain of lamps, '1' = lit, from left to right, without any labels. */
+  | { kind: 'lampChain'; lamps: string }
+  /** A grid with columns A, B, C … and rows 1, 2, 3 …, and a star on the start field. */
+  | { kind: 'arrowGrid'; size: number; start: { row: number; column: number } };
 
 interface EntryKeyBase {
   /**
