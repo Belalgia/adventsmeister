@@ -24,6 +24,8 @@ export type AccessRole = 'user' | 'admin';
 export interface VaultPayload {
   recipientName: string;
   padlockCode: string;
+  /** Where the real gift waits, e.g. "unter dem Weihnachtsbaum". Missing in vaults made before the finale. */
+  giftLocation?: string;
 }
 
 export interface VaultEntry {
@@ -116,7 +118,11 @@ function isVaultPayload(value: unknown): value is VaultPayload {
     return false;
   }
   const candidate = value as Record<string, unknown>;
-  return typeof candidate.recipientName === 'string' && typeof candidate.padlockCode === 'string';
+  return (
+    typeof candidate.recipientName === 'string' &&
+    typeof candidate.padlockCode === 'string' &&
+    (candidate.giftLocation === undefined || typeof candidate.giftLocation === 'string')
+  );
 }
 
 /**

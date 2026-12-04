@@ -25,13 +25,14 @@ Node 22.18 oder neuer wird vorausgesetzt (für `node script.ts`).
 
 ## Zugangscodes, Name und Schlosscode
 
-Codes, der Name der Beschenkten und der Zahlenschloss-Code stehen nie im Klartext im Repository.
+Codes, der Name der Beschenkten, der Zahlenschloss-Code und der Ort des Geschenks stehen nie im Klartext im Repository.
 Sie liegen verschlüsselt in `src/config/vault.generated.ts` (Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#sicherheit)).
 
-Neu erzeugen, zum Beispiel wenn sich der Schlosscode ändert (genau 4 Ziffern):
+Neu erzeugen, zum Beispiel wenn sich der Schlosscode ändert (genau 4 Ziffern von 1 bis 9). `--gift` ergänzt
+den Satz des Weihnachtsmanns nach Tür 24: „Dein Geschenk liegt <Ort>.“
 
 ```bash
-npm run vault -- --user <Nutzercode> --admin <Admincode> --name <Name> --padlock <Schlosscode>
+npm run vault -- --user <Nutzercode> --admin <Admincode> --name <Name> --padlock <Schlosscode> --gift "<Ort>"
 ```
 
 Danach committen und deployen. Der Fortschritt der Spielerin bleibt dabei erhalten.

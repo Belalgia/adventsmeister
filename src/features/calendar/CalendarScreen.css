@@ -3,6 +3,8 @@
  * the 6 rows of doors share the rest. The bottom padding keeps the doors above the snowy hills.
  */
 .calendar {
+  /* Anchor for the celebration layer after door 24. */
+  position: relative;
   height: 100%;
   box-sizing: border-box;
   padding: calc(16px + var(--safe-top)) 20px calc(56px + var(--safe-bottom));

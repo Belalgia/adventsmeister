@@ -102,6 +102,26 @@ Die Figuren sprechen die Beschenkte mit Namen an. Der Name kommt zur Laufzeit au
 Tresor; im Text steht nur der Platzhalter `{name}`. Die Geschichte liegt in
 `src/challenges/adventure/adventureStory.ts`, die Spielparameter in `adventureLevels.ts`.
 
+### Nach Tür 24: das Fest auf dem Kalender
+
+Ist die Challenge von Tür 24 gelöst, feiern alle Figuren des Abenteuers auf dem Kalender: der
+Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf, Kobold Knorz und Graf Griesgram.
+
+- Der Weihnachtsmann steht immer vorne in der Mitte im Schnee, mindestens zwei weitere Figuren stehen
+  ebenfalls im Schnee, die übrigen sitzen auf Türrahmen (nie in der obersten Reihe).
+- Plätze und Tätigkeiten (winken, hüpfen, schunkeln, Nickerchen, Plätzchen) werden bei jedem Anzeigen des
+  Kalenders neu ausgelost. Fips und der Weihnachtsmann winken immer und begrüßen von selbst.
+- Jede Figur hat einen Pool an Sprüchen, pro Anzeigen werden 3 davon ausgelost (Fips und der Weihnachtsmann
+  bekommen zusätzlich eine von mehreren Begrüßungen). Antippen lässt die Figur reihum einen davon sagen.
+- Der Weihnachtsmann sagt bei jedem 10. Antippen (10, 20, 30, …) „Dein Geschenk liegt <Ort>.“ Der Ort
+  kommt verschlüsselt aus dem Tresor (`--gift`). Fehlt er, sagt er „Dein Geschenk wartet bei dir zu Hause.“
+- Musik: „We Wish You a Merry Christmas“ als Orchesterstück (Paukenwirbel, Glockenspiel-Kaskade,
+  Thema leise und mit vollem Orchester, Fanfare, Schlussakkord), danach das Thema leise in Schleife.
+  Volle Lautstärke, geregelt wird nur am Handy selbst. Vor einer Tür spielt dasselbe Stück leiser weiter.
+  Beim ersten Mal schaltet der Kalender den Ton ein, auch wenn er vorher stumm war; danach gilt wieder der
+  Lautsprecher-Knopf. Klang: `src/services/sound/orchestra.ts`.
+- Figuren und Sätze: `src/features/finale/finaleCast.ts`.
+
 ## Inhalte austauschen
 
 1. **Eingangsschlüssel ändern:** in `src/content/doors.ts` den `entryKey` der Tür anpassen. Bei

@@ -77,7 +77,7 @@ Diese Regeln sind durch `src/core/storage/progress.test.ts` abgesichert.
 
 - Zugangscodes werden mit **PBKDF2-SHA-256** (150.000 Iterationen, eigener Salt) gehasht und nur als
   Hash verglichen, in konstanter Zeit.
-- Name und Schlosscode sind mit **AES-GCM** verschlüsselt. Der Schlüssel wird per PBKDF2 aus dem
+- Name, Schlosscode und Ort des Geschenks sind mit **AES-GCM** verschlüsselt. Der Schlüssel wird per PBKDF2 aus dem
   jeweiligen Code abgeleitet, mit einem anderen Salt als der Prüfhash. Im Repository steht kein
   personenbezogener Klartext.
 - Erzeugt wird der Tresor mit `npm run vault` (`scripts/generate-vault.ts`). Die Klartexte gibt es nur im

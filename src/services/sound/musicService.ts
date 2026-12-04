@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { bell, getContext, tone } from './audioEngine.ts';
+import { createConcertHall, scheduleCelebration, scheduleVerse } from './orchestra.ts';
 import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
 
 /**
@@ -12,6 +13,7 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
  * - "Joy to the World" (Lowell Mason after Händel, 1839), once, at the very end of the adventure
  * - "Deck the Halls" (Welsh traditional), after a solved challenge
  * - "Good King Wenceslas" (Piae Cantiones, 1582) and "O Tannenbaum" (traditional, 1824), in the challenges
+ * - "We Wish You a Merry Christmas" again as an orchestral piece on the calendar once door 24 is solved (see orchestra.ts)
  *
  * Exactly one track plays at a time. Screens request a track with `useMusic`; the mute switch
  * stops and restarts it. Music plays only while the app is visible: it stops when the app goes
@@ -21,12 +23,15 @@ import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
 /**
  * 'calendar', 'adventure', 'finale' and 'success' are fixed pieces. 'calendar-quiet' is the calendar music,
  * softer, in front of a door: the same piece keeps playing, only the volume goes down.
+ * 'celebration' replaces the calendar music once door 24 is solved, 'celebration-quiet' is its softer twin.
  * Challenges play a song that changes from door to door: 'challenge-<song>' at normal speed,
  * 'challenge-<song>-fast' for games against the clock (see challengeTrack).
  */
 export type MusicTrack =
   | 'calendar'
   | 'calendar-quiet'
+  | 'celebration'
+  | 'celebration-quiet'
   | 'adventure'
   | 'finale'
   | 'success'
@@ -176,14 +181,24 @@ export function challengeTrack(doorNumber: number, fast: boolean): MusicTrack {
   return fast ? `challenge-${song}-fast` : `challenge-${song}`;
 }
 
-/** The piece behind a track: 'calendar-quiet' is the calendar piece. */
+/** The calendar's music: the orchestral celebration once door 24 is solved; `quiet` in front of a door. */
+export function calendarTrack(finished: boolean, quiet: boolean): MusicTrack {
+  if (finished) {
+    return quiet ? 'celebration-quiet' : 'celebration';
+  }
+  return quiet ? 'calendar-quiet' : 'calendar';
+}
+
+const QUIET_SUFFIX = '-quiet';
+
+/** The piece behind a track: a quiet track plays the same piece as its loud twin. */
 function pieceOf(track: MusicTrack): string {
-  return track === 'calendar-quiet' ? 'calendar' : track;
+  return track.endsWith(QUIET_SUFFIX) ? track.slice(0, -QUIET_SUFFIX.length) : track;
 }
 
 /** Volume of a track compared to its piece at full volume. */
 function volumeOf(track: MusicTrack): number {
-  return track === 'calendar-quiet' ? 0.35 : 1;
+  return track.endsWith(QUIET_SUFFIX) ? 0.35 : 1;
 }
 
 function melodyOf(track: MusicTrack): Melody | undefined {
@@ -250,9 +265,48 @@ function sleighBells(audio: AudioContext, start: number, bus: GainNode): void {
   );
 }
 
+/** After the celebration the theme keeps going, gently and softer. */
+const THEME_LOOP_LEVEL = 0.6;
+/** Silence between two repetitions of the theme. */
+const THEME_LOOP_PAUSE_SECONDS = 1.5;
+/** How far ahead the next repetition of the theme is scheduled. */
+const THEME_LOOKAHEAD_SECONDS = 2;
+
+/**
+ * The orchestral celebration: the whole piece is scheduled at once, then the gentle verse of the theme
+ * repeats softly for as long as the calendar is shown.
+ */
+function startCelebration(audio: AudioContext, track: MusicTrack): void {
+  const bus = audio.createGain();
+  bus.gain.value = volumeOf(track);
+  bus.connect(audio.destination);
+
+  // Full volume: the celebration is the big moment; the phone's own volume decides how loud it is.
+  const hall = createConcertHall(audio, bus);
+
+  const loop = audio.createGain();
+  loop.gain.value = THEME_LOOP_LEVEL;
+  loop.connect(hall);
+
+  let nextThemeAt = scheduleCelebration(audio, hall, audio.currentTime + 0.3) - 2;
+  const schedule = () => {
+    if (audio.currentTime + THEME_LOOKAHEAD_SECONDS < nextThemeAt) {
+      return;
+    }
+    const themeEnd = scheduleVerse(audio, loop, nextThemeAt, false);
+    nextThemeAt = themeEnd + THEME_LOOP_PAUSE_SECONDS;
+  };
+
+  playback = { track, piece: pieceOf(track), bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
+}
+
 function startPlayback(track: MusicTrack): void {
   const audio = getContext();
   if (!audio) {
+    return;
+  }
+  if (pieceOf(track) === 'celebration') {
+    startCelebration(audio, track);
     return;
   }
   const melody = melodyOf(track);

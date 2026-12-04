@@ -45,6 +45,7 @@ export function CalendarApp({ session }: { session: UnlockedVault }) {
       <MuteButton />
       <CalendarScreen
         recipientName={session.payload.recipientName}
+        giftLocation={session.payload.giftLocation}
         role={session.role}
         now={now}
         progress={progress}

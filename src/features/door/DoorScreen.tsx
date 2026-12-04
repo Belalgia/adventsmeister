@@ -4,10 +4,11 @@ import { getChallenge } from '../../challenges/registry.ts';
 import { doorColor } from '../../content/calendarLayout.ts';
 import type { DoorDefinition } from '../../domain/types.ts';
 import { codeWord } from '../../challenges/adventure/adventureLogic.ts';
-import { useMusic } from '../../services/sound/musicService.ts';
+import { calendarTrack, useMusic } from '../../services/sound/musicService.ts';
 import { playSound } from '../../services/sound/soundService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
 import { Padlock } from '../../ui/Padlock.tsx';
+import { FINAL_DOOR } from '../finale/finaleCast.ts';
 import { ChallengeScreen } from '../challenge/ChallengeScreen.tsx';
 import { RewardValue } from '../challenge/RewardValue.tsx';
 import { EntryKeyPanel } from './entryKeys/EntryKeyPanel.tsx';
@@ -58,8 +59,10 @@ export function DoorScreen({ door, session, progress, origin, onBack }: DoorScre
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   // The challenge screen chooses its own music; everything else on the door keeps the calendar tune.
-  // In front of the door it is still the same place as the calendar: the same music, only softer.
-  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : 'calendar-quiet');
+  // In front of the door it is still the same place as the calendar: the same music, only softer
+  // (after the last door that is the celebration).
+  const calendarFinished = progress.door(FINAL_DOOR).challengeSolved;
+  useMusic(doorProgress.keySolved && !solvedOnArrival ? undefined : calendarTrack(calendarFinished, true));
 
   function handleCorrect() {
     playSound('unlock');

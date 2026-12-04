@@ -1,11 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { installCopyProtection } from '../app/copyProtection.ts';
-import { emptyDoorProgress, emptyProgress } from '../core/storage/progressSchema.ts';
+import { emptyDoorProgress, emptyProgress, type DoorProgress } from '../core/storage/progressSchema.ts';
 import type { ChallengeDefinition, ChallengeProps, DoorDefinition } from '../domain/types.ts';
+import { isSoundEnabled, setSoundEnabled } from '../services/sound/soundSettings.ts';
 import type { ProgressApi } from '../state/useProgress.ts';
 import { createTestVault, TEST_PAYLOAD, TEST_USER_CODE } from '../test/testVault.ts';
 import { AccessScreen } from './access/AccessScreen.tsx';
+import { CalendarScreen } from './calendar/CalendarScreen.tsx';
 import { DoorTile } from './calendar/DoorTile.tsx';
 import { ChallengeScreen } from './challenge/ChallengeScreen.tsx';
 import { DoorScreen } from './door/DoorScreen.tsx';
@@ -298,5 +300,74 @@ describe('door 24 nonogram', () => {
     expect(screen.getByText('S20')).toBeInTheDocument();
     expect(screen.queryByText('2 4 2')).not.toBeInTheDocument();
     expect(screen.queryAllByRole('textbox')).toHaveLength(1);
+  });
+});
+
+describe('celebration after door 24', () => {
+  const finishedDoor: DoorProgress = { keySolved: true, challengeSolved: true, lastFailedAt: null, checkpoint: 12 };
+
+  beforeEach(() => {
+    // jsdom has no layout: give the calendar the size of a phone screen and every door the size of a door.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect(this: Element) {
+      const isLayer = this.classList.contains('finale-cast');
+      const width = isLayer ? 390 : 80;
+      const height = isLayer ? 844 : 100;
+      return { x: 0, y: 0, left: 0, top: 0, width, height, right: width, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderCalendar(door = finishedDoor) {
+    render(
+      <CalendarScreen
+        recipientName="Anna"
+        giftLocation="im Keller"
+        role="user"
+        now={new Date(2026, 11, 24, 12)}
+        progress={fakeProgress({}, door)}
+        onOpenDoor={vi.fn()}
+      />,
+    );
+  }
+
+  it('shows nobody before door 24 is solved', () => {
+    renderCalendar(emptyDoorProgress());
+    expect(screen.queryByRole('button', { name: /Der Weihnachtsmann/ })).toBeNull();
+  });
+
+  it('brings everybody to the calendar, greets by name and lets Santa tell where the gift is', async () => {
+    const user = userEvent.setup();
+    renderCalendar();
+    expect(screen.getAllByRole('button', { name: /Antippen zum Reden/ })).toHaveLength(7);
+    expect(screen.getAllByText(/Anna|Ho ho ho/).length).toBeGreaterThan(0);
+
+    const santa = screen.getByRole('button', { name: /Der Weihnachtsmann/ });
+    for (let tap = 1; tap < 10; tap += 1) {
+      await user.click(santa);
+    }
+    expect(screen.queryByText('Dein Geschenk liegt im Keller.')).toBeNull();
+    await user.click(santa);
+    expect(screen.getByText('Dein Geschenk liegt im Keller.')).toBeInTheDocument();
+    await user.click(santa);
+    expect(screen.queryByText('Dein Geschenk liegt im Keller.')).toBeNull();
+    for (let tap = 12; tap <= 20; tap += 1) {
+      await user.click(santa);
+    }
+    expect(screen.getByText('Dein Geschenk liegt im Keller.')).toBeInTheDocument();
+  });
+
+  it('switches the sound on for the first celebration only', () => {
+    localStorage.clear();
+    setSoundEnabled(false);
+    renderCalendar();
+    expect(isSoundEnabled()).toBe(true);
+    cleanup();
+    setSoundEnabled(false);
+    renderCalendar();
+    expect(isSoundEnabled()).toBe(false);
+    setSoundEnabled(true);
   });
 });

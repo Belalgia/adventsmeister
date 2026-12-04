@@ -2,7 +2,9 @@
  * Generates src/config/vault.generated.ts.
  *
  * Usage:
- *   npm run vault -- --user <code> --admin <code> --name <recipient name> --padlock <padlock code>
+ *   npm run vault -- --user <code> --admin <code> --name <recipient name> --padlock <padlock code> --gift <gift location>
+ *
+ * --gift completes Santa's sentence on the calendar after door 24: "Dein Geschenk liegt <gift location>."
  *
  * The plain values only exist in your terminal. The generated file contains salts,
  * PBKDF2 verifier hashes and AES-GCM ciphertexts, which are safe to commit.
@@ -20,10 +22,11 @@ const { values } = parseArgs({
     admin: { type: 'string' },
     name: { type: 'string' },
     padlock: { type: 'string' },
+    gift: { type: 'string' },
   },
 });
 
-const missing = (['user', 'admin', 'name', 'padlock'] as const).filter((key) => !values[key]);
+const missing = (['user', 'admin', 'name', 'padlock', 'gift'] as const).filter((key) => !values[key]);
 if (missing.length > 0) {
   console.error(`Fehlende Argumente: ${missing.map((key) => `--${key}`).join(', ')}`);
   process.exit(1);
@@ -36,7 +39,11 @@ if (!/^[1-9]{4}$/.test(values.padlock ?? '')) {
   process.exit(1);
 }
 
-const payload = { recipientName: values.name ?? '', padlockCode: values.padlock ?? '' };
+const payload = {
+  recipientName: values.name ?? '',
+  padlockCode: values.padlock ?? '',
+  giftLocation: (values.gift ?? '').trim(),
+};
 
 const vault: Vault = {
   iterations: ITERATIONS,

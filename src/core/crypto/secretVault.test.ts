@@ -1,12 +1,19 @@
 import { VAULT } from '../../config/vault.generated.ts';
 import { createTestVault, TEST_ADMIN_CODE, TEST_PAYLOAD, TEST_USER_CODE } from '../../test/testVault.ts';
 import { bytesToHex, constantTimeEquals, hexToBytes } from './encoding.ts';
-import { unlockVault } from './secretVault.ts';
+import { createVaultEntry, unlockVault } from './secretVault.ts';
 
 describe('secret vault', () => {
   it('unlocks the user role with the user code', async () => {
     const vault = await createTestVault();
     await expect(unlockVault(vault, TEST_USER_CODE)).resolves.toEqual({ role: 'user', payload: TEST_PAYLOAD });
+  });
+
+  it('keeps the gift location encrypted and returns it on unlock', async () => {
+    const payload = { ...TEST_PAYLOAD, giftLocation: 'im Keller' };
+    const entry = await createVaultEntry('user', TEST_USER_CODE, payload, 1000);
+    expect(JSON.stringify(entry)).not.toContain('Keller');
+    await expect(unlockVault({ iterations: 1000, entries: [entry] }, TEST_USER_CODE)).resolves.toEqual({ role: 'user', payload });
   });
 
   it('unlocks the admin role with the admin code', async () => {
