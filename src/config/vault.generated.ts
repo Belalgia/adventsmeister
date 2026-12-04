@@ -6,19 +6,19 @@ export const VAULT: Vault = {
   "entries": [
     {
       "role": "user",
-      "verifierSalt": "72af0516491d33d1baef54a1f4e6b763",
-      "verifierHash": "da2bf15e01b836b3ac6e4888ac12dc347700a121e02875f243ed22f38c505d63",
-      "keySalt": "735b0166d4eda840b0effa3c9d91c7ac",
-      "iv": "5475243b09b0940f78ab75f8",
-      "ciphertext": "N5CxA5hIBpAgbpg2Ru+12LMB7m6tOnLr36Hn9Is4vCqQZ+CAyOwl/mw5qi0HtxG95HKpxDJA1gd3E4z5g2lqfw=="
+      "verifierSalt": "a03a83ceb8fcb679326ee508d596384e",
+      "verifierHash": "5a7abfe3d9e8196e74ed57c1f6fc53a1cfa1fee81d9044794b42d7b1d1105a97",
+      "keySalt": "0a613ba4c848570924b906deeb40df11",
+      "iv": "9daa55ad3c4d84f3db142403",
+      "ciphertext": "NDtzxHdYtZs0UxSgPHbu/SfyNtqOBqJgVFn9UKwfV2KpqagJ7zUPo3wITCsLYp2G6nOe3WxaVGk7GrB6PI2hj+4MBTUAanT0rbL7WWOGt8OhlsICWU4kNVkHu8lnuBO8HAaF"
     },
     {
       "role": "admin",
-      "verifierSalt": "6674c6ce8f93d27ff8d06471423eae91",
-      "verifierHash": "4f8ae027af6b9b150d099acb9575878638e9071406fd7d8eb010cb1771bd0e41",
-      "keySalt": "fdd22a75ef02731bcd1f09b0a1941d7a",
-      "iv": "6363b3a97634abaabbfe03c7",
-      "ciphertext": "85NR4IFM9CZqiJuikPgm3Xim4t6mLnnb6AJzQ6zp2md6gbveyDXrmRfimF4KO2YfHIU0icl3L//hhnwRr6pzTA=="
+      "verifierSalt": "9bfc807d9eca3803ec50129f6dfbf931",
+      "verifierHash": "877b5689c74dca50eb6c48aa0cae8ff2c31efc6fcd6058fa21acabc5e28986e2",
+      "keySalt": "b7df4aab179e9a9657ca7b190be72fdc",
+      "iv": "ec6554878f17dafc3ca8ec0a",
+      "ciphertext": "kSgBMG0uzLtgTVU3vDfZqMXJi1CJR5geWmchr02cU31V+WGE7YQWJUMnQf3YeVB/tfxRJ6DoVKSx5YRP+q4v0qptV8ExcGDWqBprrm9l+ndYReALn1JjiCUDNGvyTFUHweRz"
     }
   ]
 };
