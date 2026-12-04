@@ -301,7 +301,7 @@ export function scheduleVerse(audio: BaseAudioContext, out: AudioNode, start: nu
  * 3. Main theme: one gentle verse, one verse with the whole orchestra.
  * 4. Fanfare: three short brass calls and a long one.
  * 5. Ending: a big C major chord, the bells ring out.
- * Returns the time the last sound has died away.
+ * Returns the time the main part can come back in: as the final chord fades.
  */
 export function scheduleCelebration(audio: BaseAudioContext, out: AudioNode, start: number): number {
   timpaniRoll(audio, out, 'G2', start, 2.6);
@@ -318,9 +318,7 @@ export function scheduleCelebration(audio: BaseAudioContext, out: AudioNode, sta
   glockenspiel(audio, out, 'G6', jackpot + 2.6, 0.06);
   glockenspiel(audio, out, 'B6', jackpot + 3.0, 0.06);
 
-  const theme = jackpot + 4.2;
-  const fullVerse = scheduleVerse(audio, out, theme, false);
-  const fanfare = scheduleVerse(audio, out, fullVerse, true);
+  const fanfare = scheduleMainPart(audio, out, jackpot + 4.2);
 
   cymbal(audio, out, fanfare, 0.1, 1.2);
   const calls: readonly { note: string; offset: number; long: boolean }[] = [
@@ -347,5 +345,11 @@ export function scheduleCelebration(audio: BaseAudioContext, out: AudioNode, sta
   bass(audio, out, 'C2', ending, 3.2, 0.14);
   ['C6', 'E6', 'G6', 'C7'].forEach((note, index) => glockenspiel(audio, out, note, ending + index * 0.07, 0.08));
   glockenspiel(audio, out, 'C7', ending + 1.2, 0.05);
-  return ending + 5;
+  return ending + 3.2;
+}
+
+/** The main part, as it loops after the celebration: the gentle verse, then the full orchestra. Returns its end. */
+export function scheduleMainPart(audio: BaseAudioContext, out: AudioNode, start: number): number {
+  const fullVerse = scheduleVerse(audio, out, start, false);
+  return scheduleVerse(audio, out, fullVerse, true);
 }

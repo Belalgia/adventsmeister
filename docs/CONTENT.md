@@ -104,23 +104,28 @@ Tresor; im Text steht nur der Platzhalter `{name}`. Die Geschichte liegt in
 
 ### Nach Tür 24: das Fest auf dem Kalender
 
-Ist die Challenge von Tür 24 gelöst, feiern alle Figuren des Abenteuers auf dem Kalender: der
-Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf, Kobold Knorz und Graf Griesgram.
+Ist die Challenge von Tür 24 gelöst, stehen alle Türen offen (warmes Licht, aufgeklappter Türflügel), und
+alle Figuren des Abenteuers feiern auf dem Kalender: der Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf,
+Kobold Knorz und Graf Griesgram.
 
 - Der Weihnachtsmann steht immer vorne in der Mitte im Schnee, mindestens zwei weitere Figuren stehen
   ebenfalls im Schnee, die übrigen sitzen auf Türrahmen (nie in der obersten Reihe).
 - Plätze und Tätigkeiten (winken, hüpfen, schunkeln, Nickerchen, Plätzchen) werden bei jedem Anzeigen des
-  Kalenders neu ausgelost. Fips und der Weihnachtsmann winken immer und begrüßen von selbst.
-- Jede Figur hat einen Pool an Sprüchen, pro Anzeigen werden 3 davon ausgelost (Fips und der Weihnachtsmann
-  bekommen zusätzlich eine von mehreren Begrüßungen). Antippen lässt die Figur reihum einen davon sagen.
+  Kalenders neu ausgelost. Fips und der Weihnachtsmann winken immer.
+- Begrüßungsrunde: Wer winkt, sagt nacheinander in zufälliger Reihenfolge einmal einen Gruß, Fips und der
+  Weihnachtsmann mit dem Namen der Beschenkten. Die Blase des Weihnachtsmanns bleibt am Ende stehen; hat
+  nach ihm noch jemand gesprochen, sagt er einen Schlusssatz. Ein Antippen beendet die Runde.
+- Jede Figur hat einen Pool an Grüßen und Sprüchen, pro Anzeigen werden ein Gruß und 3 Sprüche ausgelost.
+  Antippen lässt die Figur reihum einen davon sagen.
 - Der Weihnachtsmann sagt bei jedem 10. Antippen (10, 20, 30, …) „Dein Geschenk liegt <Ort>.“ Der Ort
   kommt verschlüsselt aus dem Tresor (`--gift`). Fehlt er, sagt er „Dein Geschenk wartet bei dir zu Hause.“
-- Musik: „We Wish You a Merry Christmas“ als Orchesterstück (Paukenwirbel, Glockenspiel-Kaskade,
-  Thema leise und mit vollem Orchester, Fanfare, Schlussakkord), danach das Thema leise in Schleife.
-  Volle Lautstärke, geregelt wird nur am Handy selbst. Vor einer Tür spielt dasselbe Stück leiser weiter.
-  Beim ersten Mal schaltet der Kalender den Ton ein, auch wenn er vorher stumm war; danach gilt wieder der
-  Lautsprecher-Knopf. Klang: `src/services/sound/orchestra.ts`.
-- Figuren und Sätze: `src/features/finale/finaleCast.ts`.
+- Musik: „We Wish You a Merry Christmas“ als Orchesterstück (Paukenwirbel, Glockenspiel-Kaskade, Thema,
+  Fanfare, Schlussakkord) einmal pro App-Start, danach geht es nahtlos in den Hauptteil über, der in
+  Schleife läuft. Volle Lautstärke, geregelt wird nur am Handy. Vor einer Tür spielt dasselbe Stück leiser.
+  Der Lautsprecher-Knopf schaltet nur stumm: Die Musik läuft weiter und ist beim Einschalten an derselben
+  Stelle wieder zu hören. Beim ersten Fest schaltet der Kalender den Ton ein, auch wenn er stumm war.
+  Klang: `src/services/sound/orchestra.ts`.
+- Figuren, Grüße und Sprüche: `src/features/finale/finaleCast.ts`.
 
 ## Inhalte austauschen
 

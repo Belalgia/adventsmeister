@@ -6,7 +6,7 @@ import { DOOR_ORDER } from '../../content/calendarLayout.ts';
 import { possessive } from '../../core/text/possessive.ts';
 import { calendarTrack, useMusic } from '../../services/sound/musicService.ts';
 import type { ProgressApi } from '../../state/useProgress.ts';
-import { StarIcon } from '../../ui/icons.tsx';
+import { ResetIcon, StarIcon } from '../../ui/icons.tsx';
 import { FinaleCast } from '../finale/FinaleCast.tsx';
 import { forgetCelebrationHeard, unmuteForFirstCelebration } from '../finale/celebrationSound.ts';
 import { FINAL_DOOR } from '../finale/finaleCast.ts';
@@ -50,26 +50,26 @@ export function CalendarScreen({ recipientName, giftLocation, role, now, progres
               key={number}
               number={number}
               state={doorVisualState(number, progress.door(number), context)}
+              opened={finished}
               onOpen={onOpenDoor}
             />
           ))}
         </div>
         {role === 'admin' ? (
-          <div className="calendar__admin">
-            <span className="calendar__admin-badge">Admin-Modus: alle Türen offen</span>
-            <button
-              type="button"
-              className="calendar__admin-reset"
-              onClick={() => {
-                if (window.confirm('Admin-Testfortschritt zurücksetzen? Der Stand der Beschenkten bleibt unberührt.')) {
-                  progress.reset();
-                  forgetCelebrationHeard(role);
-                }
-              }}
-            >
-              Test-Fortschritt zurücksetzen
-            </button>
-          </div>
+          // Admin only: a small icon in the corner, so the calendar looks exactly like the recipient's.
+          <button
+            type="button"
+            className="calendar__admin-reset"
+            aria-label="Admin-Testfortschritt zurücksetzen"
+            onClick={() => {
+              if (window.confirm('Admin-Testfortschritt zurücksetzen? Der Stand der Beschenkten bleibt unberührt.')) {
+                progress.reset();
+                forgetCelebrationHeard(role);
+              }
+            }}
+          >
+            <ResetIcon size={16} />
+          </button>
         ) : null}
         {finished ? <FinaleCast recipientName={recipientName} giftLocation={giftLocation} gridRef={gridRef} /> : null}
       </main>

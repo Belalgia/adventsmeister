@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { bell, getContext, tone } from './audioEngine.ts';
-import { createConcertHall, scheduleCelebration, scheduleVerse } from './orchestra.ts';
+import { createConcertHall, scheduleCelebration, scheduleMainPart } from './orchestra.ts';
 import { isSoundEnabled, subscribeSoundSetting } from './soundSettings.ts';
 
 /**
@@ -265,16 +265,18 @@ function sleighBells(audio: AudioContext, start: number, bus: GainNode): void {
   );
 }
 
-/** After the celebration the theme keeps going, gently and softer. */
-const THEME_LOOP_LEVEL = 0.6;
-/** Silence between two repetitions of the theme. */
-const THEME_LOOP_PAUSE_SECONDS = 1.5;
-/** How far ahead the next repetition of the theme is scheduled. */
+/** How far ahead the next round of the main part is scheduled. */
 const THEME_LOOKAHEAD_SECONDS = 2;
 
 /**
- * The orchestral celebration: the whole piece is scheduled at once, then the gentle verse of the theme
- * repeats softly for as long as the calendar is shown.
+ * The full celebration (opening, jackpot, fanfare, ending) plays once per app start. Afterwards, also
+ * when the calendar comes back after a challenge, only the main part loops.
+ */
+let celebrationIntroPlayed = false;
+
+/**
+ * The orchestral celebration: the whole piece is scheduled at once, then the main part (gentle verse and
+ * full orchestra verse) loops seamlessly for as long as the calendar is shown.
  */
 function startCelebration(audio: AudioContext, track: MusicTrack): void {
   const bus = audio.createGain();
@@ -284,19 +286,18 @@ function startCelebration(audio: AudioContext, track: MusicTrack): void {
   // Full volume: the celebration is the big moment; the phone's own volume decides how loud it is.
   const hall = createConcertHall(audio, bus);
 
-  const loop = audio.createGain();
-  loop.gain.value = THEME_LOOP_LEVEL;
-  loop.connect(hall);
+  const start = audio.currentTime + 0.3;
+  let nextThemeAt = celebrationIntroPlayed ? start : scheduleCelebration(audio, hall, start);
+  celebrationIntroPlayed = true;
 
-  let nextThemeAt = scheduleCelebration(audio, hall, audio.currentTime + 0.3) - 2;
   const schedule = () => {
     if (audio.currentTime + THEME_LOOKAHEAD_SECONDS < nextThemeAt) {
       return;
     }
-    const themeEnd = scheduleVerse(audio, loop, nextThemeAt, false);
-    nextThemeAt = themeEnd + THEME_LOOP_PAUSE_SECONDS;
+    nextThemeAt = scheduleMainPart(audio, hall, nextThemeAt);
   };
 
+  schedule();
   playback = { track, piece: pieceOf(track), bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
 }
 
@@ -349,25 +350,32 @@ function startPlayback(track: MusicTrack): void {
   playback = { track, piece: pieceOf(track), bus, timer: window.setInterval(schedule, SCHEDULER_INTERVAL_MS) };
 }
 
-/** Brings the actual playback in line with the requested track and the mute switch. */
 function isAppVisible(): boolean {
   return typeof document === 'undefined' || document.visibilityState !== 'hidden';
 }
 
+/** The volume the running piece should have right now: muted means silent, not stopped. */
+function applyVolume(current: Playback, audible: boolean): void {
+  const { bus } = current;
+  bus.gain.setTargetAtTime(audible ? volumeOf(current.track) : 0, bus.context.currentTime, 0.25);
+}
+
+/**
+ * Brings the actual playback in line with the requested track and the mute switch.
+ * The mute switch only silences: the piece keeps running and is heard again where it is now.
+ * A hidden app stops the music completely.
+ */
 function reconcile(): void {
-  const wanted = isSoundEnabled() && isAppVisible() ? requested : null;
-  if (playback?.track === wanted) {
-    return;
-  }
+  const wanted = isAppVisible() ? requested : null;
+  const audible = isSoundEnabled();
   if (playback && wanted && playback.piece === pieceOf(wanted)) {
-    // Same piece, other volume (calendar ↔ in front of a door): keep playing, just fade the volume.
-    const { bus } = playback;
-    bus.gain.setTargetAtTime(volumeOf(wanted), bus.context.currentTime, 0.25);
+    // Same piece (also calendar ↔ in front of a door, or mute on/off): keep playing, only change the volume.
     playback = { ...playback, track: wanted };
+    applyVolume(playback, audible);
     return;
   }
   stopPlayback();
-  if (wanted) {
+  if (wanted && audible) {
     try {
       startPlayback(wanted);
     } catch {

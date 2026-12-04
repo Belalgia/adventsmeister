@@ -6,6 +6,8 @@
   position: absolute;
   inset: 0;
   z-index: 3;
+  /* Nothing may stick out and make the calendar scroll. */
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -70,11 +72,6 @@
   /* Anchored at its bottom edge just above the speaker's head. */
   transform: translateY(-100%);
   animation: cast-bubble-in 0.25s ease-out both;
-}
-
-/* A greeting that makes room for the next one: pops up, stays for a while, fades out. */
-.finale-cast__bubble--brief {
-  animation: cast-bubble-brief 4s ease-out both;
 }
 
 .finale-cast__tail {
@@ -151,22 +148,6 @@
   }
   to {
     opacity: 1;
-    transform: translateY(-100%) scale(1);
-  }
-}
-
-@keyframes cast-bubble-brief {
-  0% {
-    opacity: 0;
-    transform: translateY(-100%) scale(0.85);
-  }
-  6%,
-  90% {
-    opacity: 1;
-    transform: translateY(-100%) scale(1);
-  }
-  100% {
-    opacity: 0;
     transform: translateY(-100%) scale(1);
   }
 }

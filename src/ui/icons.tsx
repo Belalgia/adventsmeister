@@ -59,3 +59,12 @@ export function CopyIcon({ size = 18, color = 'currentColor' }: IconProps) {
     </svg>
   );
 }
+
+export function ResetIcon({ size = 18, color = 'currentColor' }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+      <path d="M4 4v5h5" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

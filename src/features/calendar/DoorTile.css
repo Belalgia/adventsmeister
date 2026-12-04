@@ -81,3 +81,51 @@
     transform: scale(1.03);
   }
 }
+
+/*
+ * After the last door all doors stand open: warm light inside, the number on the back wall,
+ * the leaf swung open towards the viewer on its left hinge.
+ */
+.door-tile--opened {
+  justify-content: center;
+  padding: 0 0 0 38%;
+  background: radial-gradient(circle at 64% 50%, #fff3c8 0%, #f2b552 38%, #8a3f16 78%, #4a1e0c 100%);
+  color: var(--color-text-dark);
+  perspective: 700px;
+}
+
+.door-tile__number--inside {
+  font-size: clamp(18px, 3dvh, 26px);
+}
+
+.door-tile__leaf {
+  position: absolute;
+  inset: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-gold);
+  border-radius: var(--radius);
+  transform-origin: left center;
+  transform: rotateY(-64deg);
+}
+
+.door-tile__leaf--solved {
+  background: linear-gradient(90deg, #f0c768, var(--color-gold) 55%, #b98129);
+}
+
+.door-tile__leaf--red {
+  background: var(--color-red);
+}
+
+.door-tile__leaf--pine {
+  background: var(--color-pine);
+}
+
+.door-tile__leaf--cream {
+  background: var(--color-cream);
+}
+
+.door-tile__leaf--black {
+  background: var(--color-door-black);
+}

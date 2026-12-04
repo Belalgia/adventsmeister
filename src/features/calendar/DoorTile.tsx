@@ -9,6 +9,8 @@ import './DoorTile.css';
 interface DoorTileProps {
   number: number;
   state: DoorVisualState;
+  /** After the last door: every door stands wide open, warm light shines out. */
+  opened?: boolean;
   onOpen: (number: number, rect: DOMRect) => void;
 }
 
@@ -19,7 +21,7 @@ const STATE_LABEL: Record<DoorVisualState, string> = {
   locked: 'noch verschlossen',
 };
 
-export function DoorTile({ number, state, onOpen }: DoorTileProps) {
+export function DoorTile({ number, state, opened = false, onOpen }: DoorTileProps) {
   const [wiggle, setWiggle] = useState(0);
   const color = doorColor(number);
   const lockColor = color === 'cream' ? 'var(--color-rust)' : 'var(--color-gold)';
@@ -31,6 +33,23 @@ export function DoorTile({ number, state, onOpen }: DoorTileProps) {
       return;
     }
     onOpen(number, event.currentTarget.getBoundingClientRect());
+  }
+
+  if (opened && state !== 'locked') {
+    return (
+      <button
+        type="button"
+        className="door-tile door-tile--opened"
+        onClick={handleClick}
+        aria-label={`Tür ${number}, ${STATE_LABEL[state]}`}
+      >
+        <span className="door-tile__number door-tile__number--inside serif">{number}</span>
+        {/* The door leaf, swung open towards the viewer on its left hinge. */}
+        <span className={`door-tile__leaf door-tile__leaf--${state === 'solved' ? 'solved' : color}`} aria-hidden="true">
+          {state === 'solved' ? <StarIcon size={18} color="var(--color-star)" /> : null}
+        </span>
+      </button>
+    );
   }
 
   return (

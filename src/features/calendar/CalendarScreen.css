@@ -1,5 +1,5 @@
 /*
- * The calendar fills exactly one screen and never scrolls: header and admin bar take what they need,
+ * The calendar fills exactly one screen and never scrolls: the header takes what it needs,
  * the 6 rows of doors share the rest. The bottom padding keeps the doors above the snowy hills.
  */
 .calendar {
@@ -44,26 +44,20 @@
   gap: clamp(6px, 1.2dvh, 10px);
 }
 
-.calendar__admin {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.calendar__admin-badge {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: var(--color-gold);
-}
-
+/* Admin only: a small reset icon in the top left corner, outside the layout. */
 .calendar__admin-reset {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-small);
-  border: 1px solid var(--color-gold);
-  background: rgba(0, 0, 0, 0.55);
-  color: var(--color-text-light);
+  position: absolute;
+  top: calc(8px + var(--safe-top));
+  left: 8px;
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(226, 176, 74, 0.45);
+  border-radius: 50%;
+  background: rgba(14, 42, 32, 0.75);
+  color: var(--color-gold);
 }

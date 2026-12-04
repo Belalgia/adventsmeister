@@ -27,8 +27,6 @@ export function CastFigure({ look, activity, width }: CastFigureProps) {
       viewBox="0 0 60 100"
       aria-hidden="true"
     >
-      <ellipse cx="30" cy="97" rx="16" ry="2.5" fill="rgba(0, 0, 0, 0.22)" />
-
       <rect x="18" y="50" width="24" height="34" rx="9" fill={look.body} />
       <rect x="18" y="70" width="24" height="5" fill={look.belt} />
       <path d="M24 84 L24 96 M36 84 L36 96" stroke={BOOTS} strokeWidth="5" strokeLinecap="round" />

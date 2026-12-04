@@ -4,6 +4,7 @@ import {
   CAST,
   chooseScripts,
   giftSentence,
+  greetingRound,
   GREETERS,
   isGiftTap,
   lineForTap,
@@ -60,7 +61,38 @@ describe('sayings', () => {
       expect(new Set(script.lines).size).toBe(LINES_PER_VISIT);
       script.lines.forEach((line) => expect(member.lines).toContain(line));
     });
-    GREETERS.forEach((id) => expect(scripts[id].greeting).toBeDefined());
+    expect(scripts.santa.closing).toBeDefined();
+  });
+
+  it('lets Santa and Fips greet the recipient by name, whatever is drawn', () => {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const scripts = chooseScripts(seededRandom(seed));
+      GREETERS.forEach((id) => expect(scripts[id].greeting).toContain('{name}'));
+      expect(scripts.santa.closing).toContain('{name}');
+    }
+  });
+});
+
+describe('greetingRound', () => {
+  it('lets everybody who waves greet once and always ends with Santa', () => {
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const placements = arrangeCast(STAGE, seededRandom(seed));
+      const scripts = chooseScripts(seededRandom(seed + 1));
+      const round = greetingRound(placements, scripts, seededRandom(seed + 2));
+      const wavers = placements.filter((placement) => placement.activity === 'wave').map((placement) => placement.id);
+
+      const others = round.filter((utterance) => utterance.id !== 'santa').map((utterance) => utterance.id);
+      const santa = round.filter((utterance) => utterance.id === 'santa');
+
+      expect(round.at(-1)?.id).toBe('santa');
+      expect(others.sort()).toEqual(wavers.filter((id) => id !== 'santa').sort());
+      const santaGreetsLast = round.findIndex((utterance) => utterance.id === 'santa') === round.length - 1;
+      if (!santaGreetsLast) {
+        expect(santa.map((utterance) => utterance.text)).toEqual([scripts.santa.greeting, scripts.santa.closing]);
+      } else {
+        expect(santa.map((utterance) => utterance.text)).toEqual([scripts.santa.greeting]);
+      }
+    }
   });
 
   it('draws other sayings on other visits', () => {
@@ -74,7 +106,7 @@ describe('sayings', () => {
 });
 
 describe('Santa and the gift', () => {
-  const script = { lines: ['Eins.', 'Zwei.', 'Drei.'] };
+  const script = { greeting: 'Hallo.', lines: ['Eins.', 'Zwei.', 'Drei.'] };
 
   it('mentions the gift on every 10th tap', () => {
     const giftTaps = Array.from({ length: 45 }, (_, index) => index + 1).filter(isGiftTap);

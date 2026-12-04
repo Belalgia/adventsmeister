@@ -30,8 +30,10 @@ export interface CastMember {
   /** Width relative to the width of one door. */
   size: number;
   look: FigureLook;
-  /** Said without a tap when the calendar opens, one drawn per visit; `{name}` is the recipient. */
-  greetings?: readonly string[];
+  /** Said on its own once per visit while waving, one drawn per visit; `{name}` is the recipient. */
+  greetings: readonly string[];
+  /** Santa only: his last word of the greeting round when somebody else spoke after him. */
+  closings?: readonly string[];
   /** The pool of sayings; every visit draws a few of them for the taps. */
   lines: readonly string[];
 }
@@ -42,7 +44,16 @@ export const CAST: readonly CastMember[] = [
     name: 'Der Weihnachtsmann',
     size: 0.88,
     look: { body: '#A8262B', belt: '#1B1B1B', hat: '#A8262B', nose: '#E07A5F', headwear: 'pointy', beard: true },
-    greetings: ['Ho ho ho! Frohe Weihnachten!', 'Ho ho ho! Da ist ja unsere Heldin!', 'Frohe Weihnachten, {name}!'],
+    greetings: [
+      'Ho ho ho! Frohe Weihnachten, {name}!',
+      'Da ist ja unsere Heldin! Frohe Weihnachten, {name}!',
+      'Ho ho ho, {name}! Schön, dass du da bist!',
+    ],
+    closings: [
+      'Ho ho ho! Was für ein Fest, {name}!',
+      'So ein schönes Weihnachten hatten wir lange nicht. Danke, {name}!',
+      'Feiert schön, ihr alle! Und du ganz besonders, {name}.',
+    ],
     lines: [
       'Danke, dass du Weihnachten gerettet hast.',
       'Hast du dein Geschenk schon gefunden?',
@@ -74,6 +85,7 @@ export const CAST: readonly CastMember[] = [
     name: 'Pip',
     size: 0.52,
     look: { body: '#1E5A43', belt: '#E2B04A', hat: '#A8262B', nose: '#E8A08A', headwear: 'pointy' },
+    greetings: ['Hallo! Hier drüben!', 'Juhu, Weihnachten ist gerettet!', 'Huhu! Siehst du mich?'],
     lines: [
       'Ich war am schnellsten auf der Brücke!',
       'Nächstes Jahr wieder?',
@@ -87,6 +99,7 @@ export const CAST: readonly CastMember[] = [
     name: 'Lotte',
     size: 0.52,
     look: { body: '#2B3F6B', belt: '#E2B04A', hat: '#E2B04A', nose: '#E8A08A', headwear: 'pointy' },
+    greetings: ['Hallo! Hier bin ich!', 'Frohe Weihnachten!', 'Huhu! Frohes Fest!'],
     lines: [
       'Auf der Brücke war ich fast so schnell wie Pip!',
       'Weißt du noch, die Mützen-Höhle? Ganz schön dunkel da unten.',
@@ -100,6 +113,7 @@ export const CAST: readonly CastMember[] = [
     name: 'Opa Tannzapf',
     size: 0.58,
     look: { body: '#7A4A2A', belt: '#3A1E12', hat: '#1E5A43', nose: '#E8A08A', headwear: 'pointy', beard: true },
+    greetings: ['Frohe Weihnachten, mein Kind!', 'Hallo! Ich winke, so gut es geht.', 'Na, da bist du ja!'],
     lines: [
       'Ich bin auch schon da. Gemütlich, aber da.',
       'Auf der Brücke war ich der Langsamste. Danke fürs Warten!',
@@ -113,6 +127,7 @@ export const CAST: readonly CastMember[] = [
     name: 'Kobold Knorz',
     size: 0.48,
     look: { body: '#4F7A3A', belt: '#7A4A2A', hat: '#4F7A3A', nose: '#6E8F4A', headwear: 'pointy', ears: true },
+    greetings: ['Na gut, ich winke auch mal.', 'Frohe Weihnachten. Hmpf.', 'Hallo. Plätzchen gibt es trotzdem nicht.'],
     lines: [
       'Na gut. Du warst besser beim Plätzchenspiel.',
       'Diesmal.',
@@ -126,6 +141,7 @@ export const CAST: readonly CastMember[] = [
     name: 'Graf Griesgram',
     size: 0.6,
     look: { body: '#2A2F3A', belt: '#A8262B', hat: '#1B1B1B', nose: '#C98A7A', headwear: 'top' },
+    greetings: ['Frohe Weihnachten. Ich meine es ernst!', 'Guten Abend. Wie schön, dich zu sehen.', 'Ich winke. Sieht das richtig aus?'],
     lines: [
       'Danke für die Einladung.',
       'Das schönste Fest seit Jahren. Nicht weitersagen.',
@@ -137,7 +153,7 @@ export const CAST: readonly CastMember[] = [
   },
 ];
 
-/** Figures that greet on their own; they always wave while they do. */
+/** Figures that always wave and greet the recipient by name. Anybody else who happens to wave greets too. */
 export const GREETERS: readonly CastId[] = ['fips', 'santa'];
 
 const ACTIVITIES: readonly Activity[] = ['wave', 'jump', 'sway', 'sleep', 'cookie'];
@@ -218,7 +234,8 @@ export const LINES_PER_VISIT = 3;
 
 /** What one figure has to say during one visit of the calendar. */
 export interface Script {
-  greeting?: string;
+  greeting: string;
+  closing?: string;
   lines: readonly string[];
 }
 
@@ -239,8 +256,9 @@ function drawFrom(pool: readonly string[], count: number, random: () => number):
 export function chooseScripts(random: () => number = Math.random): Record<CastId, Script> {
   const scripts = {} as Record<CastId, Script>;
   CAST.forEach((member) => {
-    const [greeting] = member.greetings ? drawFrom(member.greetings, 1, random) : [];
-    scripts[member.id] = { greeting, lines: drawFrom(member.lines, LINES_PER_VISIT, random) };
+    const [greeting = ''] = drawFrom(member.greetings, 1, random);
+    const [closing] = member.closings ? drawFrom(member.closings, 1, random) : [];
+    scripts[member.id] = { greeting, closing, lines: drawFrom(member.lines, LINES_PER_VISIT, random) };
   });
   return scripts;
 }
@@ -249,6 +267,36 @@ export function chooseScripts(random: () => number = Math.random): Record<CastId
 export function giftSentence(giftLocation: string | undefined): string {
   const location = giftLocation?.trim();
   return location ? `Dein Geschenk liegt ${location}.` : 'Dein Geschenk wartet bei dir zu Hause.';
+}
+
+export interface Utterance {
+  id: CastId;
+  text: string;
+}
+
+/**
+ * The greeting round when the calendar opens: everybody who waves says their greeting once, one after
+ * the other, in random order. Santa's bubble always stays last: if somebody spoke after his greeting,
+ * he adds one more sentence.
+ */
+export function greetingRound(
+  placements: readonly Placement[],
+  scripts: Record<CastId, Script>,
+  random: () => number = Math.random,
+): Utterance[] {
+  const wavers = placements.filter((placement) => placement.activity === 'wave').map((placement) => placement.id);
+  const order: CastId[] = [];
+  while (wavers.length > 0) {
+    const id = takeRandom(wavers, random);
+    if (id) {
+      order.push(id);
+    }
+  }
+  const round: Utterance[] = order.map((id) => ({ id, text: scripts[id].greeting }));
+  if (round.at(-1)?.id !== 'santa') {
+    round.push({ id: 'santa', text: scripts.santa.closing ?? scripts.santa.greeting });
+  }
+  return round;
 }
 
 /** What a figure says on its `taps`-th tap (counting from 1). */

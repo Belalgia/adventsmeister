@@ -41,7 +41,7 @@ Danach committen und deployen. Der Fortschritt der Spielerin bleibt dabei erhalt
 
 Mit dem Admincode sind alle Türen sofort offen, ohne Wartezeit nach Fehlversuchen. An Tür 24 sind im
 Admin-Modus alle Nonogramm-Hinweise sichtbar, damit sie sich testen lässt. Der Admin-Fortschritt
-wird getrennt gespeichert und lässt sich im Kalender zurücksetzen. Der Stand der Beschenkten auf demselben
+wird getrennt gespeichert und lässt sich über das Symbol oben links im Kalender zurücksetzen. Der Stand der Beschenkten auf demselben
 Gerät wird dabei nicht berührt.
 
 ## Deployment auf GitHub Pages

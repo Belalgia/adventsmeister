@@ -1,11 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CastFigure, FEET_FROM_BOTTOM, FIGURE_ASPECT } from './CastFigure.tsx';
 import {
   arrangeCast,
   CAST,
   chooseScripts,
   fillName,
-  GREETERS,
+  greetingRound,
   lineForTap,
   seededRandom,
   type Activity,
@@ -36,8 +36,6 @@ interface Bubble {
   text: string;
   /** Seconds before the bubble pops up. */
   delay: number;
-  /** Disappears again after a few seconds, to make room for the next greeting. */
-  brief: boolean;
 }
 
 const ACTIVITY_LABELS: Record<Activity, string> = {
@@ -56,11 +54,10 @@ const SNOW_DEPTH = 0.8;
 const DOOR_SEAT_OFFSET = 4;
 const BUBBLE_MAX_WIDTH = 150;
 const BUBBLE_MARGIN = 8;
-const GREETING_DELAYS: Record<string, number> = { fips: 0.6, santa: 1.8 };
-/** When two greetings would cover each other, the second one waits until the first has gone. */
-const GREETING_HANDOVER_SECONDS = 4.6;
-/** Rough height of a two-line bubble, to tell whether two bubbles would overlap. */
-const BUBBLE_ESTIMATED_HEIGHT = 70;
+/** The first greeting pops up shortly after the calendar appears. */
+const FIRST_GREETING_DELAY_SECONDS = 0.8;
+/** How long each greeting of the round stays before the next figure speaks. */
+const GREETING_STEP_MS = 3600;
 
 const MEMBERS = new Map<CastId, CastMember>(CAST.map((member) => [member.id, member]));
 
@@ -106,6 +103,7 @@ export function FinaleCast({ recipientName, giftLocation, gridRef }: FinaleCastP
   // A new seed every time the calendar is shown: new places, new activities.
   const [seed] = useState(() => Math.floor(Math.random() * 2_000_000_000) + 1);
   const [speaker, setSpeaker] = useState<CastId | null>(null);
+  const [greetingStep, setGreetingStep] = useState(0);
   const [taps, setTaps] = useState<Partial<Record<CastId, number>>>({});
 
   useLayoutEffect(() => {
@@ -130,6 +128,19 @@ export function FinaleCast({ recipientName, giftLocation, gridRef }: FinaleCastP
     () => (measurements ? arrangeCast(measurements.stage, seededRandom(seed)) : []),
     [measurements, seed],
   );
+
+  const round = useMemo(() => greetingRound(placements, scripts, seededRandom(seed + 2)), [placements, scripts, seed]);
+
+  // The greeting round runs until the last greeting (Santa's), which stays. A tap ends the round.
+  const roundRunning = speaker === null && greetingStep < round.length - 1;
+  useEffect(() => {
+    if (!roundRunning) {
+      return undefined;
+    }
+    const firstDelay = greetingStep === 0 ? FIRST_GREETING_DELAY_SECONDS * 1000 : 0;
+    const timer = window.setTimeout(() => setGreetingStep((step) => step + 1), firstDelay + GREETING_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [roundRunning, greetingStep]);
 
   if (!measurements) {
     return <div ref={layerRef} className="finale-cast" />;
@@ -156,36 +167,24 @@ export function FinaleCast({ recipientName, giftLocation, gridRef }: FinaleCastP
     return Math.min(maxLeft, Math.max(BUBBLE_MARGIN, centerX - bubbleWidth / 2));
   };
 
-  const greeterFigures = GREETERS.map((id) => figures.find((figure) => figure.member.id === id));
-  const [firstGreeter, secondGreeter] = greeterFigures;
-  const greetingsOverlap =
-    firstGreeter !== undefined &&
-    secondGreeter !== undefined &&
-    Math.abs(bubbleLeftFor(firstGreeter.centerX) - bubbleLeftFor(secondGreeter.centerX)) < bubbleWidth &&
-    Math.abs(firstGreeter.top - secondGreeter.top) < BUBBLE_ESTIMATED_HEIGHT;
-
-  const bubbles: Bubble[] =
-    speaker === null
-      ? GREETERS.map((id, index) => {
-          const member = memberOf(id);
-          const delay = greetingsOverlap && index > 0 ? GREETING_HANDOVER_SECONDS : (GREETING_DELAYS[id] ?? 0);
-          return {
-            key: `greeting-${id}`,
-            speaker: member,
-            text: fillName(scripts[id].greeting ?? '', recipientName),
-            delay,
-            brief: greetingsOverlap && index === 0,
-          };
-        })
-      : [
-          {
-            key: `${speaker}-${taps[speaker] ?? 0}`,
-            speaker: memberOf(speaker),
-            text: fillName(lineForTap(speaker, scripts[speaker], taps[speaker] ?? 1, giftLocation), recipientName),
-            delay: 0,
-            brief: false,
-          },
-        ];
+  const greeting = round[greetingStep];
+  let bubble: Bubble | null = null;
+  if (speaker !== null) {
+    bubble = {
+      key: `${speaker}-${taps[speaker] ?? 0}`,
+      speaker: memberOf(speaker),
+      text: fillName(lineForTap(speaker, scripts[speaker], taps[speaker] ?? 1, giftLocation), recipientName),
+      delay: 0,
+    };
+  } else if (greeting) {
+    bubble = {
+      key: `greeting-${greetingStep}`,
+      speaker: memberOf(greeting.id),
+      text: fillName(greeting.text, recipientName),
+      delay: greetingStep === 0 ? FIRST_GREETING_DELAY_SECONDS : 0,
+    };
+  }
+  const bubbles = bubble ? [bubble] : [];
 
   return (
     <div ref={layerRef} className="finale-cast">
@@ -216,11 +215,7 @@ export function FinaleCast({ recipientName, giftLocation, gridRef }: FinaleCastP
             animationDelay: `${bubble.delay}s`,
           };
           return (
-            <div
-              key={bubble.key}
-              className={`finale-cast__bubble ${bubble.brief ? 'finale-cast__bubble--brief' : ''}`}
-              style={style}
-            >
+            <div key={bubble.key} className="finale-cast__bubble" style={style}>
               <span className="finale-cast__tail" style={{ left: tailX }} />
               <span className="finale-cast__speaker">{bubble.speaker.name}</span>
               <span className="finale-cast__text">{bubble.text}</span>
