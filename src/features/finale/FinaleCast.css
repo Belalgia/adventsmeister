@@ -44,12 +44,27 @@
   animation: cast-wave 1.1s ease-in-out infinite;
 }
 
-.cast-figure--jump {
+/* Jumping and swaying move only the body; the shadow stays on the ground. */
+.cast-figure__body {
+  transform-box: view-box;
+  transform-origin: 30px 96px;
+}
+
+.cast-figure--jump .cast-figure__body {
   animation: cast-jump 1.6s ease-in-out infinite;
 }
 
-.cast-figure--sway {
-  transform-origin: 50% 100%;
+/* While the body is up in the air, its shadow on the snow gets a little smaller and lighter. */
+.cast-figure__shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cast-figure--jump .cast-figure__shadow {
+  animation: cast-shadow-jump 1.6s ease-in-out infinite;
+}
+
+.cast-figure--sway .cast-figure__body {
   animation: cast-sway 2.6s ease-in-out infinite;
 }
 
@@ -113,7 +128,20 @@
     transform: translateY(0);
   }
   30% {
-    transform: translateY(-8px);
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes cast-shadow-jump {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 0.6;
+    transform: scale(0.75);
   }
 }
 
@@ -154,8 +182,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cast-figure__waving-arm,
-  .cast-figure--jump,
-  .cast-figure--sway,
+  .cast-figure--jump .cast-figure__body,
+  .cast-figure--jump .cast-figure__shadow,
+  .cast-figure--sway .cast-figure__body,
   .cast-figure__snore {
     animation: none;
   }

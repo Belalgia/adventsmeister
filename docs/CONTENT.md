@@ -104,12 +104,13 @@ Tresor; im Text steht nur der Platzhalter `{name}`. Die Geschichte liegt in
 
 ### Nach Tür 24: das Fest auf dem Kalender
 
-Ist die Challenge von Tür 24 gelöst, stehen alle Türen offen (warmes Licht, aufgeklappter Türflügel), und
-alle Figuren des Abenteuers feiern auf dem Kalender: der Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf,
+Ist die Challenge von Tür 24 gelöst, stehen alle Türen offen: dieselben Türen in Originalfarbe und -größe,
+nur auf ihrem Scharnier aufgeklappt, dahinter eine dunkle Öffnung. Alle Figuren des Abenteuers feiern
+zusammen im Schnee vor dem Kalender: der Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf,
 Kobold Knorz und Graf Griesgram.
 
-- Der Weihnachtsmann steht immer vorne in der Mitte im Schnee, mindestens zwei weitere Figuren stehen
-  ebenfalls im Schnee, die übrigen sitzen auf Türrahmen (nie in der obersten Reihe).
+- Der Weihnachtsmann steht immer in der Mitte, die anderen links und rechts von ihm, jedes Mal neu
+  ausgelost. Springt eine Figur, bleibt ihr Schatten auf dem Schnee.
 - Plätze und Tätigkeiten (winken, hüpfen, schunkeln, Nickerchen, Plätzchen) werden bei jedem Anzeigen des
   Kalenders neu ausgelost. Fips und der Weihnachtsmann winken immer.
 - Begrüßungsrunde: Wer winkt, sagt nacheinander in zufälliger Reihenfolge einmal einen Gruß, Fips und der
@@ -117,7 +118,8 @@ Kobold Knorz und Graf Griesgram.
   nach ihm noch jemand gesprochen, sagt er einen Schlusssatz. Ein Antippen beendet die Runde.
 - Jede Figur hat einen Pool an Grüßen und Sprüchen, pro Anzeigen werden ein Gruß und 3 Sprüche ausgelost.
   Antippen lässt die Figur reihum einen davon sagen.
-- Der Weihnachtsmann sagt bei jedem 10. Antippen (10, 20, 30, …) „Dein Geschenk liegt <Ort>.“ Der Ort
+- Der Weihnachtsmann fragt beim 9. Antippen „Hast du dein Geschenk schon gefunden?“ und sagt beim
+  10. „Dein Geschenk liegt <Ort>.“ Das wiederholt sich alle 10 Mal (19/20, 29/30, …). Der Ort
   kommt verschlüsselt aus dem Tresor (`--gift`). Fehlt er, sagt er „Dein Geschenk wartet bei dir zu Hause.“
 - Musik: „We Wish You a Merry Christmas“ als Orchesterstück (Paukenwirbel, Glockenspiel-Kaskade, Thema,
   Fanfare, Schlussakkord) einmal pro App-Start, danach geht es nahtlos in den Hauptteil über, der in

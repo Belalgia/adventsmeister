@@ -56,7 +56,6 @@ export const CAST: readonly CastMember[] = [
     ],
     lines: [
       'Danke, dass du Weihnachten gerettet hast.',
-      'Hast du dein Geschenk schon gefunden?',
       'Die Rentiere wollen dir auch noch Danke sagen.',
       'Ohne dich wären die Geschenke nie angekommen.',
       'Ich mache jetzt erst mal ein langes Nickerchen. Bis Ostern ungefähr.',
@@ -165,9 +164,7 @@ export interface Spot {
 }
 
 export interface Stage {
-  /** On top of the door frames; the top row is left free so nobody covers the heading. */
-  doorSpots: readonly Spot[];
-  /** In the snow in front of the calendar, left and right of Santa. */
+  /** In the snow in front of the calendar: three places left and three right of Santa. */
   snowSpots: readonly Spot[];
   /** In the middle of the snow: always Santa's. */
   santaSpot: Spot;
@@ -179,11 +176,6 @@ export interface Placement {
   activity: Activity;
 }
 
-/** At least this many figures besides Santa stand in the snow. */
-const MIN_IN_SNOW = 2;
-/** Chance that any other figure also prefers the snow while there is room. */
-const SNOW_CHANCE = 0.25;
-
 function takeRandom<T>(pool: T[], random: () => number): T | undefined {
   if (pool.length === 0) {
     return undefined;
@@ -192,37 +184,21 @@ function takeRandom<T>(pool: T[], random: () => number): T | undefined {
   return pool.splice(index, 1)[0];
 }
 
-/** Draws a place and an activity for every figure. `random` returns numbers in [0, 1). */
+/**
+ * Everybody stands together in the snow in front of the calendar: Santa in the middle, the others on
+ * randomly drawn places beside him. Each figure also draws an activity. `random` returns numbers in [0, 1).
+ */
 export function arrangeCast(stage: Stage, random: () => number = Math.random): Placement[] {
-  const freeDoors = [...stage.doorSpots];
   const freeSnow = [...stage.snowSpots];
 
-  const others = CAST.filter((member) => member.id !== 'santa').map((member) => member.id);
-  const snowFirst: CastId[] = [];
-  for (let count = 0; count < MIN_IN_SNOW; count += 1) {
-    const id = takeRandom(others, random);
-    if (id) {
-      snowFirst.push(id);
-    }
-  }
-
-  const spotFor = (id: CastId): Spot => {
-    if (id === 'santa') {
-      return stage.santaSpot;
-    }
-    const wantsSnow = snowFirst.includes(id) || random() < SNOW_CHANCE;
-    const spot = (wantsSnow ? takeRandom(freeSnow, random) : undefined) ?? takeRandom(freeDoors, random) ?? takeRandom(freeSnow, random);
-    return spot ?? stage.santaSpot;
-  };
-
   return CAST.map((member) => {
-    const spot = spotFor(member.id);
+    const spot = member.id === 'santa' ? stage.santaSpot : (takeRandom(freeSnow, random) ?? stage.santaSpot);
     const activity = GREETERS.includes(member.id) ? 'wave' : (ACTIVITIES[Math.floor(random() * ACTIVITIES.length)] ?? 'wave');
     return { id: member.id, spot, activity };
   });
 }
 
-/** Every 10th tap on Santa (10, 20, 30, …) he says where the gift is. */
+/** Every 10th tap on Santa (10, 20, 30, …) he says where the gift is; the tap before, he asks about it. */
 export const GIFT_TAP_INTERVAL = 10;
 
 export function isGiftTap(taps: number): boolean {
@@ -299,10 +275,16 @@ export function greetingRound(
   return round;
 }
 
+/** Santa always asks this right before he tells where the gift is. */
+export const GIFT_QUESTION = 'Hast du dein Geschenk schon gefunden?';
+
 /** What a figure says on its `taps`-th tap (counting from 1). */
 export function lineForTap(id: CastId, script: Script, taps: number, giftLocation: string | undefined): string {
   if (id === 'santa' && isGiftTap(taps)) {
     return giftSentence(giftLocation);
+  }
+  if (id === 'santa' && isGiftTap(taps + 1)) {
+    return GIFT_QUESTION;
   }
   const index = (taps - 1) % script.lines.length;
   return script.lines[index] ?? '';

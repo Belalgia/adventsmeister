@@ -3,6 +3,7 @@ import {
   arrangeCast,
   CAST,
   chooseScripts,
+  GIFT_QUESTION,
   giftSentence,
   greetingRound,
   GREETERS,
@@ -13,9 +14,10 @@ import {
   type Stage,
 } from './finaleCast.ts';
 
+const SANTA_LINES = CAST.find((member) => member.id === 'santa')?.lines ?? [];
+
 const STAGE: Stage = {
-  doorSpots: Array.from({ length: 20 }, (_, index) => ({ x: 60 + (index % 4) * 90, feetY: 250 + Math.floor(index / 4) * 110 })),
-  snowSpots: [45, 110, 280, 345].map((x) => ({ x, feetY: 830 })),
+  snowSpots: [33, 80, 127, 263, 310, 357].map((x) => ({ x, feetY: 830 })),
   santaSpot: { x: 195, feetY: 830 },
 };
 
@@ -28,13 +30,14 @@ describe('arrangeCast', () => {
     }
   });
 
-  it('places everybody on a spot of their own, at least two besides Santa in the snow', () => {
+  it('puts everybody together in the snow, each on a place of their own', () => {
     for (let seed = 1; seed <= 50; seed += 1) {
       const placements = arrangeCast(STAGE, seededRandom(seed));
       expect(placements).toHaveLength(CAST.length);
       expect(new Set(placements.map((placement) => placement.spot)).size).toBe(CAST.length);
-      const inSnow = placements.filter((placement) => placement.id !== 'santa' && STAGE.snowSpots.includes(placement.spot));
-      expect(inSnow.length).toBeGreaterThanOrEqual(2);
+      placements
+        .filter((placement) => placement.id !== 'santa')
+        .forEach((placement) => expect(STAGE.snowSpots).toContain(placement.spot));
     }
   });
 
@@ -107,6 +110,13 @@ describe('greetingRound', () => {
 
 describe('Santa and the gift', () => {
   const script = { greeting: 'Hallo.', lines: ['Eins.', 'Zwei.', 'Drei.'] };
+
+  it('always asks whether the gift was found right before telling where it is', () => {
+    expect(lineForTap('santa', script, 9, 'im Keller')).toBe(GIFT_QUESTION);
+    expect(lineForTap('santa', script, 19, 'im Keller')).toBe(GIFT_QUESTION);
+    expect(lineForTap('santa', script, 8, 'im Keller')).not.toBe(GIFT_QUESTION);
+    expect(SANTA_LINES).not.toContain(GIFT_QUESTION);
+  });
 
   it('mentions the gift on every 10th tap', () => {
     const giftTaps = Array.from({ length: 45 }, (_, index) => index + 1).filter(isGiftTap);

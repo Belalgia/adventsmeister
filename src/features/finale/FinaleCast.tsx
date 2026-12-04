@@ -46,12 +46,12 @@ const ACTIVITY_LABELS: Record<Activity, string> = {
   cookie: 'nascht ein Plätzchen',
 };
 
-/** Horizontal positions in the snow, as a share of the calendar width. */
-const SNOW_POSITIONS = [0.115, 0.28, 0.72, 0.885];
+/** Places in the snow beside Santa, as a share of the calendar width: three left, three right. */
+const SNOW_POSITIONS = [0.085, 0.205, 0.325, 0.675, 0.795, 0.915];
+/** Santa in the middle of the snow. */
+const SANTA_POSITION = 0.5;
 /** The snow line: this far between the last row of doors and the bottom edge. */
 const SNOW_DEPTH = 0.8;
-/** Feet a little below the top edge of a door: the figure sits on the frame. */
-const DOOR_SEAT_OFFSET = 4;
 const BUBBLE_MAX_WIDTH = 150;
 const BUBBLE_MARGIN = 8;
 /** The first greeting pops up shortly after the calendar appears. */
@@ -69,7 +69,7 @@ function memberOf(id: CastId): CastMember {
   return member;
 }
 
-/** Reads where the doors and the snow are on screen, relative to the figure layer. */
+/** Reads where the snow in front of the doors is on screen, relative to the figure layer. */
 function measure(layer: HTMLElement, grid: HTMLElement): Measurements | null {
   const layerRect = layer.getBoundingClientRect();
   const tiles = Array.from(grid.children).map((tile) => tile.getBoundingClientRect());
@@ -79,18 +79,12 @@ function measure(layer: HTMLElement, grid: HTMLElement): Measurements | null {
     return null;
   }
 
-  // The first four doors form the top row: nobody sits there, the heading stays free.
-  const doorSpots: Spot[] = tiles.slice(4).map((tile) => ({
-    x: tile.left - layerRect.left + tile.width / 2,
-    feetY: tile.top - layerRect.top + DOOR_SEAT_OFFSET,
-  }));
-
   const gridBottom = lastTile.bottom - layerRect.top;
   const snowY = gridBottom + (layerRect.height - gridBottom) * SNOW_DEPTH;
   const snowSpots: Spot[] = SNOW_POSITIONS.map((share) => ({ x: layerRect.width * share, feetY: snowY }));
 
   return {
-    stage: { doorSpots, snowSpots, santaSpot: { x: layerRect.width / 2, feetY: snowY } },
+    stage: { snowSpots, santaSpot: { x: layerRect.width * SANTA_POSITION, feetY: snowY } },
     doorWidth: firstTile.width,
     layerWidth: layerRect.width,
   };

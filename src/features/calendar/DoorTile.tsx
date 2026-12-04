@@ -9,7 +9,7 @@ import './DoorTile.css';
 interface DoorTileProps {
   number: number;
   state: DoorVisualState;
-  /** After the last door: every door stands wide open, warm light shines out. */
+  /** After the last door every door stands open: the same door, swung open on its hinge. */
   opened?: boolean;
   onOpen: (number: number, rect: DOMRect) => void;
 }
@@ -35,36 +35,30 @@ export function DoorTile({ number, state, opened = false, onOpen }: DoorTileProp
     onOpen(number, event.currentTarget.getBoundingClientRect());
   }
 
-  if (opened && state !== 'locked') {
-    return (
-      <button
-        type="button"
-        className="door-tile door-tile--opened"
-        onClick={handleClick}
-        aria-label={`Tür ${number}, ${STATE_LABEL[state]}`}
-      >
-        <span className="door-tile__number door-tile__number--inside serif">{number}</span>
-        {/* The door leaf, swung open towards the viewer on its left hinge. */}
-        <span className={`door-tile__leaf door-tile__leaf--${state === 'solved' ? 'solved' : color}`} aria-hidden="true">
-          {state === 'solved' ? <StarIcon size={18} color="var(--color-star)" /> : null}
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      className={`door-tile door-tile--${color} door-tile--${state}`}
-      onClick={handleClick}
-      aria-label={`Tür ${number}, ${STATE_LABEL[state]}`}
-    >
+  const label = `Tür ${number}, ${STATE_LABEL[state]}`;
+  const face = (
+    <>
       {state === 'today' ? <span className="door-tile__glow" aria-hidden="true" /> : null}
       <span className={`door-tile__number serif ${state === 'open' || state === 'today' ? 'door-tile__number--large' : ''}`}>
         {number}
       </span>
       {state === 'locked' ? <Padlock size={24} color={lockColor} wiggleKey={wiggle} /> : null}
       {state === 'solved' ? <StarIcon size={26} color="var(--color-star)" /> : null}
+    </>
+  );
+
+  if (opened && state !== 'locked') {
+    // The very same door, only swung open on its left hinge: a dark opening shows behind it.
+    return (
+      <button type="button" className="door-frame" onClick={handleClick} aria-label={label}>
+        <span className={`door-tile door-tile--${color} door-tile--${state} door-tile--ajar`}>{face}</span>
+      </button>
+    );
+  }
+
+  return (
+    <button type="button" className={`door-tile door-tile--${color} door-tile--${state}`} onClick={handleClick} aria-label={label}>
+      {face}
     </button>
   );
 }
