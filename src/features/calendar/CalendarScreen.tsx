@@ -50,7 +50,6 @@ export function CalendarScreen({ recipientName, giftLocation, role, now, progres
               key={number}
               number={number}
               state={doorVisualState(number, progress.door(number), context)}
-              opened={finished}
               onOpen={onOpenDoor}
             />
           ))}

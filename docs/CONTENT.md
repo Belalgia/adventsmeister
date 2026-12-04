@@ -104,9 +104,8 @@ Tresor; im Text steht nur der Platzhalter `{name}`. Die Geschichte liegt in
 
 ### Nach Tür 24: das Fest auf dem Kalender
 
-Ist die Challenge von Tür 24 gelöst, stehen alle Türen offen: dieselben Türen in Originalfarbe und -größe,
-nur auf ihrem Scharnier aufgeklappt, dahinter eine dunkle Öffnung. Alle Figuren des Abenteuers feiern
-zusammen im Schnee vor dem Kalender: der Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf,
+Ist die Challenge von Tür 24 gelöst, bleibt der Kalender unverändert, aber alle Figuren des Abenteuers
+feiern zusammen im Schnee davor: der Weihnachtsmann, Fips, Pip, Lotte, Opa Tannzapf,
 Kobold Knorz und Graf Griesgram.
 
 - Der Weihnachtsmann steht immer in der Mitte, die anderen links und rechts von ihm, jedes Mal neu
